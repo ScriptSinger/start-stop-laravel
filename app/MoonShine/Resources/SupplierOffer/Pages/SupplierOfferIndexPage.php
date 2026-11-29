@@ -4,15 +4,33 @@ declare(strict_types=1);
 
 namespace App\MoonShine\Resources\SupplierOffer\Pages;
 
+use App\Enums\SupplierOfferPriceStatus;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\SupplierOffer;
 use App\MoonShine\Fields\Money;
+use App\MoonShine\Pages\SupplierImport;
 use App\MoonShine\Resources\Product\ProductResource;
+use App\MoonShine\Resources\Supplier\SupplierResource;
 use App\MoonShine\Resources\SupplierOffer\SupplierOfferResource;
+use App\Services\Backup\DatabaseBackup;
+use App\Services\Supplier\SupplierStockSync;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use MoonShine\Contracts\UI\ComponentContract;
+use MoonShine\Laravel\Http\Responses\MoonShineJsonResponse;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
+use MoonShine\Support\Attributes\AsyncMethod;
+use MoonShine\Support\Enums\Ability;
+use MoonShine\Support\Enums\HttpMethod;
+use MoonShine\Support\Enums\ToastType;
+use MoonShine\UI\Components\ActionButton;
+use MoonShine\UI\Components\Badge;
+use MoonShine\UI\Components\FormBuilder;
+use MoonShine\UI\Components\Heading;
+use MoonShine\UI\Fields\Hidden;
 use MoonShine\UI\Fields\Preview;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Text;
@@ -33,7 +51,11 @@ class SupplierOfferIndexPage extends IndexPage
             Text::make('Название в прайсе', 'name')->sortable(),
             Money::make('Закупка', 'cost')->sortable(),
             Text::make('Остаток', 'quantity', fn (SupplierOffer $offer): string => $offer->quantity === null ? 'Не указан' : (string) $offer->quantity)->sortable(),
-            Text::make('В последнем прайсе', 'in_price', fn (SupplierOffer $offer): string => $offer->in_price ? 'Да' : 'Нет')->sortable(),
+            Preview::make('В последнем прайсе', 'in_price', function (SupplierOffer $offer): string {
+                $status = SupplierOfferPriceStatus::fromPresence($offer->in_price);
+
+                return (string) Badge::make($status->toString(), $status->getColor());
+            })->sortable(),
             Preview::make('Товар сайта', 'product_id', function (SupplierOffer $offer): string {
                 if ($offer->product === null) {
                     return $offer->product_id === null ? 'Не привязан' : 'Товар удалён (ID '.$offer->product_id.')';
@@ -45,7 +67,122 @@ class SupplierOfferIndexPage extends IndexPage
             })->sortable(fn (Builder $query, string $column, string $direction): Builder => $query->orderBy(
                 Product::query()->select('name')->whereColumn('products.id', 'supplier_offers.product_id'), $direction,
             )),
+            Preview::make('Действие', 'id', fn (SupplierOffer $offer): string => $this->linkActions($offer)),
         ];
+    }
+
+    private function linkActions(SupplierOffer $offer): string
+    {
+        if (! app(SupplierResource::class)->can(Ability::UPDATE) || ! $offer->in_price) {
+            return '—';
+        }
+
+        $draft = session()->get('supplier_offer_links.'.$offer->id);
+        if (is_array($draft)) {
+            $product = isset($draft['product_id']) ? Product::query()->with('attributeValues')->find($draft['product_id']) : null;
+            $label = $product
+                ? 'Выбрано: '.e($product->name).' (ID '.$product->id.') · '.($product->status ? 'Активен' : 'Неактивен').' · '.e($product->attributeValues->pluck('value')->implode(', '))
+                : ($draft['product_id'] === null ? 'Отвязать товар' : 'Выбранный товар удалён');
+            $apply = ActionButton::make('Подтвердить')->method('applyLink', params: ['offer_id' => $offer->id])
+                ->async(HttpMethod::POST)->withConfirm(title: 'Изменить привязку?', content: 'Проверьте выбранный товар. Доступность под заказ будет пересчитана.', button: 'Подтвердить');
+            $cancel = ActionButton::make('Отменить')->method('cancelLink', params: ['offer_id' => $offer->id])->async(HttpMethod::POST);
+
+            return $label.' '.(string) $apply->render().' '.(string) $cancel->render();
+        }
+
+        $select = ActionButton::make($offer->product_id === null ? 'Подобрать товар' : 'Изменить')
+            ->inOffCanvas(title: 'Подобрать товар', name: 'supplier-offer-select-'.$offer->id, content: fn (): string => (string) FormBuilder::make()
+                ->asyncMethod('stageLink', page: $this)
+                ->fields([
+                    Heading::make(e($offer->name).' · '.e($offer->supplier?->name ?? ''), h: 6),
+                    Hidden::make('offer_id')->setValue($offer->id),
+                    Select::make('Найти товар по названию, ID, коду или артикулу', 'product_id')
+                        ->nullable()->required()->async($this->getCore()->getRouter()->getEndpoints()->method('searchProducts', page: app(SupplierImport::class)))
+                        ->settings(['wrapperClass' => 'ts-wrapper supplier-product-select', 'dropdownClass' => 'ts-dropdown supplier-product-options'])
+                        ->hint('Сравните модель, ёмкость, полярность и габариты. Неактивный товар останется выключенным.'),
+                ])->submit('Выбрать для проверки')->render());
+        $result = (string) $select->render();
+        if ($offer->product_id !== null) {
+            $result .= ' '.(string) ActionButton::make('Отвязать')->method('stageUnlink', params: ['offer_id' => $offer->id])->async(HttpMethod::POST)->render();
+        }
+
+        return $result;
+    }
+
+    #[AsyncMethod]
+    public function stageLink(Request $request): MoonShineJsonResponse
+    {
+        $this->authorizeChange($request);
+        $data = $request->validate(['offer_id' => ['required', 'integer'], 'product_id' => ['required', 'integer', 'exists:products,id']]);
+        $product = Product::query()->findOrFail($data['product_id']);
+        $offer = SupplierOffer::query()->where('in_price', true)->findOrFail($data['offer_id']);
+        session()->put('supplier_offer_links.'.$offer->id, ['product_id' => $product->id, 'previous_id' => $offer->product_id]);
+
+        return $this->linkResponse('Выбор сохранён для проверки. Подтвердите привязку в таблице.', $offer->id);
+    }
+
+    #[AsyncMethod]
+    public function stageUnlink(Request $request): MoonShineJsonResponse
+    {
+        $this->authorizeChange($request);
+        $data = $request->validate(['offer_id' => ['required', 'integer']]);
+        $offer = SupplierOffer::query()->where('in_price', true)->whereNotNull('product_id')->findOrFail($data['offer_id']);
+        session()->put('supplier_offer_links.'.$offer->id, ['product_id' => null, 'previous_id' => $offer->product_id]);
+
+        return $this->linkResponse('Проверьте и подтвердите отвязку в таблице.', $offer->id);
+    }
+
+    #[AsyncMethod]
+    public function cancelLink(Request $request): MoonShineJsonResponse
+    {
+        $this->authorizeChange($request);
+        $data = $request->validate(['offer_id' => ['required', 'integer']]);
+        session()->forget('supplier_offer_links.'.$data['offer_id']);
+
+        return $this->linkResponse('Выбор отменён.', (int) $data['offer_id']);
+    }
+
+    #[AsyncMethod]
+    public function applyLink(Request $request, DatabaseBackup $backup, SupplierStockSync $sync): MoonShineJsonResponse
+    {
+        $this->authorizeChange($request);
+        $data = $request->validate(['offer_id' => ['required', 'integer']]);
+        $draft = session()->get('supplier_offer_links.'.$data['offer_id']);
+        if (! is_array($draft) || ! array_key_exists('previous_id', $draft)) {
+            throw ValidationException::withMessages(['offer_id' => 'Сначала выберите товар для проверки.']);
+        }
+
+        DB::transaction(function () use ($data, $draft, $backup, $sync): void {
+            $supplierId = SupplierOffer::query()->whereKey($data['offer_id'])->value('supplier_id');
+            Supplier::query()->whereKey($supplierId)->lockForUpdate()->firstOrFail();
+            $offer = SupplierOffer::query()->lockForUpdate()->findOrFail($data['offer_id']);
+            if (! $offer->in_price || $offer->product_id !== $draft['previous_id']) {
+                throw ValidationException::withMessages(['offer_id' => 'Предложение изменилось. Выберите товар заново.']);
+            }
+            $productId = $draft['product_id'];
+            if ($productId !== null && ! Product::query()->whereKey($productId)->lockForUpdate()->exists()) {
+                throw ValidationException::withMessages(['product_id' => 'Товар не найден или удалён.']);
+            }
+            $backup->create('before-supplier-links');
+            $offer->update(['product_id' => $productId]);
+            $sync->syncProducts(array_values(array_unique(array_filter([$draft['previous_id'], $productId], fn ($id): bool => $id !== null))));
+        });
+        session()->forget('supplier_offer_links.'.$data['offer_id']);
+
+        return $this->linkResponse('Привязка сохранена. Доступность товаров пересчитана.', (int) $data['offer_id']);
+    }
+
+    private function authorizeChange(Request $request): void
+    {
+        abort_unless($request->isMethod('POST') && auth(config('moonshine.auth.guard', 'moonshine'))->check(), 403);
+        abort_unless(app(SupplierResource::class)->can(Ability::UPDATE), 403);
+    }
+
+    private function linkResponse(string $message, int $offerId): MoonShineJsonResponse
+    {
+        $url = $this->getResource()->getIndexPageUrl().'?'.http_build_query(['filter' => ['offer_id' => $offerId]]);
+
+        return MoonShineJsonResponse::make()->toast($message, ToastType::SUCCESS)->redirect($url);
     }
 
     protected function modifyListComponent(ComponentContract $component): ComponentContract
@@ -56,6 +193,8 @@ class SupplierOfferIndexPage extends IndexPage
     protected function filters(): iterable
     {
         return [
+            Text::make('ID предложения', 'offer_id')->nullable()
+                ->onApply(fn (Builder $query, mixed $value): Builder => ctype_digit((string) $value) ? $query->whereKey((int) $value) : $query),
             Select::make('Поставщик', 'supplier_id')->options(Supplier::query()->orderBy('name')->pluck('name', 'id')->all())->nullable(),
             Select::make('Привязка к товару', 'link_status')->options(['linked' => 'Привязаны', 'unlinked' => 'Не привязаны'])->nullable()
                 ->onApply(fn (Builder $query, mixed $value): Builder => match ($value) {

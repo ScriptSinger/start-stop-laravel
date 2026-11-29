@@ -10,6 +10,7 @@ use App\Models\Supplier;
 use App\Models\SupplierOffer;
 use App\MoonShine\Resources\Product\ProductResource;
 use App\MoonShine\Resources\Supplier\SupplierResource;
+use App\MoonShine\Resources\SupplierOffer\SupplierOfferResource;
 use App\Services\Supplier\SupplierImportApplication;
 use App\Services\Supplier\SupplierImportFiles;
 use App\Services\Supplier\SupplierImportReport;
@@ -43,7 +44,6 @@ use MoonShine\UI\Components\Link;
 use MoonShine\UI\Components\Metrics\Wrapped\ValueMetric;
 use MoonShine\UI\Components\Table\TableBuilder;
 use MoonShine\UI\Fields\File;
-use MoonShine\UI\Fields\Hidden;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Text;
 use RuntimeException;
@@ -301,6 +301,11 @@ class SupplierImport extends Page
             $summary[] = Heading::make('Для ДАРС обрабатываются позиции, начинающиеся с «АКБ 6СТ» или «АКБ МОТО». Другие позиции в этом файле пропускаются.', h: 6);
         }
 
+        if ($applied) {
+            $offersUrl = app(SupplierOfferResource::class)->getIndexPageUrl().'?'.http_build_query(['filter' => ['supplier_id' => $supplier->id, 'link_status' => 'unlinked', 'price_status' => 'yes']]);
+            $summary[] = Link::make($offersUrl, 'Непривязанные предложения поставщика');
+        }
+
         if ($report->rows === 0) {
             $summary[] = Alert::make(type: 'error')->content(
                 'Не удалось распознать ни одной позиции. Проверьте файл и выбранного поставщика. Применение заблокировано: в этом отчёте было бы исключено позиций: '.$report->vanished.'.'
@@ -354,25 +359,10 @@ class SupplierImport extends Page
                     Text::make('ID товара', 'product_id'),
                 ])->withNotFound(),
             ])]),
-            ...($report->approximateQuantities->isEmpty() ? [] : [Box::make('Остаток больше 50 ('.$report->approximateQuantities->count().')', [
-                Heading::make('Поставщик указал >50. Для расчёта доступности используется 50 шт.', h: 6),
-                TableBuilder::make(items: $report->approximateQuantities->all())->fields([
-                    Text::make('Код ДАРС', 'code'),
-                    Text::make('Название', 'name'),
-                    Text::make('Остаток в файле', 'quantity'),
-                ])->withNotFound(),
-            ])]),
             Box::make('Изменения закупки', $report->costChanges->isEmpty()
                 ? [Heading::make('Изменений закупки нет.', h: 6)]
                 : [Heading::make('Изменилась закупка ('.$report->costChanges->count().')', h: 6), $this->costChangesTable($report)]),
             ...$this->draftBox($id, $supplier),
-            Box::make('Без товара на сайте ('.$report->unlinked->count().')', $report->unlinked->isEmpty()
-                ? [Heading::make('Предложений без привязки к товару нет.', h: 6)]
-                : [
-                    Heading::make('Предложения без привязки к карточке сайта. После применения прайса добавьте соответствия на проверку, затем примените их вместе.', h: 6),
-                    $this->unlinkedTable($report, $supplier, $id, $applied),
-                    ...$this->unlinkedPagination($id, $report->unlinked->count()),
-                ]),
         ];
     }
 
@@ -428,94 +418,6 @@ class SupplierImport extends Page
         return $legacy === [] ? $current : $drafts->selections($importId, $this->adminId());
     }
 
-    private function unlinkedPage(int $total): int
-    {
-        return min(max(1, request()->integer('unlinked_page', 1)), max(1, (int) ceil($total / self::MAX_ROWS_SHOWN)));
-    }
-
-    /** @return list<ComponentContract> */
-    private function unlinkedPagination(string $importId, int $total): array
-    {
-        $page = $this->unlinkedPage($total);
-        $pages = max(1, (int) ceil($total / self::MAX_ROWS_SHOWN));
-        $components = [Heading::make('Страница '.$page.' из '.$pages.'. Всего позиций: '.$total.'. Выбор сохраняется при переходе между страницами.', h: 6)];
-        if ($page > 1) {
-            $components[] = Link::make($this->getRoute(['import' => $importId, 'unlinked_page' => $page - 1]), '← Предыдущая страница');
-        }
-        if ($page < $pages) {
-            $components[] = Link::make($this->getRoute(['import' => $importId, 'unlinked_page' => $page + 1]), 'Следующая страница →');
-        }
-
-        return $components;
-    }
-
-    private function unlinkedTable(SupplierImportReport $report, Supplier $supplier, string $importId, bool $applied): TableBuilder
-    {
-        // Только у АКБ АВТО в прайсе есть настоящий код; у остальных «код» — это само название.
-        $hasCodes = in_array($supplier->format, [SupplierPriceFormat::AkbAuto, SupplierPriceFormat::Dars], true);
-
-        $offers = $applied ? $supplier->offers()->whereNull('product_id')->where('in_price', true)->get()->keyBy('supplier_code') : collect();
-        $draft = $this->draftSelections($importId);
-
-        return TableBuilder::make(items: $report->unlinked->forPage($this->unlinkedPage($report->unlinked->count()), self::MAX_ROWS_SHOWN)->map(fn (array $row): array => [
-            'offer_id' => $offers->get($row['code'])?->id,
-            'offer_record' => $offers->get($row['code']),
-            'draft_product_id' => $draft[$offers->get($row['code'])?->id] ?? null,
-            'code' => $row['code'],
-            'name' => $row['name'],
-            'cost' => $this->money($row['cost']),
-        ])->all())
-            ->fields([
-                ...($hasCodes ? [Text::make('Код', 'code')] : []),
-                Text::make('Название в прайсе', 'name', fn (array $row): string => $row['offer_record']
-                    ? $this->offerDetailsButton($row['offer_record'], $supplier, 'unlinked')
-                    : e($row['name']))->unescape(),
-                Text::make('Закупка', 'cost'),
-                Text::make('Товар на сайте', 'link', function (array $row) use ($importId): string {
-                    if (! $row['offer_id']) {
-                        return 'Сначала примените актуальный прайс';
-                    }
-                    if ($row['draft_product_id'] !== null) {
-                        return (string) $this->linkButton($row, $importId, 'Изменить выбор')
-                            ->primary()->render();
-                    }
-
-                    return (string) $this->linkButton($row, $importId)->render();
-                })->unescape(),
-            ])
-            ->customAttributes(['data-resizable' => '', 'data-wrap-text' => '', 'data-widths' => $hasCodes ? '15,45,15,25' : '55,20,25'])
-            ->withNotFound();
-    }
-
-    /**
-     * @param  array{offer_id: int, code: string, name: string, cost: string}  $row
-     */
-    private function linkButton(array $row, string $importId, string $label = 'Выбрать товар'): ActionButton
-    {
-        return ActionButton::make($label)
-            ->inOffCanvas(
-                title: 'Подобрать товар для проверки',
-                content: fn (): string => (string) FormBuilder::make()
-                    ->asyncMethod('linkOffer', page: $this)
-                    ->fields([
-                        Heading::make(e($row['name']).' — '.e($row['cost']), h: 6),
-                        Hidden::make('import')->setValue($importId),
-                        Hidden::make('unlinked_page')->setValue(max(1, request()->integer('unlinked_page', 1))),
-                        Hidden::make('offer_id')->setValue($row['offer_id']),
-                        Select::make('Найти товар по названию, ID, коду или артикулу', 'product_id')
-                            ->customAttributes(['id' => 'link-product-'.$row['offer_id']])
-                            ->nullable()->required()
-                            ->async($this->getCore()->getRouter()->getEndpoints()->method('searchProducts', page: $this))
-                            ->settings(['wrapperClass' => 'ts-wrapper supplier-product-select', 'dropdownClass' => 'ts-dropdown supplier-product-options'])
-                            ->hint('Сравните модель, ёмкость, полярность и габариты. Неактивный товар останется выключенным.'),
-                    ])->submit('Добавить на проверку')->render(),
-                name: 'link-offer-'.$row['offer_id'],
-            );
-    }
-
-    /**
-     * @return list<ComponentContract>
-     */
     private function draftBox(string $importId, Supplier $supplier): array
     {
         $draft = $this->draftSelections($importId);

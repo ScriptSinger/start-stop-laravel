@@ -88,7 +88,7 @@ class SupplierAdminTest extends TestCase
         $this->assertSame($this->product->id, $offer->fresh()->product_id);
     }
 
-    public function test_unlinked_positions_after_first_two_hundred_are_accessible(): void
+    public function test_unlinked_positions_are_managed_in_supplier_offers_after_import(): void
     {
         $csv = '';
         for ($number = 1; $number <= 201; $number++) {
@@ -99,8 +99,12 @@ class SupplierAdminTest extends TestCase
             'file' => UploadedFile::fake()->createWithContent('price.csv', $csv),
         ]));
 
-        $this->get('/admin/page/supplier-import?import='.$id.'&unlinked_page=2')
-            ->assertSee('Позиция 201')->assertDontSee('Позиция 199');
+        $this->get('/admin/page/supplier-import?import='.$id)
+            ->assertSee('Без привязки к товару')->assertDontSee('Без товара на сайте (')->assertDontSee('Позиция 201');
+        $this->mock(DatabaseBackup::class, fn (MockInterface $backup) => $backup->shouldReceive('create')->once()->andReturn('backup.sql.gz'));
+        $this->postJson('/admin/method/supplier-import?method=apply', ['import' => $id])->assertOk();
+        $this->get('/admin/page/supplier-import?import='.$id)
+            ->assertSee('Непривязанные предложения поставщика')->assertDontSee('Без товара на сайте (');
     }
 
     public function test_legacy_applied_marker_still_blocks_reapplication(): void
@@ -295,7 +299,7 @@ class SupplierAdminTest extends TestCase
             ->assertSee('href="'.url('/admin/page/supplier-import').'"', false)
             ->assertDontSee('Загрузить и проверить')
             ->assertDontSee('Последние загрузки')
-            ->assertSee('data-resizable', false);
+            ->assertDontSee('Без товара на сайте (');
 
         $this->assertConfirmationUsesPost($response, 'apply');
 
@@ -391,7 +395,7 @@ class SupplierAdminTest extends TestCase
         $offer = $this->supplier->offers()->whereNull('product_id')->firstOrFail();
         $this->product->update(['status' => false]);
 
-        $this->get("/admin/page/supplier-import?import={$id}")->assertOk()->assertSee('Выбрать товар')->assertSee('Добавить на проверку');
+        $this->get("/admin/page/supplier-import?import={$id}")->assertOk()->assertSee('Непривязанные предложения поставщика')->assertDontSee('Выбрать товар');
         $this->postJson('/admin/method/supplier-import?method=linkOffer', [
             'import' => $id, 'offer_id' => $offer->id, 'product_id' => $this->product->id,
         ])->assertOk()->assertJsonPath('redirect', url('/admin/page/supplier-import').'?import='.$id);
@@ -437,7 +441,7 @@ class SupplierAdminTest extends TestCase
         $this->postJson($url, ['import' => $id, 'offer_id' => $offer->id, 'product_id' => $this->product->id])->assertOk();
         $this->postJson($url, ['import' => $id, 'offer_id' => $offer->id, 'product_id' => $other->id])->assertOk();
         $page = $this->get("/admin/page/supplier-import?import={$id}");
-        $page->assertSee('На проверке (1)')->assertSee('Другой выбор')->assertSee('Изменить выбор');
+        $page->assertSee('На проверке (1)')->assertSee('Другой выбор');
         $dom = new \DOMDocument;
         @$dom->loadHTML($page->getContent());
         $buttons = (new \DOMXPath($dom))->query('//a[contains(@href, "removeDraftLink")]');
@@ -445,7 +449,7 @@ class SupplierAdminTest extends TestCase
         $this->assertSame('post', $buttons->item(0)->getAttribute('data-async-method'));
         $this->postJson('/admin/method/supplier-import?method=removeDraftLink', ['import' => $id, 'offer_id' => $offer->id])->assertOk();
         $this->get("/admin/page/supplier-import?import={$id}")->assertDontSee('На проверке (1)')
-            ->assertDontSee('Изменить выбор')->assertSee('Выбрать товар');
+            ->assertDontSee('Изменить выбор')->assertSee('Непривязанные предложения поставщика');
         $this->assertNull($offer->fresh()->product_id);
     }
 

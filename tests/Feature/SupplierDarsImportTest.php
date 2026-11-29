@@ -125,7 +125,7 @@ class SupplierDarsImportTest extends TestCase
         parse_str((string) parse_url($response->json('redirect'), PHP_URL_QUERY), $params);
         $id = $params['import'];
 
-        $this->get('/admin/page/supplier-import?import='.$id)->assertSee('Соответствия прежних предложений кодам ДАРС')->assertSee('АКБ 6СТ Alpha 60')->assertSee('Остаток больше 50');
+        $this->get('/admin/page/supplier-import?import='.$id)->assertSee('Соответствия прежних предложений кодам ДАРС')->assertSee('АКБ 6СТ Alpha 60')->assertDontSee('Остаток больше 50');
         $path = app(SupplierImportFiles::class)->path($id);
         $preview = app(SupplierPriceImporter::class)->run($supplier, $path, false);
         $this->postJson('/admin/method/supplier-import?method=apply', ['import' => $id, 'code_matches' => $preview->codeMatchesFingerprint()])
