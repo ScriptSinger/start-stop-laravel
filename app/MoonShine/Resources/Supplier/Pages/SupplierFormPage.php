@@ -11,6 +11,7 @@ use MoonShine\Contracts\Core\TypeCasts\DataWrapperContract;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\Laravel\Pages\Crud\FormPage;
+use MoonShine\UI\Components\FlexibleRender;
 use MoonShine\UI\Components\Layout\Box;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
@@ -37,7 +38,10 @@ class SupplierFormPage extends FormPage
                     ->options(SupplierPriceFormat::options())
                     ->required()
                     ->hint('От формата зависит, из каких колонок берутся название, закупочная цена и остаток'),
-                Textarea::make('Информация о загрузке', 'import_description')
+                FlexibleRender::make(view('components.supplier-format-instructions', [
+                    'instructions' => collect(SupplierPriceFormat::cases())->mapWithKeys(fn (SupplierPriceFormat $format): array => [$format->value => $format->importInstructions()])->all(),
+                ])),
+                Textarea::make('Дополнительная заметка для загрузки', 'import_description')
                     ->nullable()
                     ->hint('Подсказка при выборе поставщика. Текст не меняет правила импорта.'),
                 Number::make('Наценка, %', 'markup_percent')

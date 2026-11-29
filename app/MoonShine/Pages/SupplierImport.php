@@ -235,11 +235,7 @@ class SupplierImport extends Page
         $supplierRules = $suppliers->mapWithKeys(fn (Supplier $supplier): array => [(string) $supplier->id => [
             'name' => $supplier->name,
             'format' => $supplier->format->label(),
-            'identity' => match ($supplier->format) {
-                SupplierPriceFormat::AkbAuto => 'Позиции определяются по коду УТ-…',
-                SupplierPriceFormat::Dars => 'При первой загрузке прежние предложения сопоставляются с кодами ДАРС по точному названию; проверьте соответствия в отчёте. При следующих загрузках позиции определяются по коду. Обрабатываются аккумуляторы «АКБ 6СТ» и «АКБ МОТО»; остаток >50 учитывается как 50 шт.',
-                default => 'Позиции определяются по названию; изменение названия может потребовать новой привязки.',
-            },
+            'identity' => $supplier->format->importInstructions(),
             'quantity' => $supplier->ignore_quantity ? 'Остаток не учитывается' : 'Остаток от '.$supplier->min_quantity.' шт.',
             'markup' => (float) $supplier->markup_percent,
             'days' => $supplier->lead_working_days,

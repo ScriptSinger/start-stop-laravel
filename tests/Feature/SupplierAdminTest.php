@@ -261,7 +261,10 @@ class SupplierAdminTest extends TestCase
     public function test_supplier_import_description_is_editable_and_available_in_upload_form(): void
     {
         $this->get('/admin/resource/supplier-resource/supplier-form-page/'.$this->supplier->id)
-            ->assertSee('name="import_description"', false);
+            ->assertSee('name="import_description"', false)
+            ->assertSee('Правила выбранного формата')
+            ->assertSee('Дополнительная заметка для загрузки')
+            ->assertSee('При следующих загрузках позиции определяются по коду');
 
         $this->put('/admin/resource/supplier-resource/crud/'.$this->supplier->id, [
             'name' => $this->supplier->name,
