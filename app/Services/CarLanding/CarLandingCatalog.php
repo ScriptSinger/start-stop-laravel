@@ -5,6 +5,7 @@ namespace App\Services\CarLanding;
 use App\Enums\CatalogSort;
 use App\Models\BatteryFitment;
 use App\Models\Product;
+use App\Services\CarBrandVisibility;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -73,6 +74,7 @@ class CarLandingCatalog
     public function brands(): Collection
     {
         return $this->brandsCache ??= BatteryFitment::query()
+            ->whereNotIn('brand', app(CarBrandVisibility::class)->disabled())
             ->whereNotIn('brand', config('shop.car_landings.excluded_brands'))
             ->where('brand', '!=', '')
             ->distinct()
@@ -214,7 +216,7 @@ class CarLandingCatalog
         return [
             'models' => array_map(
                 fn (array $model): array => ['name' => $model['name'], 'url' => route('car-landing.model', [$model['brand'], $model['slug']])],
-                $links['models'] ?? [],
+                array_values(array_filter($links['models'] ?? [], fn (array $model): bool => $this->brand($model['brand']) !== null)),
             ),
         ];
     }

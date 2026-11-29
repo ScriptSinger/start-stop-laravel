@@ -43,6 +43,7 @@ class BatterySelection
     public function brands(): array
     {
         [$popular, $other] = BatteryFitment::query()
+            ->whereNotIn('brand', app(CarBrandVisibility::class)->disabled())
             ->whereNotNull('brand')
             ->where('brand', '!=', '')
             ->distinct()
@@ -62,6 +63,10 @@ class BatterySelection
      */
     public function models(string $brand): Collection
     {
+        if (! app(CarBrandVisibility::class)->isEnabled($brand)) {
+            return collect();
+        }
+
         return BatteryFitment::query()
             ->where('brand', $brand)
             ->distinct()
@@ -78,6 +83,10 @@ class BatterySelection
      */
     public function generations(string $brand, string $model): Collection
     {
+        if (! app(CarBrandVisibility::class)->isEnabled($brand)) {
+            return collect();
+        }
+
         $generations = BatteryFitment::query()
             ->where('brand', $brand)
             ->where('model', $model)
@@ -111,6 +120,10 @@ class BatterySelection
      */
     public function engines(string $brand, string $model, string $generation): Collection
     {
+        if (! app(CarBrandVisibility::class)->isEnabled($brand)) {
+            return collect();
+        }
+
         $engines = BatteryFitment::query()
             ->where('brand', $brand)
             ->where('model', $model)
@@ -136,6 +149,10 @@ class BatterySelection
      */
     public function findFitment(string $brand, string $model, string $generation, string $engine = ''): ?BatteryFitment
     {
+        if (! app(CarBrandVisibility::class)->isEnabled($brand)) {
+            return null;
+        }
+
         $generation = trim($generation);
         $engine = trim($engine);
 

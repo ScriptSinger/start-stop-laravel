@@ -7,6 +7,7 @@ namespace App\MoonShine\Layouts;
 use App\Enums\OrderStatus;
 use App\Models\CustomerRequest;
 use App\Models\Order;
+use App\MoonShine\Pages\CarBrandVisibility;
 use App\MoonShine\Pages\Dashboard;
 use App\MoonShine\Pages\OneCImport;
 use App\MoonShine\Pages\SupplierImport;
@@ -89,8 +90,11 @@ final class MoonShineLayout extends AppLayout
                 MenuItem::make(BrandPageResource::class, 'Страницы производителей')->icon('document-text'),
                 MenuItem::make(AttributeResource::class, 'Характеристики')->icon('adjustments-horizontal'),
                 MenuItem::make(TradeInResource::class, 'Трейд-ин')->icon('arrow-path'),
-                MenuItem::make(BatteryFitmentResource::class, 'Подбор АКБ')->icon('battery-50'),
             ])->icon('squares-2x2'),
+            MenuGroup::make('Автоподбор АКБ', [
+                MenuItem::make(BatteryFitmentResource::class, 'Автомобили и характеристики')->icon('battery-50'),
+                MenuItem::make(CarBrandVisibility::class, 'Марки автомобилей')->icon('truck'),
+            ])->icon('battery-50'),
             MenuGroup::make('Сайт', [
                 MenuItem::make(PageResource::class, 'Страницы')->icon('document-text'),
                 MenuItem::make(GuideResource::class, 'Гайды')->icon('book-open'),

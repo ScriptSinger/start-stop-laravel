@@ -7,8 +7,12 @@ use App\Models\AttributeValue;
 use App\Models\BatteryFitment;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\BatterySelection;
 use App\Services\CarLanding\CarLandingCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use MoonShine\Laravel\Models\MoonshineUser;
+use MoonShine\Laravel\Models\MoonshineUserRole;
 use Tests\TestCase;
 
 class CarLandingTest extends TestCase
@@ -66,6 +70,56 @@ class CarLandingTest extends TestCase
 
         $this->get(route('car-landing.model', ['lada', 'vesta']))
             ->assertSee('<a href="'.route('car-landing.index').'">Подбор АКБ</a>', false);
+    }
+
+    public function test_admin_can_hide_and_restore_a_brand_across_the_store_and_sitemap(): void
+    {
+        $this->actingAs(MoonshineUser::query()->create([
+            'moonshine_user_role_id' => MoonshineUserRole::DEFAULT_ROLE_ID,
+            'email' => 'admin@example.com', 'name' => 'Admin', 'password' => bcrypt('secret'),
+        ]), 'moonshine');
+
+        $this->get('/admin/page/car-brand-visibility')->assertOk()->assertSee('Отключённые марки')->assertSee('ВАЗ (Lada)');
+        $this->postJson('/admin/method/car-brand-visibility?method=saveBrands', ['brands' => ['ВАЗ (Lada)']])->assertOk();
+        $this->assertDatabaseHas('disabled_car_brands', ['name' => 'ВАЗ (Lada)']);
+        $this->get('/')->assertOk()->assertDontSee('<span>ВАЗ (Lada)</span>', false);
+        $this->get('/admin/page/car-brand-visibility')->assertOk()->assertSee('selected', false);
+        $this->postJson('/admin/method/car-brand-visibility?method=saveBrands', ['brands' => ['Несуществующая марка']])->assertJsonValidationErrors('brands.0');
+        $this->get(route('car-landing.index'))->assertOk()->assertDontSee(route('car-landing.brand', 'lada'));
+        $this->get(route('car-landing.brand', 'lada'))->assertNotFound();
+        $this->get(route('car-landing.model', ['lada', 'vesta']))->assertNotFound();
+        $this->get(route('car-landing.generation', ['lada', '2131-4x4', 'i-1993-2019']))->assertNotFound();
+        $this->assertNotContains('ВАЗ (Lada)', array_column(app(BatterySelection::class)->brands()['popular_brands'], 'name'));
+        $this->get(route('battery-selection', ['brand' => 'ВАЗ (Lada)', 'model' => 'Vesta', 'gen' => 'ВАЗ (Lada) Vesta I 2015 - 2022']))->assertNotFound();
+
+        $path = storage_path('framework/testing/disabled-car-sitemap.xml');
+        @unlink($path);
+        $this->artisan('sitemap:generate', ['--path' => $path])->assertSuccessful();
+        $this->assertStringNotContainsString(route('car-landing.brand', 'lada'), file_get_contents($path));
+        @unlink($path);
+
+        $this->postJson('/admin/method/car-brand-visibility?method=saveBrands', ['brands' => []])->assertOk();
+        $this->assertDatabaseMissing('disabled_car_brands', ['name' => 'ВАЗ (Lada)']);
+        $this->get(route('car-landing.brand', 'lada'))->assertOk();
+    }
+
+    public function test_sitemap_button_posts_and_reports_rebuild_result(): void
+    {
+        $this->actingAs(MoonshineUser::query()->create([
+            'moonshine_user_role_id' => MoonshineUserRole::DEFAULT_ROLE_ID,
+            'email' => 'admin@example.com', 'name' => 'Admin', 'password' => bcrypt('secret'),
+        ]), 'moonshine');
+
+        $html = $this->get('/admin/page/car-brand-visibility')->assertOk()->getContent();
+        $document = new \DOMDocument;
+        @$document->loadHTML($html);
+        $buttons = (new \DOMXPath($document))->query('//*[contains(@href, "updateSitemap")]');
+        $this->assertCount(1, $buttons);
+        $this->assertSame('post', $buttons->item(0)->getAttribute('data-async-method'));
+
+        Artisan::shouldReceive('call')->once()->with('sitemap:generate')->andReturn(0);
+        $this->postJson('/admin/method/car-brand-visibility?method=updateSitemap')
+            ->assertOk()->assertJsonPath('message', 'Карта сайта обновлена.');
     }
 
     public function test_product_page_links_to_popular_car_models_after_nightly_refresh(): void

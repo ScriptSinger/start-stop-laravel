@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\MoonShine\Pages\CarBrandVisibility;
 use App\MoonShine\Pages\OneCImport;
 use App\MoonShine\Pages\SupplierImport;
 use App\MoonShine\Resources\AccessLog\AccessLogResource;
@@ -75,6 +76,7 @@ class MoonShineServiceProvider extends ServiceProvider
             ->pages([
                 ...$core->getConfig()->getPages(),
                 OneCImport::class,
+                CarBrandVisibility::class,
                 SupplierImport::class,
             ]);
     }
