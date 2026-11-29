@@ -12,11 +12,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use MoonShine\Crud\Components\Fragment;
 use MoonShine\Laravel\Http\Responses\MoonShineJsonResponse;
 use MoonShine\Laravel\Pages\Page;
 use MoonShine\MenuManager\Attributes\SkipMenu;
+use MoonShine\Support\AlpineJs;
 use MoonShine\Support\Attributes\AsyncMethod;
 use MoonShine\Support\Enums\HttpMethod;
+use MoonShine\Support\Enums\JsEvent;
 use MoonShine\Support\Enums\ToastType;
 use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Components\FormBuilder;
@@ -74,14 +77,13 @@ class CarBrandVisibility extends Page
         return MoonShineJsonResponse::make()->toast(
             $queued ? 'Обновление поставлено в очередь.' : 'Обновление уже запланировано или выполняется.',
             $queued ? ToastType::SUCCESS : ToastType::INFO,
-        )->redirect($this->getRoute());
+        )->events([AlpineJs::event(JsEvent::FRAGMENT_UPDATED, 'sitemap-status')]);
     }
 
     protected function components(): iterable
     {
         $visibility = app(Visibility::class);
         $brands = $this->availableBrands($visibility);
-        $status = app(SitemapRebuild::class)->status();
 
         return [Box::make('Управление марками автомобилей', [
             Heading::make('Выберите марки, которые нужно скрыть из подбора и страниц автомобилей. Остальные марки остаются включёнными.', h: 6),
@@ -90,11 +92,22 @@ class CarBrandVisibility extends Page
                     ->options(array_combine($brands, $brands))
                     ->multiple()->nullable()->setValue($visibility->disabled()),
             ])->submit('Сохранить'),
-            Heading::make('После сохранения обновите карту сайта. Также она пересобирается каждую ночь.', h: 6),
-            Heading::make($status ? 'Статус: '.$status['message'].' · '.Carbon::parse($status['updated_at'])->timezone(config('app.timezone'))->format('d.m.Y H:i:s') : 'Ручное обновление ещё не запускалось.', h: 6),
-            Heading::make('Обновите страницу, чтобы увидеть текущий статус.', h: 6),
-            ActionButton::make('Обновить sitemap.xml')->method('updateSitemap')->removeAttribute('data-async-method')->async(HttpMethod::POST)->primary(),
+            Fragment::make($this->sitemapStatus())->name('sitemap-status')->autoUpdate(5000),
         ])];
+    }
+
+    private function sitemapStatus(): array
+    {
+        $status = app(SitemapRebuild::class)->status();
+        $busy = $status && in_array($status['state'], ['queued', 'running'], true);
+        $message = $status && $status['state'] === 'queued' ? 'В очереди' : ($status['message'] ?? '');
+
+        return [
+            Heading::make($status ? 'Статус: '.$message.' · '.Carbon::parse($status['updated_at'])->timezone(config('app.timezone'))->format('d.m.Y H:i:s') : 'Ручное обновление ещё не запускалось.', h: 6),
+            $busy
+                ? ActionButton::make($status['state'] === 'queued' ? 'В очереди' : 'Обновление выполняется')->customAttributes(['type' => 'button', 'disabled' => true])
+                : ActionButton::make('Обновить sitemap.xml')->method('updateSitemap')->removeAttribute('data-async-method')->async(HttpMethod::POST)->primary(),
+        ];
     }
 
     /** @return list<string> */

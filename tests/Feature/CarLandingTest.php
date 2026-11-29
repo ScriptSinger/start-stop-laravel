@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Services\BatterySelection;
 use App\Services\CarLanding\CarLandingCatalog;
+use App\Services\SitemapRebuild;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use MoonShine\Laravel\Models\MoonshineUser;
@@ -122,6 +123,14 @@ class CarLandingTest extends TestCase
         $this->postJson('/admin/method/car-brand-visibility?method=updateSitemap')
             ->assertOk()->assertJsonPath('message', 'Обновление поставлено в очередь.');
         Queue::assertPushed(RebuildSitemap::class);
+
+        $this->get('/admin/page/car-brand-visibility?_fragment-load=sitemap-status')
+            ->assertOk()->assertSee('В очереди')->assertSee('disabled', false)->assertDontSee('Отключённые марки');
+
+        $job = Queue::pushed(RebuildSitemap::class)->first();
+        app(SitemapRebuild::class)->update($job->id, 'completed', 'Карта сайта обновлена.');
+        $this->get('/admin/page/car-brand-visibility?_fragment-load=sitemap-status')
+            ->assertOk()->assertSee('Карта сайта обновлена.')->assertSee('Обновить sitemap.xml');
     }
 
     public function test_product_page_links_to_popular_car_models_after_nightly_refresh(): void
