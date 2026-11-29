@@ -240,7 +240,7 @@ class SupplierAdminTest extends TestCase
 
     public function test_menu_and_supplier_pages_are_available(): void
     {
-        $this->get('/admin')->assertSee('Поставщики')->assertSee('Прайсы поставщиков');
+        $this->get('/admin')->assertSee('Поставщики')->assertSee('Загрузка прайсов');
         $maximumMegabytes = floor(min(20 * 1048576, UploadedFile::getMaxFilesize()) / 1048576 * 100) / 100;
         $this->get('/admin/page/supplier-import')->assertSee('не более '.$maximumMegabytes.' МБ');
         $this->get('/admin/component/supplier-index-page/supplier-resource?_component_name=index-table-supplier-resource')

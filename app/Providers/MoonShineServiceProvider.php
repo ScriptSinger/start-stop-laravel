@@ -32,6 +32,7 @@ use App\MoonShine\Resources\ServiceOffer\ServiceOfferResource;
 use App\MoonShine\Resources\ServicePrice\ServicePriceResource;
 use App\MoonShine\Resources\StoreReview\StoreReviewResource;
 use App\MoonShine\Resources\Supplier\SupplierResource;
+use App\MoonShine\Resources\SupplierOffer\SupplierOfferResource;
 use App\MoonShine\Resources\TradeIn\TradeInResource;
 use Illuminate\Support\ServiceProvider;
 use MoonShine\Contracts\Core\DependencyInjection\CoreContract;
@@ -54,6 +55,7 @@ class MoonShineServiceProvider extends ServiceProvider
                 ManufacturerResource::class,
                 BrandPageResource::class,
                 SupplierResource::class,
+                SupplierOfferResource::class,
                 AttributeResource::class,
                 AttributeValueResource::class,
                 OrderResource::class,

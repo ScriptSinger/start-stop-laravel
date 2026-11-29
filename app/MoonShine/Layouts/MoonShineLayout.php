@@ -33,6 +33,7 @@ use App\MoonShine\Resources\ServiceOffer\ServiceOfferResource;
 use App\MoonShine\Resources\ServicePrice\ServicePriceResource;
 use App\MoonShine\Resources\StoreReview\StoreReviewResource;
 use App\MoonShine\Resources\Supplier\SupplierResource;
+use App\MoonShine\Resources\SupplierOffer\SupplierOfferResource;
 use App\MoonShine\Resources\TradeIn\TradeInResource;
 use Illuminate\Support\Facades\Vite;
 use MoonShine\AssetManager\Css;
@@ -83,14 +84,17 @@ final class MoonShineLayout extends AppLayout
             MenuGroup::make('Каталог', [
                 MenuItem::make(ProductResource::class, 'Товары')->icon('cube'),
                 MenuItem::make(OneCImport::class, 'Загрузка из 1С')->icon('arrow-up-tray'),
-                MenuItem::make(SupplierResource::class, 'Поставщики')->icon('truck'),
-                MenuItem::make(SupplierImport::class, 'Прайсы поставщиков')->icon('arrow-up-tray'),
                 MenuItem::make(CategoryResource::class, 'Категории')->icon('rectangle-stack'),
                 MenuItem::make(ManufacturerResource::class, 'Производители')->icon('building-storefront'),
                 MenuItem::make(BrandPageResource::class, 'Страницы производителей')->icon('document-text'),
                 MenuItem::make(AttributeResource::class, 'Характеристики')->icon('adjustments-horizontal'),
                 MenuItem::make(TradeInResource::class, 'Трейд-ин')->icon('arrow-path'),
             ])->icon('squares-2x2'),
+            MenuGroup::make('Поставщики', [
+                MenuItem::make(SupplierResource::class, 'Поставщики и настройки')->icon('adjustments-horizontal'),
+                MenuItem::make(SupplierOfferResource::class, 'Предложения поставщиков')->icon('rectangle-stack'),
+                MenuItem::make(SupplierImport::class, 'Загрузка прайсов')->icon('arrow-up-tray'),
+            ])->icon('truck'),
             MenuGroup::make('Автоподбор АКБ', [
                 MenuItem::make(BatteryFitmentResource::class, 'Автомобили и характеристики')->icon('battery-50'),
                 MenuItem::make(CarBrandVisibility::class, 'Марки автомобилей')->icon('truck'),
