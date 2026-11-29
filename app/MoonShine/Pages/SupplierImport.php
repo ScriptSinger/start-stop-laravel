@@ -113,11 +113,11 @@ class SupplierImport extends Page
         if (! $request->isMethod('POST')) {
             return MoonShineJsonResponse::make()->setStatusCode(405);
         }
-        $data = $request->validate(['import' => ['required', 'string']]);
+        $data = $request->validate(['import' => ['required', 'string'], 'code_matches' => ['nullable', 'string', 'size:64']]);
         $id = $data['import'];
         $admin = $request->user(config('moonshine.auth.guard'));
         try {
-            $report = $application->apply($id, (int) $admin->getAuthIdentifier(), $admin->name);
+            $report = $application->apply($id, (int) $admin->getAuthIdentifier(), $admin->name, $data['code_matches'] ?? null);
         } catch (InvalidArgumentException|RuntimeException $exception) {
             return MoonShineJsonResponse::make()->toast($exception->getMessage(), ToastType::ERROR);
         }
@@ -232,17 +232,20 @@ class SupplierImport extends Page
     {
         $maximumMegabytes = floor(min(self::MAX_FILE_KILOBYTES * 1024, UploadedFile::getMaxFilesize()) / 1048576 * 100) / 100;
         $suppliers = Supplier::query()->orderBy('name')->get();
-        $supplierRules = $suppliers->reject(fn (Supplier $supplier): bool => mb_strtolower(trim($supplier->name)) === 'дарс')
-            ->mapWithKeys(fn (Supplier $supplier): array => [(string) $supplier->id => [
-                'name' => $supplier->name,
-                'format' => $supplier->format->label(),
-                'identity' => $supplier->format === SupplierPriceFormat::AkbAuto ? 'Позиции определяются по коду УТ-…' : 'Позиции определяются по названию; изменение названия может потребовать новой привязки.',
-                'quantity' => $supplier->ignore_quantity ? 'Остаток не учитывается' : 'Остаток от '.$supplier->min_quantity.' шт.',
-                'markup' => (float) $supplier->markup_percent,
-                'days' => $supplier->lead_working_days,
-                'active' => $supplier->is_active,
-                'description' => $supplier->import_description,
-            ]])->all();
+        $supplierRules = $suppliers->mapWithKeys(fn (Supplier $supplier): array => [(string) $supplier->id => [
+            'name' => $supplier->name,
+            'format' => $supplier->format->label(),
+            'identity' => match ($supplier->format) {
+                SupplierPriceFormat::AkbAuto => 'Позиции определяются по коду УТ-…',
+                SupplierPriceFormat::Dars => 'Позиции определяются по коду ДАРС. Обрабатываются аккумуляторы «АКБ 6СТ» и «АКБ МОТО»; остаток >50 учитывается как 50 шт.',
+                default => 'Позиции определяются по названию; изменение названия может потребовать новой привязки.',
+            },
+            'quantity' => $supplier->ignore_quantity ? 'Остаток не учитывается' : 'Остаток от '.$supplier->min_quantity.' шт.',
+            'markup' => (float) $supplier->markup_percent,
+            'days' => $supplier->lead_working_days,
+            'active' => $supplier->is_active,
+            'description' => $supplier->import_description,
+        ]])->all();
 
         return Grid::make([
             Column::make([
@@ -294,17 +297,23 @@ class SupplierImport extends Page
             ])->persist(false),
         ];
 
+        if ($supplier->format === SupplierPriceFormat::Dars) {
+            $summary[] = Heading::make('Для ДАРС обрабатываются позиции, начинающиеся с «АКБ 6СТ» или «АКБ МОТО». Другие позиции в этом файле пропускаются.', h: 6);
+        }
+
         if ($report->rows === 0) {
             $summary[] = Alert::make(type: 'error')->content(
                 'Не удалось распознать ни одной позиции. Проверьте файл и выбранного поставщика. Применение заблокировано: в этом отчёте было бы исключено позиций: '.$report->vanished.'.'
             );
+        } elseif ($report->codeConflicts > 0) {
+            $summary[] = Alert::make(type: 'error')->content('Найдены неоднозначные соответствия кодов ДАРС: '.$report->codeConflicts.'. Применение заблокировано до проверки.');
         } elseif (! $applied) {
             $summary[] = ActionButton::make('Применить к базе')
-                ->method('apply', params: ['import' => $id])
+                ->method('apply', params: ['import' => $id, ...($report->codeMatches->isNotEmpty() ? ['code_matches' => $report->codeMatchesFingerprint()] : [])])
                 ->async(HttpMethod::POST)
                 ->withConfirm(
                     title: 'Применить прайс?',
-                    content: 'Будет создана копия базы, затем обновятся предложения поставщика и товары под заказ.',
+                    content: 'Будет создана копия базы, затем обновятся предложения поставщика и товары под заказ. Соответствия кодов из отчёта будут сохранены.',
                     button: 'Применить',
                 )
                 ->primary()
@@ -323,6 +332,36 @@ class SupplierImport extends Page
                 $this->metric('Потеряет поставщика', $report->productsCleared),
                 $this->metric('Без привязки к товару', $report->unlinked->count()),
             ]),
+            ...($report->codeMatches->isEmpty() ? [] : [Box::make('Соответствия прежних предложений кодам ДАРС ('.$report->codeMatches->count().')', [
+                Heading::make('Проверьте соответствия перед применением. Существующие привязки к товарам сохранятся.', h: 6),
+                TableBuilder::make(items: $report->codeMatches->all())->fields([
+                    Text::make('Название в прежнем прайсе', 'name'),
+                    Text::make('Код ДАРС', 'code'),
+                    Text::make('ID товара', 'product_id'),
+                ])->withNotFound(),
+            ])]),
+            ...($report->codeConflictOffers->isEmpty() ? [] : [Box::make('Неоднозначные соответствия ДАРС ('.$report->codeConflicts.')', [
+                Heading::make('Для этих позиций нельзя однозначно определить код. Применение заблокировано.', h: 6),
+                TableBuilder::make(items: $report->codeConflictOffers->all())->fields([
+                    Text::make('Название прежнего предложения', 'name'),
+                    Text::make('ID товара', 'product_id'),
+                ])->withNotFound(),
+            ])]),
+            ...($report->codeMissing->isEmpty() ? [] : [Box::make('Прежние позиции без точного совпадения ('.$report->codeMissing->count().')', [
+                Heading::make('Эти предложения не найдены по прежнему названию. Если они актуальны, при применении они будут исключены из прайса.', h: 6),
+                TableBuilder::make(items: $report->codeMissing->all())->fields([
+                    Text::make('Название прежнего предложения', 'name'),
+                    Text::make('ID товара', 'product_id'),
+                ])->withNotFound(),
+            ])]),
+            ...($report->approximateQuantities->isEmpty() ? [] : [Box::make('Остаток больше 50 ('.$report->approximateQuantities->count().')', [
+                Heading::make('Поставщик указал >50. Для расчёта доступности используется 50 шт.', h: 6),
+                TableBuilder::make(items: $report->approximateQuantities->all())->fields([
+                    Text::make('Код ДАРС', 'code'),
+                    Text::make('Название', 'name'),
+                    Text::make('Остаток в файле', 'quantity'),
+                ])->withNotFound(),
+            ])]),
             Box::make('Изменения закупки', $report->costChanges->isEmpty()
                 ? [Heading::make('Изменений закупки нет.', h: 6)]
                 : [Heading::make('Изменилась закупка ('.$report->costChanges->count().')', h: 6), $this->costChangesTable($report)]),
@@ -413,7 +452,7 @@ class SupplierImport extends Page
     private function unlinkedTable(SupplierImportReport $report, Supplier $supplier, string $importId, bool $applied): TableBuilder
     {
         // Только у АКБ АВТО в прайсе есть настоящий код; у остальных «код» — это само название.
-        $hasCodes = $supplier->format === SupplierPriceFormat::AkbAuto;
+        $hasCodes = in_array($supplier->format, [SupplierPriceFormat::AkbAuto, SupplierPriceFormat::Dars], true);
 
         $offers = $applied ? $supplier->offers()->whereNull('product_id')->where('in_price', true)->get()->keyBy('supplier_code') : collect();
         $draft = $this->draftSelections($importId);
@@ -544,7 +583,7 @@ class SupplierImport extends Page
         ])->items([[
             'supplier' => $supplier->name,
             'name' => $offer->name,
-            'code' => $supplier->format === SupplierPriceFormat::AkbAuto
+            'code' => in_array($supplier->format, [SupplierPriceFormat::AkbAuto, SupplierPriceFormat::Dars], true)
                 ? $offer->supplier_code
                 : 'В этом формате используется название позиции',
             'cost' => $this->money((float) $offer->cost),

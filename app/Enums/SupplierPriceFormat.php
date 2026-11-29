@@ -17,12 +17,15 @@ enum SupplierPriceFormat: string
     /** «АКБ Дриллинг»: название и цена, остатков нет. */
     case Drilling = 'drilling';
 
+    case Dars = 'dars';
+
     public function label(): string
     {
         return match ($this) {
             self::AkbAuto => 'АКБ АВТО (коды УТ, остатки)',
             self::SibElectro => 'СибЭлектроИсточник (остатки)',
             self::Drilling => 'АКБ Дриллинг (без остатков)',
+            self::Dars => 'ДАРС (аккумуляторы, коды и остатки)',
         };
     }
 

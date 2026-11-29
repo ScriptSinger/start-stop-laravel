@@ -17,7 +17,7 @@ class SupplierImportApplication
         private DatabaseBackup $backup,
     ) {}
 
-    public function apply(string $importId, int $adminId, string $adminName): SupplierImportReport
+    public function apply(string $importId, int $adminId, string $adminName, ?string $confirmedCodeMatches = null): SupplierImportReport
     {
         Log::debug('[FIX:supplier-import] Applying import', ['import_id' => $importId, 'admin_id' => $adminId]);
         try {
@@ -27,7 +27,7 @@ class SupplierImportApplication
             }
             $supplierId = $this->files->meta($importId)['supplier_id'] ?? 0;
 
-            $report = DB::transaction(function () use ($importId, $path, $supplierId, $adminId, $adminName): SupplierImportReport {
+            $report = DB::transaction(function () use ($importId, $path, $supplierId, $adminId, $adminName, $confirmedCodeMatches): SupplierImportReport {
                 $supplier = Supplier::query()->lockForUpdate()->find($supplierId);
                 if ($supplier === null) {
                     throw new RuntimeException('Поставщик не найден.');
@@ -40,7 +40,7 @@ class SupplierImportApplication
                 } catch (RuntimeException $exception) {
                     throw new RuntimeException('Не применено: не удалось снять копию базы. '.$exception->getMessage(), previous: $exception);
                 }
-                $report = $this->importer->run($supplier, $path, apply: true);
+                $report = $this->importer->run($supplier, $path, apply: true, confirmedCodeMatches: $confirmedCodeMatches);
                 $this->files->markApplied($importId, ['created' => $report->created, 'added' => $report->productsAdded, 'repriced' => $report->productsRepriced, 'cleared' => $report->productsCleared], $adminId, $adminName);
 
                 return $report;

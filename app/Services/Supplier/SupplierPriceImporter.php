@@ -2,6 +2,7 @@
 
 namespace App\Services\Supplier;
 
+use App\Enums\SupplierPriceFormat;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\SupplierOffer;
@@ -21,24 +22,66 @@ class SupplierPriceImporter
     public function __construct(
         private SupplierPriceReader $reader,
         private SupplierStockSync $sync,
+        private SupplierCodeMigrationPreview $codeMigration,
     ) {}
 
-    public function run(Supplier $supplier, string $path, bool $apply): SupplierImportReport
+    public function run(Supplier $supplier, string $path, bool $apply, ?string $confirmedCodeMatches = null): SupplierImportReport
     {
         return $apply
-            ? DB::transaction(function () use ($supplier, $path): SupplierImportReport {
+            ? DB::transaction(function () use ($supplier, $path, $confirmedCodeMatches): SupplierImportReport {
                 $supplier = Supplier::query()->lockForUpdate()->findOrFail($supplier->id);
 
-                return $this->import($supplier, $path, true);
+                return $this->import($supplier, $path, true, $confirmedCodeMatches);
             })
             : $this->import($supplier, $path, false);
     }
 
-    private function import(Supplier $supplier, string $path, bool $apply): SupplierImportReport
+    private function import(Supplier $supplier, string $path, bool $apply, ?string $confirmedCodeMatches = null): SupplierImportReport
     {
         $now = now();
         $existing = $supplier->offers()->get()->keyBy('supplier_code');
         $productsByName = $this->productsByName();
+
+        $rowsToImport = $this->reader->offers($supplier->format, $path);
+        $codeMatches = collect();
+        $approximateQuantities = collect();
+        $codeConflicts = 0;
+        $codeConflictOffers = collect();
+        $codeMissing = collect();
+        $migratedIds = [];
+        if ($supplier->format === SupplierPriceFormat::Dars) {
+            $rowsToImport = collect($rowsToImport);
+            if ($rowsToImport->pluck('code')->duplicates()->isNotEmpty()) {
+                throw new RuntimeException('В прайсе ДАРС найдены повторяющиеся коды. Проверьте файл.');
+            }
+            $migration = $this->codeMigration->inspect($existing->values(), $rowsToImport);
+            $codeConflicts = $migration['ambiguous']->count();
+            $codeConflictOffers = $migration['ambiguous']->map(fn (SupplierOffer $offer): array => ['name' => $offer->name, 'product_id' => $offer->product_id])->values();
+            $codeMissing = $migration['missing']->map(fn (SupplierOffer $offer): array => ['name' => $offer->name, 'product_id' => $offer->product_id])->values();
+            if ($apply && $codeConflicts > 0) {
+                throw new RuntimeException('Не применено: найдены неоднозначные соответствия кодов ДАРС. Проверьте предложения.');
+            }
+            $candidateMatches = $migration['matched']->map(fn (array $match): array => [
+                'offer_id' => $match['offer']->id,
+                'name' => $match['offer']->name,
+                'code' => $match['code'],
+                'product_id' => $match['offer']->product_id,
+            ])->sortBy('offer_id')->values();
+            $fingerprint = hash('sha256', json_encode($candidateMatches->all(), JSON_THROW_ON_ERROR));
+            if ($apply && (($candidateMatches->isNotEmpty() && $confirmedCodeMatches === null) || ($confirmedCodeMatches !== null && ! hash_equals($fingerprint, $confirmedCodeMatches)))) {
+                throw new RuntimeException('Не применено: проверьте соответствия кодов в отчёте. Если данные изменились, откройте отчёт заново.');
+            }
+            foreach ($migration['matched'] as $match) {
+                $offer = $match['offer'];
+                $codeMatches->push(['offer_id' => $offer->id, 'name' => $offer->name, 'code' => $match['code'], 'product_id' => $offer->product_id]);
+                $migratedIds[] = $offer->id;
+                $existing->forget($offer->supplier_code);
+                $apply ? $offer->update(['supplier_code' => $match['code']]) : $offer->fill(['supplier_code' => $match['code']]);
+                $existing->put($match['code'], $offer);
+            }
+            $approximateQuantities = $rowsToImport->filter(fn (array $row): bool => $row['quantity_original'] === '>50')
+                ->map(fn (array $row): array => ['name' => $row['name'], 'code' => $row['code'], 'quantity' => $row['quantity_original']])->values();
+        }
 
         $seen = [];
         $rows = $duplicates = $created = $costChanged = $linkedByName = 0;
@@ -46,7 +89,7 @@ class SupplierPriceImporter
         $costChanges = collect();
         $previewOffers = collect();
 
-        foreach ($this->reader->offers($supplier->format, $path) as $row) {
+        foreach ($rowsToImport as $row) {
             $rows++;
 
             if (isset($seen[$row['code']])) {
@@ -100,7 +143,8 @@ class SupplierPriceImporter
 
         $vanishedQuery = $supplier->offers()
             ->where('in_price', true)
-            ->whereNotIn('supplier_code', array_keys($seen));
+            ->when($migratedIds !== [], fn ($query) => $query->whereNotIn('id', $migratedIds))
+            ->whereNotIn('supplier_code', array_map(strval(...), array_keys($seen)));
         $vanished = $apply ? $vanishedQuery->update(['in_price' => false, 'quantity' => 0]) : $vanishedQuery->count();
 
         $synced = $apply ? $this->sync->sync() : $this->sync->sync($previewOffers, $supplier->id);
@@ -117,6 +161,11 @@ class SupplierPriceImporter
             productsAdded: $synced['added'],
             productsRepriced: $synced['repriced'],
             productsCleared: $synced['cleared'],
+            codeMatches: $codeMatches,
+            codeConflicts: $codeConflicts,
+            approximateQuantities: $approximateQuantities,
+            codeConflictOffers: $codeConflictOffers,
+            codeMissing: $codeMissing,
         );
     }
 

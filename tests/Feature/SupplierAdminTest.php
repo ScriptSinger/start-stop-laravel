@@ -271,11 +271,12 @@ class SupplierAdminTest extends TestCase
         ])->assertRedirect();
 
         $this->assertSame('Только актуальный прайс', $this->supplier->fresh()->import_description);
-        Supplier::factory()->create(['name' => 'Дарс', 'import_description' => 'Подсказка ДАРС']);
+        Supplier::factory()->create(['name' => 'Дарс', 'format' => SupplierPriceFormat::Dars, 'import_description' => 'Подсказка ДАРС']);
         $this->get('/admin/page/supplier-import')
             ->assertSee('Правила загрузки')
             ->assertSee('Только актуальный прайс')
-            ->assertDontSee('Подсказка ДАРС')
+            ->assertSee('Подсказка ДАРС')
+            ->assertSee('Позиции определяются по коду ДАРС')
             ->assertSee('suppliers[selected]?.description', false)
             ->assertSee('field.addEventListener', false)
             ->assertSee('исключаются из актуального прайса');

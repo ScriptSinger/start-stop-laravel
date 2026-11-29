@@ -28,6 +28,7 @@ class SupplierPriceReader
                 SupplierPriceFormat::AkbAuto => $this->akbAuto($row),
                 SupplierPriceFormat::SibElectro => $this->sibElectro($row),
                 SupplierPriceFormat::Drilling => $this->drilling($row),
+                SupplierPriceFormat::Dars => $this->dars($row),
             };
 
             if ($offer !== null) {
@@ -136,5 +137,28 @@ class SupplierPriceReader
         }
 
         return ['code' => self::normalizeName($name), 'name' => $name, 'cost' => $cost, 'quantity' => null];
+    }
+
+    /**
+     * @param  array<string, string>  $row
+     * @return array{code: string, name: string, cost: float, quantity: int, quantity_original: string}|null
+     */
+    private function dars(array $row): ?array
+    {
+        $name = trim($row['C'] ?? '');
+        if (preg_match('/^АКБ\s+(?:6\s*[сc][тt]|МОТО)\b/iu', $name) !== 1) {
+            return null;
+        }
+
+        $code = trim($row['A'] ?? '');
+        $cost = self::parseNumber($row['F'] ?? null);
+        $originalQuantity = trim($row['G'] ?? '');
+        $quantity = $originalQuantity === '>50' ? 50 : self::parseNumber($originalQuantity);
+
+        if (! ctype_digit($code) || $cost === null || $cost <= 0 || $quantity === null || $quantity < 0 || floor($quantity) !== (float) $quantity) {
+            throw new RuntimeException('Не удалось прочитать код, цену или остаток позиции ДАРС: '.$name.'. Проверьте файл.');
+        }
+
+        return ['code' => $code, 'name' => $name, 'cost' => $cost, 'quantity' => (int) $quantity, 'quantity_original' => $originalQuantity];
     }
 }
