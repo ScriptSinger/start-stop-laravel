@@ -26,13 +26,27 @@ class SupplierOfferAdminTest extends TestCase
         $supplier = Supplier::factory()->create(['is_active' => true, 'ignore_quantity' => true, 'markup_percent' => 20]);
         $old = Product::query()->create(['name' => 'Старый товар', 'slug' => 'old-product', 'price' => 1000, 'quantity' => 0, 'status' => true, 'supplier_id' => $supplier->id, 'supplier_price' => 1200, 'supplier_quantity' => 5]);
         $new = Product::query()->create(['name' => 'Новый товар', 'slug' => 'new-product', 'price' => 1000, 'quantity' => 0, 'status' => true]);
-        $offer = SupplierOffer::factory()->create(['supplier_id' => $supplier->id, 'product_id' => $old->id, 'cost' => 1000, 'quantity' => 5, 'in_price' => true]);
+        $offer = SupplierOffer::factory()->create(['supplier_id' => $supplier->id, 'name' => 'Позиция поставщика', 'product_id' => $old->id, 'cost' => 1000, 'quantity' => 5, 'in_price' => true]);
         $url = '/admin/method/supplier-offer-index-page/supplier-offer-resource?method=';
+        $tableUrl = '/admin/component/supplier-offer-index-page/supplier-offer-resource?_component_name=index-table-supplier-offer-resource';
+        $html = $this->get($tableUrl)->assertOk()->getContent();
+        $document = new \DOMDocument;
+        @$document->loadHTML($html);
+        $unlink = (new \DOMXPath($document))->query('//a[contains(@href, "method=stageUnlink")]');
+        $this->assertSame('post', $unlink->item(0)->getAttribute('data-async-method'));
 
         $this->postJson($url.'stageLink', ['offer_id' => $offer->id, 'product_id' => $new->id])->assertOk();
         $this->assertSame($old->id, $offer->fresh()->product_id);
-        $this->get('/admin/component/supplier-offer-index-page/supplier-offer-resource?_component_name=index-table-supplier-offer-resource')
-            ->assertSee('Выбрано: Новый товар')->assertSee('Подтвердить');
+        $review = $this->get($tableUrl)
+            ->assertSee('Сравнить и подтвердить')->assertSee('Позиция поставщика')->assertSee('Старый товар')->assertSee('Новый товар')->assertSee('Подтвердить')
+            ->assertSee('Закупочная цена')->assertSee('1 000 ₽')->assertSee('Остаток поставщика')->assertSee('5 шт.')->assertSee('Последний прайс')->assertSee('Текущая цена на сайте');
+        $document = new \DOMDocument;
+        @$document->loadHTML($review->getContent());
+        $cancel = (new \DOMXPath($document))->query('//a[contains(@href, "method=cancelLink")]');
+        $this->assertSame('post', $cancel->item(0)->getAttribute('data-async-method'));
+        $this->postJson($url.'cancelLink', ['offer_id' => $offer->id])->assertOk();
+        $this->assertSame($old->id, $offer->fresh()->product_id);
+        $this->postJson($url.'stageLink', ['offer_id' => $offer->id, 'product_id' => $new->id])->assertOk();
         $this->postJson($url.'applyLink', ['offer_id' => $offer->id])->assertOk();
         $this->assertSame($new->id, $offer->fresh()->product_id);
         $this->assertNull($old->fresh()->supplier_id);
@@ -68,16 +82,19 @@ class SupplierOfferAdminTest extends TestCase
         ]), 'moonshine');
         $supplier = Supplier::factory()->create(['name' => 'Первый']);
         $other = Supplier::factory()->create(['name' => 'Второй']);
-        $product = Product::query()->create(['name' => 'Товар сайта', 'slug' => 'test-product', 'price' => 1000, 'quantity' => 0, 'status' => true]);
-        SupplierOffer::factory()->create(['supplier_id' => $supplier->id, 'name' => 'Активная позиция', 'product_id' => $product->id, 'quantity' => 5, 'in_price' => true]);
-        SupplierOffer::factory()->create(['supplier_id' => $supplier->id, 'name' => 'Старая позиция', 'product_id' => null, 'quantity' => 0, 'in_price' => false]);
+        $product = Product::query()->create(['name' => 'Товар сайта', 'slug' => 'test-product', 'sku' => 'SKU-60', 'price' => 1000, 'quantity' => 0, 'status' => true]);
+        SupplierOffer::factory()->create(['supplier_id' => $supplier->id, 'name' => 'Активная позиция', 'supplier_code' => 'CODE-123', 'product_id' => $product->id, 'cost' => 900, 'quantity' => 5, 'in_price' => true]);
+        SupplierOffer::factory()->create(['supplier_id' => $supplier->id, 'name' => 'Старая позиция', 'product_id' => null, 'cost' => 100, 'quantity' => 0, 'in_price' => false]);
         SupplierOffer::factory()->create(['supplier_id' => $other->id, 'name' => 'Другой поставщик', 'product_id' => null, 'quantity' => null, 'in_price' => true]);
 
-        $this->get('/admin')->assertSee('Предложения поставщиков')->assertSee('Загрузка прайсов');
+        $this->get('/admin')->assertSee('Список и настройки')->assertSee('Предложения')->assertSee('Загрузка прайсов');
         $this->get('/admin/resource/supplier-offer-resource/supplier-offer-index-page')->assertOk()->assertSee('Предложения поставщиков');
         $this->get('/admin/component/supplier-index-page/supplier-resource?_component_name=index-table-supplier-resource')->assertOk()->assertSee('Посмотреть')->assertSee('supplier_id')->assertSee('data-resizable', false);
         $this->get('/admin/component/supplier-offer-index-page/supplier-offer-resource?_component_name=index-table-supplier-offer-resource&sort=supplier_id')
-            ->assertOk()->assertSee('data-resizable', false)->assertSeeInOrder(['Другой поставщик', 'Активная позиция']);
+            ->assertOk()->assertSee('data-resizable', false)->assertSeeInOrder(['Другой поставщик', 'Активная позиция'])
+            ->assertSee('supplier-offer-index-page/supplier-offer-resource', false)->assertSee('searchProducts', false);
+        $this->getJson('/admin/method/supplier-offer-index-page/supplier-offer-resource?method=searchProducts&query=SKU-60')
+            ->assertOk()->assertJsonPath('options.0.value', (string) $product->id);
         $table = fn (array $filter) => $this->get('/admin/component/supplier-offer-index-page/supplier-offer-resource?'.http_build_query(['_component_name' => 'index-table-supplier-offer-resource', 'filter' => $filter]))->assertOk();
         $table([])->assertSee('Не привязан')->assertSee('Товар сайта')->assertSee('В прайсе')->assertSee('Нет в прайсе');
         $table(['supplier_id' => $supplier->id])->assertSee('Активная позиция')->assertDontSee('Другой поставщик')->assertSee('Товар сайта');
@@ -85,5 +102,8 @@ class SupplierOfferAdminTest extends TestCase
         $table(['price_status' => 'no'])->assertSee('Старая позиция')->assertDontSee('Активная позиция');
         $table(['stock_status' => 'available'])->assertSee('Активная позиция')->assertDontSee('Старая позиция');
         $table(['stock_status' => 'unknown'])->assertSee('Другой поставщик')->assertDontSee('Активная позиция');
+        $table(['offer_name' => 'Активная'])->assertSee('Активная позиция')->assertDontSee('Старая позиция');
+        $table(['offer_code' => '123'])->assertSee('Активная позиция')->assertDontSee('Старая позиция');
+        $table(['cost' => ['from' => 800, 'to' => 1000]])->assertSee('Активная позиция')->assertDontSee('Старая позиция');
     }
 }

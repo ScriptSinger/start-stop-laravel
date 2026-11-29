@@ -16,10 +16,12 @@ use App\MoonShine\Resources\SupplierOffer\SupplierOfferResource;
 use App\Services\Backup\DatabaseBackup;
 use App\Services\Supplier\SupplierStockSync;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use MoonShine\Contracts\UI\ComponentContract;
+use MoonShine\Contracts\UI\ModalContract;
 use MoonShine\Laravel\Http\Responses\MoonShineJsonResponse;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Attributes\AsyncMethod;
@@ -28,10 +30,14 @@ use MoonShine\Support\Enums\HttpMethod;
 use MoonShine\Support\Enums\ToastType;
 use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Components\Badge;
+use MoonShine\UI\Components\Collapse;
+use MoonShine\UI\Components\FlexibleRender;
 use MoonShine\UI\Components\FormBuilder;
 use MoonShine\UI\Components\Heading;
+use MoonShine\UI\Components\Layout\Div;
 use MoonShine\UI\Fields\Hidden;
 use MoonShine\UI\Fields\Preview;
+use MoonShine\UI\Fields\Range;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Text;
 
@@ -79,15 +85,26 @@ class SupplierOfferIndexPage extends IndexPage
 
         $draft = session()->get('supplier_offer_links.'.$offer->id);
         if (is_array($draft)) {
-            $product = isset($draft['product_id']) ? Product::query()->with('attributeValues')->find($draft['product_id']) : null;
-            $label = $product
-                ? 'Выбрано: '.e($product->name).' (ID '.$product->id.') · '.($product->status ? 'Активен' : 'Неактивен').' · '.e($product->attributeValues->pluck('value')->implode(', '))
-                : ($draft['product_id'] === null ? 'Отвязать товар' : 'Выбранный товар удалён');
+            $product = isset($draft['product_id']) ? Product::query()->with('attributeValues.attribute')->find($draft['product_id']) : null;
+            $offer->product?->loadMissing('attributeValues.attribute');
+            $current = $offer->product ? $this->productDescription($offer->product) : ($offer->product_id === null ? 'Не привязан' : 'Товар удалён (ID '.$offer->product_id.')');
+            $comparison = FlexibleRender::make(view('components.supplier-offer-comparison', [
+                'offer' => $offer,
+                'product' => $product,
+                'current' => $current,
+                'isUnlink' => $draft['product_id'] === null,
+            ]));
             $apply = ActionButton::make('Подтвердить')->method('applyLink', params: ['offer_id' => $offer->id])
-                ->async(HttpMethod::POST)->withConfirm(title: 'Изменить привязку?', content: 'Проверьте выбранный товар. Доступность под заказ будет пересчитана.', button: 'Подтвердить');
-            $cancel = ActionButton::make('Отменить')->method('cancelLink', params: ['offer_id' => $offer->id])->async(HttpMethod::POST);
+                ->removeAttribute('data-async-method')->async(HttpMethod::POST)->withConfirm(title: 'Изменить привязку?', content: 'Проверьте выбранный товар. Доступность под заказ будет пересчитана.', button: 'Подтвердить')->primary();
+            $cancel = ActionButton::make('Отменить')->method('cancelLink', params: ['offer_id' => $offer->id])->removeAttribute('data-async-method')->async(HttpMethod::POST);
+            $review = ActionButton::make('Сравнить и подтвердить')->inModal(
+                title: 'Проверка привязки',
+                name: 'supplier-offer-review-'.$offer->id,
+                builder: fn (ModalContract $modal): ModalContract => $modal->wide(),
+                components: [$comparison, Div::make([$apply, $cancel])->class('flex gap-2')->customAttributes(['style' => 'margin-top: 1rem'])],
+            );
 
-            return $label.' '.(string) $apply->render().' '.(string) $cancel->render();
+            return (string) $review->render();
         }
 
         $select = ActionButton::make($offer->product_id === null ? 'Подобрать товар' : 'Изменить')
@@ -97,16 +114,29 @@ class SupplierOfferIndexPage extends IndexPage
                     Heading::make(e($offer->name).' · '.e($offer->supplier?->name ?? ''), h: 6),
                     Hidden::make('offer_id')->setValue($offer->id),
                     Select::make('Найти товар по названию, ID, коду или артикулу', 'product_id')
-                        ->nullable()->required()->async($this->getCore()->getRouter()->getEndpoints()->method('searchProducts', page: app(SupplierImport::class)))
+                        ->nullable()->required()->async($this->getCore()->getRouter()->getEndpoints()->method('searchProducts', page: $this))
                         ->settings(['wrapperClass' => 'ts-wrapper supplier-product-select', 'dropdownClass' => 'ts-dropdown supplier-product-options'])
                         ->hint('Сравните модель, ёмкость, полярность и габариты. Неактивный товар останется выключенным.'),
                 ])->submit('Выбрать для проверки')->render());
         $result = (string) $select->render();
         if ($offer->product_id !== null) {
-            $result .= ' '.(string) ActionButton::make('Отвязать')->method('stageUnlink', params: ['offer_id' => $offer->id])->async(HttpMethod::POST)->render();
+            $result .= ' '.(string) ActionButton::make('Отвязать')->method('stageUnlink', params: ['offer_id' => $offer->id])->removeAttribute('data-async-method')->async(HttpMethod::POST)->render();
         }
 
         return $result;
+    }
+
+    private function productDescription(Product $product): string
+    {
+        $attributes = $product->attributeValues->map(fn ($value): string => ($value->attribute?->name ?? 'Характеристика').': '.$value->value)->implode('; ');
+
+        return $product->name.' · ID '.$product->id.' · '.($product->status ? 'Активен' : 'Неактивен').($attributes === '' ? '' : ' · '.$attributes);
+    }
+
+    #[AsyncMethod]
+    public function searchProducts(Request $request): JsonResponse
+    {
+        return app(SupplierImport::class)->searchProducts($request);
     }
 
     #[AsyncMethod]
@@ -192,9 +222,13 @@ class SupplierOfferIndexPage extends IndexPage
 
     protected function filters(): iterable
     {
+        $activeFilters = request()->input('filter', []);
+        $activeFilters = is_array($activeFilters) ? $activeFilters : [];
+
         return [
-            Text::make('ID предложения', 'offer_id')->nullable()
-                ->onApply(fn (Builder $query, mixed $value): Builder => ctype_digit((string) $value) ? $query->whereKey((int) $value) : $query),
+            Text::make('Название в прайсе', 'offer_name')
+                ->hint('Можно указать часть названия')
+                ->onApply(fn (Builder $query, mixed $value): Builder => $query->where('supplier_offers.name', 'like', '%'.addcslashes((string) $value, '%_\\').'%')),
             Select::make('Поставщик', 'supplier_id')->options(Supplier::query()->orderBy('name')->pluck('name', 'id')->all())->nullable(),
             Select::make('Привязка к товару', 'link_status')->options(['linked' => 'Привязаны', 'unlinked' => 'Не привязаны'])->nullable()
                 ->onApply(fn (Builder $query, mixed $value): Builder => match ($value) {
@@ -215,6 +249,19 @@ class SupplierOfferIndexPage extends IndexPage
                     'unknown' => $query->whereNull('quantity'),
                     default => $query,
                 }),
+            Range::make('Закупочная цена, ₽', 'cost')->nullable()
+                ->fromAttributes(['placeholder' => 'От', 'aria-label' => 'Закупочная цена от'])
+                ->toAttributes(['placeholder' => 'До', 'aria-label' => 'Закупочная цена до']),
+            Collapse::make('Дополнительные фильтры предложения', [
+                Text::make('Код поставщика', 'offer_code')
+                    ->onApply(fn (Builder $query, mixed $value): Builder => $query->where('supplier_code', 'like', '%'.addcslashes((string) $value, '%_\\').'%')),
+                Text::make('ID предложения', 'offer_id')->nullable()
+                    ->onApply(fn (Builder $query, mixed $value): Builder => ctype_digit((string) $value) ? $query->whereKey((int) $value) : $query),
+                Range::make('Остаток поставщика, шт.', 'quantity')->nullable()
+                    ->fromAttributes(['placeholder' => 'От', 'aria-label' => 'Остаток поставщика от'])
+                    ->toAttributes(['placeholder' => 'До', 'aria-label' => 'Остаток поставщика до']),
+            ])->open(collect(['offer_code', 'offer_id', 'quantity'])->contains(fn (string $key): bool => filled($activeFilters[$key] ?? null)))->persist(false),
+
         ];
     }
 }

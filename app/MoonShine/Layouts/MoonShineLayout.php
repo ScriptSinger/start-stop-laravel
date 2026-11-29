@@ -91,8 +91,8 @@ final class MoonShineLayout extends AppLayout
                 MenuItem::make(TradeInResource::class, 'Трейд-ин')->icon('arrow-path'),
             ])->icon('squares-2x2'),
             MenuGroup::make('Поставщики', [
-                MenuItem::make(SupplierResource::class, 'Поставщики и настройки')->icon('adjustments-horizontal'),
-                MenuItem::make(SupplierOfferResource::class, 'Предложения поставщиков')->icon('rectangle-stack'),
+                MenuItem::make(SupplierResource::class, 'Список и настройки')->icon('adjustments-horizontal'),
+                MenuItem::make(SupplierOfferResource::class, 'Предложения')->icon('rectangle-stack'),
                 MenuItem::make(SupplierImport::class, 'Загрузка прайсов')->icon('arrow-up-tray'),
             ])->icon('truck'),
             MenuGroup::make('Автоподбор АКБ', [
