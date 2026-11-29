@@ -92,6 +92,7 @@ class CarBrandVisibility extends Page
                     ->options(array_combine($brands, $brands))
                     ->multiple()->nullable()->setValue($visibility->disabled()),
             ])->submit('Сохранить'),
+        ]), Box::make('Карта сайта', [
             Fragment::make($this->sitemapStatus())->name('sitemap-status')->autoUpdate(5000),
         ])];
     }
