@@ -7,8 +7,9 @@ namespace App\MoonShine\Pages;
 use App\Models\BatteryFitment;
 use App\Services\CarBrandVisibility as Visibility;
 use App\Services\CarLanding\CarLandingCatalog;
+use App\Services\SitemapRebuild;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use MoonShine\Laravel\Http\Responses\MoonShineJsonResponse;
@@ -22,6 +23,7 @@ use MoonShine\UI\Components\FormBuilder;
 use MoonShine\UI\Components\Heading;
 use MoonShine\UI\Components\Layout\Box;
 use MoonShine\UI\Fields\Select;
+use Throwable;
 
 #[SkipMenu]
 class CarBrandVisibility extends Page
@@ -58,21 +60,28 @@ class CarBrandVisibility extends Page
     }
 
     #[AsyncMethod]
-    public function updateSitemap(Request $request): MoonShineJsonResponse
+    public function updateSitemap(Request $request, SitemapRebuild $rebuild): MoonShineJsonResponse
     {
         abort_unless($request->isMethod('POST'), 405);
-        $result = Artisan::call('sitemap:generate');
+        try {
+            $queued = $rebuild->enqueue();
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return MoonShineJsonResponse::make()->toast('Не удалось поставить задачу в очередь.', ToastType::ERROR);
+        }
 
         return MoonShineJsonResponse::make()->toast(
-            $result === 0 ? 'Карта сайта обновлена.' : 'Карта сайта не обновлена. Проверьте журнал и результат команды sitemap:generate.',
-            $result === 0 ? ToastType::SUCCESS : ToastType::ERROR,
-        );
+            $queued ? 'Обновление поставлено в очередь.' : 'Обновление уже запланировано или выполняется.',
+            $queued ? ToastType::SUCCESS : ToastType::INFO,
+        )->redirect($this->getRoute());
     }
 
     protected function components(): iterable
     {
         $visibility = app(Visibility::class);
         $brands = $this->availableBrands($visibility);
+        $status = app(SitemapRebuild::class)->status();
 
         return [Box::make('Управление марками автомобилей', [
             Heading::make('Выберите марки, которые нужно скрыть из подбора и страниц автомобилей. Остальные марки остаются включёнными.', h: 6),
@@ -82,6 +91,8 @@ class CarBrandVisibility extends Page
                     ->multiple()->nullable()->setValue($visibility->disabled()),
             ])->submit('Сохранить'),
             Heading::make('После сохранения обновите карту сайта. Также она пересобирается каждую ночь.', h: 6),
+            Heading::make($status ? 'Статус: '.$status['message'].' · '.Carbon::parse($status['updated_at'])->timezone(config('app.timezone'))->format('d.m.Y H:i:s') : 'Ручное обновление ещё не запускалось.', h: 6),
+            Heading::make('Обновите страницу, чтобы увидеть текущий статус.', h: 6),
             ActionButton::make('Обновить sitemap.xml')->method('updateSitemap')->removeAttribute('data-async-method')->async(HttpMethod::POST)->primary(),
         ])];
     }

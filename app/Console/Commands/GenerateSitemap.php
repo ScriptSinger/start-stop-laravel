@@ -17,6 +17,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Spatie\Sitemap\Sitemap;
@@ -48,6 +49,22 @@ class GenerateSitemap extends Command
      * так пустая или неполная база не заставит поисковики выбросить страницы.
      */
     public function handle(CarLandingCatalog $carLandings, BrandPages $brandPages): int
+    {
+        $lock = Cache::lock('sitemap:generate:running', 960);
+        if (! $lock->get()) {
+            $this->error('Пересборка sitemap.xml уже выполняется. Попробуйте позже.');
+
+            return self::FAILURE;
+        }
+
+        try {
+            return $this->generate($carLandings, $brandPages);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function generate(CarLandingCatalog $carLandings, BrandPages $brandPages): int
     {
         $path = $this->option('path') ?: public_path('sitemap.xml');
 

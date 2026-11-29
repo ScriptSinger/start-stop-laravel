@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\RebuildSitemap;
 use App\Models\Attribute;
 use App\Models\AttributeValue;
 use App\Models\BatteryFitment;
@@ -10,7 +11,7 @@ use App\Models\Product;
 use App\Services\BatterySelection;
 use App\Services\CarLanding\CarLandingCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Queue;
 use MoonShine\Laravel\Models\MoonshineUser;
 use MoonShine\Laravel\Models\MoonshineUserRole;
 use Tests\TestCase;
@@ -117,9 +118,10 @@ class CarLandingTest extends TestCase
         $this->assertCount(1, $buttons);
         $this->assertSame('post', $buttons->item(0)->getAttribute('data-async-method'));
 
-        Artisan::shouldReceive('call')->once()->with('sitemap:generate')->andReturn(0);
+        Queue::fake();
         $this->postJson('/admin/method/car-brand-visibility?method=updateSitemap')
-            ->assertOk()->assertJsonPath('message', 'Карта сайта обновлена.');
+            ->assertOk()->assertJsonPath('message', 'Обновление поставлено в очередь.');
+        Queue::assertPushed(RebuildSitemap::class);
     }
 
     public function test_product_page_links_to_popular_car_models_after_nightly_refresh(): void
