@@ -35,6 +35,7 @@ use MoonShine\UI\Components\FlexibleRender;
 use MoonShine\UI\Components\FormBuilder;
 use MoonShine\UI\Components\Heading;
 use MoonShine\UI\Components\Layout\Div;
+use MoonShine\UI\Components\Table\TableBuilder;
 use MoonShine\UI\Fields\Hidden;
 use MoonShine\UI\Fields\Preview;
 use MoonShine\UI\Fields\Range;
@@ -74,7 +75,36 @@ class SupplierOfferIndexPage extends IndexPage
                 Product::query()->select('name')->whereColumn('products.id', 'supplier_offers.product_id'), $direction,
             )),
             Preview::make('Действие', 'id', fn (SupplierOffer $offer): string => $this->linkActions($offer)),
+            Preview::make('', 'details', fn (SupplierOffer $offer): string => $this->detailsButton($offer)),
         ];
+    }
+
+    private function detailsButton(SupplierOffer $offer): string
+    {
+        $details = TableBuilder::make([
+            Text::make('Поставщик', 'supplier'),
+            Text::make('Название в прайсе', 'name'),
+            Text::make('Код или название для сопоставления', 'code'),
+            Text::make('Закупочная цена', 'cost'),
+            Text::make('Остаток поставщика', 'quantity'),
+            Text::make('В последнем прайсе', 'in_price'),
+            Text::make('Товар сайта', 'product'),
+        ])->items([[
+            'supplier' => $offer->supplier?->name ?? '—',
+            'name' => $offer->name,
+            'code' => $offer->supplier_code,
+            'cost' => number_format((float) $offer->cost, fmod((float) $offer->cost, 1.0) !== 0.0 ? 2 : 0, ',', ' ').' ₽',
+            'quantity' => $offer->quantity === null ? 'Не указан' : $offer->quantity.' шт.',
+            'in_price' => $offer->in_price ? 'Да' : 'Нет',
+            'product' => $offer->product?->name ?? ($offer->product_id === null ? 'Не привязан' : 'Товар удалён (ID '.$offer->product_id.')'),
+        ]])->vertical(title: 3, value: 9)->simple()->preview()->class('table-divider')->customAttributes(['data-wrap-text' => '']);
+
+        return (string) ActionButton::make('')
+            ->icon('eye')
+            ->square()
+            ->inModal(title: 'Предложение поставщика', name: 'supplier-offer-details-'.$offer->id, builder: fn (ModalContract $modal): ModalContract => $modal->wide(), components: [$details])
+            ->customAttributes(['title' => 'Просмотреть предложение', 'aria-label' => 'Просмотреть предложение'])
+            ->render();
     }
 
     private function linkActions(SupplierOffer $offer): string

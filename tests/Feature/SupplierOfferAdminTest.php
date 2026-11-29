@@ -96,7 +96,8 @@ class SupplierOfferAdminTest extends TestCase
         $this->getJson('/admin/method/supplier-offer-index-page/supplier-offer-resource?method=searchProducts&query=SKU-60')
             ->assertOk()->assertJsonPath('options.0.value', (string) $product->id);
         $table = fn (array $filter) => $this->get('/admin/component/supplier-offer-index-page/supplier-offer-resource?'.http_build_query(['_component_name' => 'index-table-supplier-offer-resource', 'filter' => $filter]))->assertOk();
-        $table([])->assertSee('Не привязан')->assertSee('Товар сайта')->assertSee('В прайсе')->assertSee('Нет в прайсе');
+        $table([])->assertSee('Не привязан')->assertSee('Товар сайта')->assertSee('В прайсе')->assertSee('Нет в прайсе')
+            ->assertSee('Просмотреть предложение')->assertSee('supplier-offer-details-', false)->assertSee('data-wrap-text', false);
         $table(['supplier_id' => $supplier->id])->assertSee('Активная позиция')->assertDontSee('Другой поставщик')->assertSee('Товар сайта');
         $table(['link_status' => 'unlinked'])->assertSee('Старая позиция')->assertDontSee('Активная позиция');
         $table(['price_status' => 'no'])->assertSee('Старая позиция')->assertDontSee('Активная позиция');
