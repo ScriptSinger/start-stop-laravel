@@ -44,7 +44,6 @@ class SupplierPriceImporter
 
         $rowsToImport = $this->reader->offers($supplier->format, $path);
         $codeMatches = collect();
-        $approximateQuantities = collect();
         $codeConflicts = 0;
         $codeConflictOffers = collect();
         $codeMissing = collect();
@@ -79,8 +78,6 @@ class SupplierPriceImporter
                 $apply ? $offer->update(['supplier_code' => $match['code']]) : $offer->fill(['supplier_code' => $match['code']]);
                 $existing->put($match['code'], $offer);
             }
-            $approximateQuantities = $rowsToImport->filter(fn (array $row): bool => $row['quantity_original'] === '>50')
-                ->map(fn (array $row): array => ['name' => $row['name'], 'code' => $row['code'], 'quantity' => $row['quantity_original']])->values();
         }
 
         $seen = [];
@@ -163,7 +160,6 @@ class SupplierPriceImporter
             productsCleared: $synced['cleared'],
             codeMatches: $codeMatches,
             codeConflicts: $codeConflicts,
-            approximateQuantities: $approximateQuantities,
             codeConflictOffers: $codeConflictOffers,
             codeMissing: $codeMissing,
         );

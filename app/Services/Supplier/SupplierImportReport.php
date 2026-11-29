@@ -14,7 +14,6 @@ final readonly class SupplierImportReport
      * @param  Collection<int, array{code: string, name: string, cost: float}>  $unlinked  позиции без товара на сайте
      * @param  Collection<int, array{name: string, old: float, new: float}>  $costChanges
      * @param  Collection<int, array{offer_id: int, name: string, code: string, product_id: ?int}>  $codeMatches
-     * @param  Collection<int, array{name: string, code: string, quantity: string}>  $approximateQuantities
      * @param  Collection<int, array{name: string, product_id: ?int}>  $codeConflictOffers
      * @param  Collection<int, array{name: string, product_id: ?int}>  $codeMissing
      */
@@ -32,7 +31,6 @@ final readonly class SupplierImportReport
         public int $productsCleared,
         public Collection $codeMatches,
         public int $codeConflicts,
-        public Collection $approximateQuantities,
         public Collection $codeConflictOffers,
         public Collection $codeMissing,
     ) {}

@@ -9,11 +9,11 @@ use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\SupplierOffer;
 use App\MoonShine\Fields\Money;
-use App\MoonShine\Pages\SupplierImport;
 use App\MoonShine\Resources\Product\ProductResource;
 use App\MoonShine\Resources\Supplier\SupplierResource;
 use App\MoonShine\Resources\SupplierOffer\SupplierOfferResource;
 use App\Services\Backup\DatabaseBackup;
+use App\Services\Supplier\SupplierProductSearch;
 use App\Services\Supplier\SupplierStockSync;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -166,7 +166,7 @@ class SupplierOfferIndexPage extends IndexPage
     #[AsyncMethod]
     public function searchProducts(Request $request): JsonResponse
     {
-        return app(SupplierImport::class)->searchProducts($request);
+        return response()->json(['options' => app(SupplierProductSearch::class)->search($request)]);
     }
 
     #[AsyncMethod]

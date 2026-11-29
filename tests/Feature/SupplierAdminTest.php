@@ -264,7 +264,7 @@ class SupplierAdminTest extends TestCase
             ->assertSee('name="import_description"', false)
             ->assertSee('Правила выбранного формата')
             ->assertSee('Дополнительная заметка для загрузки')
-            ->assertSee('При следующих загрузках позиции определяются по коду');
+            ->assertSee('После сопоставления позиции определяются по коду');
 
         $this->put('/admin/resource/supplier-resource/crud/'.$this->supplier->id, [
             'name' => $this->supplier->name,
@@ -283,8 +283,8 @@ class SupplierAdminTest extends TestCase
             ->assertSee('Правила загрузки')
             ->assertSee('Только актуальный прайс')
             ->assertSee('Подсказка ДАРС')
-            ->assertSee('сопоставляются с кодами ДАРС по точному названию')
-            ->assertSee('При следующих загрузках позиции определяются по коду')
+            ->assertSee('сопоставляет их с кодами ДАРС по точному названию')
+            ->assertSee('После сопоставления позиции определяются по коду')
             ->assertSee('suppliers[selected]?.description', false)
             ->assertSee('field.addEventListener', false)
             ->assertSee('исключаются из актуального прайса');

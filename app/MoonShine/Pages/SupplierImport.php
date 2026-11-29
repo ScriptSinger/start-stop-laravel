@@ -17,7 +17,7 @@ use App\Services\Supplier\SupplierImportReport;
 use App\Services\Supplier\SupplierLinkDrafts;
 use App\Services\Supplier\SupplierOfferLinker;
 use App\Services\Supplier\SupplierPriceImporter;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\Supplier\SupplierProductSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -130,26 +130,7 @@ class SupplierImport extends Page
     #[AsyncMethod]
     public function searchProducts(Request $request): JsonResponse
     {
-        $data = $request->validate(['query' => ['nullable', 'string', 'max:150']]);
-        $search = trim($data['query'] ?? '');
-        if ($search === '') {
-            return response()->json(['options' => []]);
-        }
-
-        $products = Product::query()->with('attributeValues')
-            ->where(function (Builder $query) use ($search): void {
-                $query->where('name', 'like', '%'.$search.'%')
-                    ->orWhere('code', $search)->orWhere('sku', $search);
-                if (ctype_digit($search)) {
-                    $query->orWhere('id', (int) $search);
-                }
-            })->orderBy('name')->limit(30)->get();
-
-        return response()->json(['options' => $products->map(fn (Product $product): array => [
-            'value' => (string) $product->id,
-            'label' => $product->name.' · ID '.$product->id.' · '.($product->status ? 'Активен' : 'Неактивен')
-                .' · '.implode(' · ', array_filter([$product->code, $product->sku, $product->attributeValues->pluck('value')->implode(', ')])),
-        ])->all()]);
+        return response()->json(['options' => app(SupplierProductSearch::class)->search($request)]);
     }
 
     #[AsyncMethod]

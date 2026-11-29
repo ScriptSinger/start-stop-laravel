@@ -43,7 +43,6 @@ class SupplierDarsImportTest extends TestCase
         $this->assertSame(1, $preview->rows);
         $this->assertSame(1, $preview->vanished);
         $this->assertSame('123', $preview->codeMatches->first()['code']);
-        $this->assertSame('>50', $preview->approximateQuantities->first()['quantity']);
         $this->assertSame('акб 6ст alpha 60', $offer->fresh()->supplier_code);
         $this->assertTrue($gone->fresh()->in_price);
 
