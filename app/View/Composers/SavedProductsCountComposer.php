@@ -19,11 +19,14 @@ class SavedProductsCountComposer
 
     public function compose(View $view): void
     {
+        $wishlistIds = $this->wishlist->productIds();
+        $compareIds = $this->compare->productIds();
+
         $view->with([
-            'wishlistCount' => $this->wishlist->count(),
-            'compareCount' => $this->compare->count(),
-            'wishlistIds' => $this->wishlist->productIds(),
-            'compareIds' => $this->compare->productIds(),
+            'wishlistCount' => count($wishlistIds),
+            'compareCount' => count($compareIds),
+            'wishlistIds' => $wishlistIds,
+            'compareIds' => $compareIds,
         ]);
     }
 }

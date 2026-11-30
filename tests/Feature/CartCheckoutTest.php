@@ -330,6 +330,20 @@ class CartCheckoutTest extends TestCase
         $this->assertDatabaseCount('orders', 1);
     }
 
+    public function test_zero_display_price_blocks_checkout_and_quick_order_even_for_a_saved_cart_item(): void
+    {
+        $this->post(route('cart.store', $this->battery));
+        $this->battery->update(['special_price' => 0]);
+
+        $this->checkout(['delivery' => 'pickup', 'payment' => 'cash'])
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('status', 'Некоторые товары больше недоступны. Проверьте состав корзины перед оформлением.');
+        $this->post(route('cart.store', $this->battery))->assertNotFound();
+        $this->post(route('quick-order.store', $this->battery), ['name' => 'Иван', 'phone' => '+79171234567'])->assertNotFound();
+        $this->get(route('cart.index'))->assertOk()->assertSee('Ваша корзина пуста!');
+        $this->assertDatabaseCount('orders', 0);
+    }
+
     public function test_checkout_requires_review_when_the_price_changes(): void
     {
         $this->post(route('cart.store', $this->battery));

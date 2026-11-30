@@ -358,6 +358,19 @@ class CarLandingTest extends TestCase
             ->assertSee(route('car-landing.model', ['lada', 'vesta']));
     }
 
+    public function test_cached_fitment_reflects_lost_and_restored_prices_on_the_next_visit(): void
+    {
+        $product = Product::query()->where('name', 'TITAN 60Ah П.П.')->sole();
+        $url = route('car-landing.model', ['lada', '2107']);
+        $this->get($url)->assertOk()->assertSee($product->name);
+
+        $product->update(['price' => 0]);
+        $this->get($url)->assertNotFound();
+
+        $product->update(['price' => 7100]);
+        $this->get($url)->assertOk()->assertSee($product->name);
+    }
+
     public function test_calculation_is_cached_until_nightly_refresh(): void
     {
         // Как Redis: значения сериализуются, объекты обратно не восстанавливаются.

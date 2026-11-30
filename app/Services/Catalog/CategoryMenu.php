@@ -3,8 +3,8 @@
 namespace App\Services\Catalog;
 
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Меню категорий в шапке (как menu1 в UniShop2): разделы с иконками и
@@ -101,12 +101,12 @@ class CategoryMenu
      */
     private function manufacturersByCategory(array $categoryIds): Collection
     {
-        return DB::table('category_product')
-            ->join('products', 'products.id', '=', 'category_product.product_id')
+        return Product::query()
+            ->visibleOnStorefront()
+            ->join('category_product', 'category_product.product_id', '=', 'products.id')
+            ->toBase()
             ->join('manufacturers', 'manufacturers.id', '=', 'products.manufacturer_id')
             ->whereIn('category_product.category_id', $categoryIds)
-            ->where('products.status', true)
-            ->whereNull('products.deleted_at')
             ->distinct()
             ->orderBy('manufacturers.name')
             ->get(['category_product.category_id', 'manufacturers.id', 'manufacturers.name', 'manufacturers.slug'])

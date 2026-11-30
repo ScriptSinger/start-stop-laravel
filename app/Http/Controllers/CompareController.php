@@ -34,7 +34,7 @@ class CompareController extends Controller
 
     public function store(Request $request, Compare $compare, Product $product): JsonResponse|RedirectResponse
     {
-        abort_unless($product->status, 404);
+        abort_unless($product->isVisibleOnStorefront(), 404);
 
         $compare->add($product);
 
@@ -50,8 +50,12 @@ class CompareController extends Controller
 
     private function respond(Request $request, Compare $compare, string $message): JsonResponse|RedirectResponse
     {
-        return $request->expectsJson()
-            ? response()->json(['message' => $message, 'count' => $compare->count(), 'ids' => $compare->productIds()])
-            : back()->with('notice', $message);
+        if ($request->expectsJson()) {
+            $ids = $compare->productIds();
+
+            return response()->json(['message' => $message, 'count' => count($ids), 'ids' => $ids]);
+        }
+
+        return back()->with('notice', $message);
     }
 }

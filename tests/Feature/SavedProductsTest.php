@@ -90,6 +90,25 @@ class SavedProductsTest extends TestCase
         $this->post(route('compare.store', $product))->assertNotFound();
     }
 
+    public function test_saved_products_with_a_missing_price_disappear_and_return_when_repriced(): void
+    {
+        $product = $this->product('TITAN 60');
+        foreach (['wishlist', 'compare'] as $list) {
+            $this->postJson(route($list.'.store', $product))->assertOk();
+        }
+
+        $product->update(['price' => 0]);
+        foreach (['wishlist', 'compare'] as $list) {
+            $this->get(route($list.'.index'))->assertOk()->assertDontSee($product->name);
+            $this->postJson(route($list.'.store', $product))->assertNotFound();
+        }
+
+        $product->update(['price' => 7000]);
+        foreach (['wishlist', 'compare'] as $list) {
+            $this->get(route($list.'.index'))->assertOk()->assertSee($product->name);
+        }
+    }
+
     private function product(string $name): Product
     {
         return Product::query()->create([

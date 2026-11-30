@@ -60,6 +60,24 @@ class ProductSupplierOrderTest extends TestCase
             ->assertDontSee('В корзину');
     }
 
+    public function test_storefront_follows_the_current_display_price_without_changing_manual_status(): void
+    {
+        $product = $this->makeProduct(['price' => 0, 'supplier_quantity' => 4, 'supplier_price' => 10900]);
+        $search = route('search', ['search' => $product->name]);
+        $url = route('product.show', $product);
+
+        $this->get($url)->assertNotFound();
+        $this->get($search)->assertOk()->assertViewHas('products', fn ($products): bool => $products->total() === 0);
+
+        $product->update(['supplier_quantity' => 5]);
+        $this->get($url)->assertOk()->assertSee('10 900 ₽');
+        $this->get($search)->assertOk()->assertViewHas('products', fn ($products): bool => $products->getCollection()->modelKeys() === [$product->id]);
+
+        $product->update(['status' => false, 'supplier_quantity' => 10]);
+        $this->get($url)->assertNotFound();
+        $this->get($search)->assertOk()->assertViewHas('products', fn ($products): bool => $products->total() === 0);
+    }
+
     public function test_admin_stock_filter_finds_on_order_products(): void
     {
         $this->actingAs(MoonshineUser::query()->create([

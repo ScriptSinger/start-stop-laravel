@@ -111,7 +111,7 @@ class BrandPages
     private function productCount(Category $category, Manufacturer $manufacturer): int
     {
         return Product::query()
-            ->where('status', true)
+            ->visibleOnStorefront()
             ->where('manufacturer_id', $manufacturer->id)
             ->inCategoryTree($category)
             ->count();
@@ -130,7 +130,7 @@ class BrandPages
         }
 
         return Product::query()
-            ->where('status', true)
+            ->visibleOnStorefront()
             ->whereNotNull('manufacturer_id')
             ->inCategoryTree($category)
             ->groupBy('manufacturer_id')

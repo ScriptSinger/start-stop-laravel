@@ -105,6 +105,11 @@ class Product extends Model
         };
     }
 
+    public function isVisibleOnStorefront(): bool
+    {
+        return $this->status && $this->displayPrice() > 0;
+    }
+
     /** SQL-выражение с тем же приоритетом цен, что и displayPrice(). */
     public static function displayPriceSql(): string
     {
@@ -353,6 +358,13 @@ class Product extends Model
         $query->orderBy('products.id');
     }
 
+    #[Scope]
+    protected function visibleOnStorefront(Builder $query): void
+    {
+        $query->where('products.status', true)
+            ->whereRaw('('.self::displayPriceSql().') > 0', [config('shop.supplier_order_min_quantity')]);
+    }
+
     /**
      * Можно купить: есть на складе или продаётся под заказ (см. isAvailableOnOrder()).
      */
@@ -372,9 +384,8 @@ class Product extends Model
     #[Scope]
     protected function readyForExport(Builder $query): void
     {
-        $query->where('status', true)
+        $query->visibleOnStorefront()
             ->available()
-            ->whereRaw('('.self::displayPriceSql().') > 0', [config('shop.supplier_order_min_quantity')])
             ->whereNotNull('image')
             ->whereNotNull('manufacturer_id')
             ->has('categories');

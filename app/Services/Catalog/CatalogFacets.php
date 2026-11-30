@@ -118,7 +118,7 @@ class CatalogFacets
     {
         return Product::query()
             ->select('products.id')
-            ->where('status', true)
+            ->visibleOnStorefront()
             ->whereIn('products.id', DB::table('category_product')
                 ->select('product_id')
                 ->whereIn('category_id', $category->treeIds()));

@@ -4,6 +4,7 @@ namespace App\Services\Catalog;
 
 use App\Models\Category;
 use App\Models\Manufacturer;
+use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -41,7 +42,7 @@ class SearchSuggestions
 
         $brands = Manufacturer::query()
             ->whereLike('manufacturers.name', '%'.$search.'%')
-            ->join('products', fn ($join) => $join->on('products.manufacturer_id', '=', 'manufacturers.id')->where('products.status', true)->whereNull('products.deleted_at'))
+            ->joinSub(Product::query()->visibleOnStorefront()->select('id', 'manufacturer_id'), 'products', 'products.manufacturer_id', '=', 'manufacturers.id')
             ->join('category_product', 'category_product.product_id', '=', 'products.id')
             ->join('categories', fn ($join) => $join->on('categories.id', '=', 'category_product.category_id')
                 ->whereNull('categories.parent_id')
@@ -76,7 +77,7 @@ class SearchSuggestions
 
         return Category::query()
             ->where('status', true)
-            ->whereHas('products', fn (Builder $products) => $products->where('status', true)->matchingSearch($search))
+            ->whereHas('products', fn (Builder $products) => $products->visibleOnStorefront()->matchingSearch($search))
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();

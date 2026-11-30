@@ -106,7 +106,7 @@ class CarLandingController extends Controller
             'engines' => $generation === null ? collect() : $this->engines($generation),
             'products' => $products,
             'priceFrom' => $priceFrom,
-            'inStockCount' => Product::query()->whereKey($catalog->productIds($subject))->where('quantity', '>', 0)->count(),
+            'inStockCount' => Product::query()->visibleOnStorefront()->whereKey($catalog->productIds($subject))->where('quantity', '>', 0)->count(),
             'otherModels' => $catalog->models($model->brand)->reject(fn (CarModel $other): bool => $other->slug === $model->slug),
             'sort' => $request->sort(),
             'perPage' => $request->perPage(),
@@ -159,6 +159,7 @@ class CarLandingController extends Controller
     private function priceFrom(array $productIds): ?int
     {
         $price = Product::query()
+            ->visibleOnStorefront()
             ->whereKey($productIds)
             ->get()
             ->map(fn (Product $product): float => $product->displayPrice())

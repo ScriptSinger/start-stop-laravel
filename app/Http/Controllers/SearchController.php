@@ -20,7 +20,7 @@ class SearchController extends Controller
         $category = $request->category();
 
         $products = Product::query()
-            ->where('status', true)
+            ->visibleOnStorefront()
             ->matchingSearch($search)
             ->when($category, fn (Builder $query) => $query->inCategoryTree($category))
             ->withCardData()

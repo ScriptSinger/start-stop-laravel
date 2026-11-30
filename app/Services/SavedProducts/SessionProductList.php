@@ -61,7 +61,7 @@ abstract class SessionProductList
 
         return Product::query()
             ->whereIn('id', $ids)
-            ->where('status', true)
+            ->visibleOnStorefront()
             ->withCardData()
             ->get()
             ->sortBy(fn (Product $product): int => array_search($product->id, $ids, true))
@@ -70,7 +70,7 @@ abstract class SessionProductList
 
     public function count(): int
     {
-        return $this->ids() === [] ? 0 : $this->products()->count();
+        return count($this->productIds());
     }
 
     /**
@@ -80,7 +80,14 @@ abstract class SessionProductList
      */
     public function productIds(): array
     {
-        return $this->ids();
+        $ids = $this->ids();
+        if ($ids === []) {
+            return [];
+        }
+
+        $visible = Product::query()->visibleOnStorefront()->whereKey($ids)->pluck('id')->all();
+
+        return array_values(array_intersect($ids, $visible));
     }
 
     /**

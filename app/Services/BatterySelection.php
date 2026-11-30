@@ -183,7 +183,7 @@ class BatterySelection
     public function products(BatteryFitment $fitment, CatalogSort $sort, int $perPage): LengthAwarePaginator
     {
         return Product::query()
-            ->where('status', true)
+            ->visibleOnStorefront()
             ->fitsBattery($fitment)
             ->withCardData()
             ->sortedBy($sort)
@@ -198,7 +198,7 @@ class BatterySelection
     public function summary(BatteryFitment $fitment): array
     {
         $products = Product::query()
-            ->where('status', true)
+            ->visibleOnStorefront()
             ->fitsBattery($fitment)
             ->get();
 

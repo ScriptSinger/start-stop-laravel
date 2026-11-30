@@ -24,7 +24,7 @@ class HomeController extends Controller
             'stripBanners' => Banner::query()->shownAt(BannerPosition::HomeStrip)->get(),
             'categoryWall' => $categoryWall->items(),
             'selections' => collect(ProductSelection::cases())->mapWithKeys(fn (ProductSelection $selection): array => [
-                $selection->value => Product::query()->inSelection($selection)->where('products.status', true)->withCardData()->get(),
+                $selection->value => Product::query()->inSelection($selection)->visibleOnStorefront()->withCardData()->get(),
             ]),
         ]);
     }

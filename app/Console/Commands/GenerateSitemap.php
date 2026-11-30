@@ -18,7 +18,6 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\Tags\Url;
@@ -139,7 +138,7 @@ class GenerateSitemap extends Command
         $products = 0;
 
         Product::query()
-            ->where('status', true)
+            ->visibleOnStorefront()
             ->select(['id', 'slug', 'updated_at'])
             ->orderBy('id')
             ->chunk(500, function (Collection $chunk) use ($sitemap, &$products): void {
@@ -227,7 +226,7 @@ class GenerateSitemap extends Command
 
     private function catalogChangedAt(): ?Carbon
     {
-        return $this->latest(Product::query()->where('status', true)->max('updated_at'));
+        return $this->latest(Product::query()->visibleOnStorefront()->max('updated_at'));
     }
 
     private function latest(mixed ...$dates): ?Carbon
@@ -248,10 +247,10 @@ class GenerateSitemap extends Command
     {
         $categories = Category::query()->where('status', true)->orderBy('sort_order')->orderBy('id')->get()->keyBy('id');
 
-        $withProducts = DB::table('category_product')
-            ->join('products', 'products.id', '=', 'category_product.product_id')
-            ->where('products.status', true)
-            ->whereNull('products.deleted_at')
+        $withProducts = Product::query()
+            ->visibleOnStorefront()
+            ->join('category_product', 'category_product.product_id', '=', 'products.id')
+            ->toBase()
             ->distinct()
             ->pluck('category_product.category_id');
 

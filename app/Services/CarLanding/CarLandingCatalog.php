@@ -50,6 +50,9 @@ class CarLandingCatalog
      */
     private array $productIdsCache = [];
 
+    /** @var array<int, int>|null */
+    private ?array $visibleProductIds = null;
+
     /**
      * @var array<string, Collection<int, CarModel>>
      */
@@ -110,7 +113,12 @@ class CarLandingCatalog
             $this->cacheKey("models:{$brand->slug}"),
             now()->addHours(self::CACHE_HOURS),
             fn (): array => $this->findModels($brand)
-                ->map(fn (CarModel $model): array => ['name' => $model->name, 'slug' => $model->slug, 'fitment_ids' => $model->fitments->modelKeys()])
+                ->map(fn (CarModel $model): array => [
+                    'name' => $model->name,
+                    'slug' => $model->slug,
+                    'fitment_ids' => $model->fitments->modelKeys(),
+                    'product_ids' => $this->findProductIds($model),
+                ])
                 ->all(),
         ));
     }
@@ -120,7 +128,7 @@ class CarLandingCatalog
      * восстанавливает (cache.serializable_classes): собираем модели заново
      * по id записей подбора, одним запросом.
      *
-     * @param  list<array{name: string, slug: string, fitment_ids: list<int>}>  $rows
+     * @param  list<array{name: string, slug: string, fitment_ids: list<int>, product_ids: list<int>}>  $rows
      * @return Collection<int, CarModel>
      */
     private function hydrateModels(CarBrand $brand, array $rows): Collection
@@ -131,12 +139,23 @@ class CarLandingCatalog
             ->get()
             ->keyBy('id');
 
-        return collect($rows)->map(fn (array $row): CarModel => new CarModel(
-            $brand,
-            $row['slug'],
-            $row['name'],
-            collect($row['fitment_ids'])->map(fn (int $id): ?BatteryFitment => $fitments->get($id))->filter()->values(),
-        ));
+        $models = collect();
+        foreach ($rows as $row) {
+            $ids = $this->visibleIds($row['product_ids']);
+            if ($ids === []) {
+                continue;
+            }
+            $model = new CarModel(
+                $brand,
+                $row['slug'],
+                $row['name'],
+                collect($row['fitment_ids'])->map(fn (int $id): ?BatteryFitment => $fitments->get($id))->filter()->values(),
+            );
+            $this->productIdsCache[$model->key()] = $ids;
+            $models->push($model);
+        }
+
+        return $models;
     }
 
     /**
@@ -253,6 +272,7 @@ class CarLandingCatalog
     {
         $this->modelsCache = [];
         $this->productIdsCache = [];
+        $this->visibleProductIds = null;
     }
 
     /**
@@ -268,7 +288,7 @@ class CarLandingCatalog
             ->groupBy(fn (BatteryFitment $fitment): string => $this->modelName($brand, $fitment))
             ->reject(fn (Collection $fitments, string $name): bool => in_array($name, $brand->skipModels, true))
             ->map(fn (Collection $fitments, string $name): CarModel => new CarModel($brand, Str::slug($name), $name, $fitments->values()))
-            ->filter(fn (CarModel $model): bool => $model->slug !== '' && $this->productIds($model) !== [])
+            ->filter(fn (CarModel $model): bool => $model->slug !== '')
             ->sortBy(fn (CarModel $model): string => $model->name, SORT_NATURAL)
             ->values();
     }
@@ -334,6 +354,7 @@ class CarLandingCatalog
     public function products(CarModel|CarGeneration $subject, CatalogSort $sort, int $perPage): LengthAwarePaginator
     {
         return Product::query()
+            ->visibleOnStorefront()
             ->whereKey($this->productIds($subject))
             ->withCardData()
             ->sortedBy($sort)
@@ -348,11 +369,28 @@ class CarLandingCatalog
      */
     public function productIds(CarModel|CarGeneration $subject): array
     {
-        return $this->productIdsCache[$subject->key()] ??= Cache::remember(
+        if (isset($this->productIdsCache[$subject->key()])) {
+            return $this->productIdsCache[$subject->key()];
+        }
+
+        $matchingIds = Cache::remember(
             $this->cacheKey('products:'.$subject->key()),
             now()->addHours(self::CACHE_HOURS),
             fn (): array => $this->findProductIds($subject),
         );
+
+        return $this->productIdsCache[$subject->key()] = $this->visibleIds($matchingIds);
+    }
+
+    /**
+     * @param  list<int>  $matchingIds
+     * @return list<int>
+     */
+    private function visibleIds(array $matchingIds): array
+    {
+        $this->visibleProductIds ??= Product::query()->visibleOnStorefront()->pluck('id', 'id')->all();
+
+        return array_values(array_filter($matchingIds, fn (int $id): bool => isset($this->visibleProductIds[$id])));
     }
 
     /**
@@ -363,7 +401,6 @@ class CarLandingCatalog
         return $subject->fitments
             ->unique(fn (BatteryFitment $fitment): string => $fitment->capacity.'|'.$fitment->polarity.'|'.$fitment->dims)
             ->flatMap(fn (BatteryFitment $fitment): Collection => Product::query()
-                ->where('status', true)
                 ->fitsBattery($fitment)
                 ->pluck('id'))
             ->unique()
@@ -388,7 +425,7 @@ class CarLandingCatalog
 
     private function cacheKey(string $suffix): string
     {
-        return 'car-landings:v'.$this->version().':'.$suffix;
+        return 'car-landings:fitment:v'.$this->version().':'.$suffix;
     }
 
     private function version(): int

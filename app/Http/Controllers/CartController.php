@@ -73,7 +73,7 @@ class CartController extends Controller
      */
     public function store(Request $request, Cart $cart, Product $product): RedirectResponse|JsonResponse
     {
-        abort_unless($product->status, 404);
+        abort_unless($product->isVisibleOnStorefront(), 404);
 
         $cart->add(
             $product,
@@ -92,8 +92,11 @@ class CartController extends Controller
 
     public function update(Request $request, Cart $cart, Product $product): RedirectResponse|JsonResponse
     {
+        $quantity = $this->quantity($request, min: 0);
+        abort_unless($quantity === 0 || $product->isVisibleOnStorefront(), 404);
+
         if (($request->has('expected_state') && ! is_string($request->input('expected_state')))
-            || ! $cart->update($product, $this->quantity($request, min: 0), $request->boolean('trade_in'), $request->input('expected_state'))) {
+            || ! $cart->update($product, $quantity, $request->boolean('trade_in'), $request->input('expected_state'))) {
             return $this->staleLine($request);
         }
 

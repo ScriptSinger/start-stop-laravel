@@ -245,7 +245,7 @@ class CategoryController extends Controller
     private function filteredProducts(Category $category, CatalogFilter $filter): Builder
     {
         return Product::query()
-            ->where('status', true)
+            ->visibleOnStorefront()
             ->inCategoryTree($category)
             ->catalogFilter($filter);
     }

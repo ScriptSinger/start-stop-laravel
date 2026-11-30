@@ -21,7 +21,7 @@ class ProductQuestionController extends Controller
 {
     public function create(Request $request, Product $product): View
     {
-        abort_unless($product->status, 404);
+        abort_unless($product->isVisibleOnStorefront(), 404);
 
         SEOTools::setTitle('Вопрос о товаре');
 
@@ -30,7 +30,7 @@ class ProductQuestionController extends Controller
 
     public function store(ProductQuestionRequest $request, Product $product): JsonResponse|RedirectResponse
     {
-        abort_unless($product->status, 404);
+        abort_unless($product->isVisibleOnStorefront(), 404);
 
         $customerRequest = CustomerRequest::query()->create([
             'type' => CustomerRequestType::ProductQuestion,

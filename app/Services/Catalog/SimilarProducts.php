@@ -26,7 +26,7 @@ class SimilarProducts
         }
 
         $query = fn (): Builder => Product::query()
-            ->where('status', true)
+            ->visibleOnStorefront()
             ->where('quantity', '>', 0)
             ->whereKeyNot($product->getKey())
             ->whereHas('categories', fn (Builder $categories) => $categories->whereIn('categories.id', $categoryIds))
