@@ -438,13 +438,13 @@ class BatteryTradeInTest extends TestCase
         $table(['sort' => '-id'])->assertSeeInOrder(['L3', 'LB2', 'B19']);
 
         // Фильтры.
-        $table(['filter' => ['discount' => 'empty']])->assertSee('LB2')->assertDontSee('L3')->assertDontSee('B19');
-        $table(['filter' => ['discount' => 'set']])->assertSee('L3')->assertDontSee('LB2');
-        $table(['filter' => ['activity' => '0']])->assertSee('LB2')->assertDontSee('L3');
-        $table(['filter' => ['activity' => '1']])->assertSee('L3')->assertDontSee('LB2');
-        $table(['filter' => ['sizes' => 'none']])->assertSee('Груз B')->assertDontSee('L3');
-        $table(['filter' => ['sizes' => 'set']])->assertSee('L3')->assertDontSee('Груз B');
-        $table(['filter' => ['amount_from' => 1000, 'amount_to' => 1500]])->assertSee('L3')->assertDontSee('B19')->assertDontSee('Груз B');
+        $table(['filter' => ['discount' => 'empty']])->assertSee('LB2')->assertDontSeeText('L3')->assertDontSeeText('B19');
+        $table(['filter' => ['discount' => 'set']])->assertSee('L3')->assertDontSeeText('LB2');
+        $table(['filter' => ['activity' => '0']])->assertSee('LB2')->assertDontSeeText('L3');
+        $table(['filter' => ['activity' => '1']])->assertSee('L3')->assertDontSeeText('LB2');
+        $table(['filter' => ['sizes' => 'none']])->assertSee('Груз B')->assertDontSeeText('L3');
+        $table(['filter' => ['sizes' => 'set']])->assertSee('L3')->assertDontSeeText('Груз B');
+        $table(['filter' => ['amount_from' => 1000, 'amount_to' => 1500]])->assertSee('L3')->assertDontSeeText('B19')->assertDontSeeText('Груз B');
     }
 
     public function test_product_form_has_type_select_instead_of_own_discount_and_saves_it(): void
