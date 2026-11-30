@@ -23,6 +23,19 @@
 
 /* Отступы, которые в теме были пустыми div со style="height:…". */
 .footer__payments-gap {height: 15px}
+.footer__media {display: flex; flex-wrap: wrap; gap: 10px}
+.footer .footer__social-link {display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 38px; padding: 0 7px; border-radius: 4px; background: #555; color: #fff !important; font-size: 17px}
+.footer .footer__social-link[href^="https://vk.com/"] {background: #0077ff}
+.footer .footer__social-link[href^="https://t.me/"] {background: #229ed9}
+.footer .footer__social-link[href^="https://wa.me/"] {background: #25d366}
+.footer .footer__social-link--image {background: linear-gradient(135deg, #00bfff, #471aff 65%, #9500ff)}
+.footer .footer__social-link--image img {width: 22px; height: 22px}
+.footer .footer__social-link:hover {filter: brightness(.88)}
+.header-phones__social {display: flex !important; align-items: center; gap: 10px; min-height: 40px}
+.header-phones__social i, .header-phones__social img {width: 18px; font-size: 18px; text-align: center}
+.header-phones__social .fa-vk {color: #0077ff}
+.header-phones__social .fa-telegram-plane {color: #229ed9}
+.header-phones__social .fa-whatsapp {color: #25a855}
 
 /* Быстрый переход для организаций рядом с мобильным поиском. */
 .business-mobile-nav {clear: both; padding: 0 10px; margin-top: 10px}

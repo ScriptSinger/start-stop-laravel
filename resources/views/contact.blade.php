@@ -40,6 +40,20 @@
             </div>
         </div>
 
+        <section class="business-page__section" aria-labelledby="contact-social-title">
+            <div class="business-page__section-heading">
+                <h2 id="contact-social-title">Напишите нам</h2>
+            </div>
+            <div class="contact-page__socials">
+                @foreach (config('shop.socials') as $social)
+                    <a class="contact-page__social" href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer">
+                        @if ($social['icon'])<i class="{{ $social['icon'] }}" aria-hidden="true"></i>@else<img src="{{ asset('max-logo.svg') }}" alt="" width="20" height="20">@endif
+                        {{ $social['name'] }}
+                    </a>
+                @endforeach
+            </div>
+        </section>
+
         <section class="business-page__section" aria-labelledby="contact-map-title">
             <div class="business-page__section-heading">
                 <p class="business-page__eyebrow">Как нас найти</p>

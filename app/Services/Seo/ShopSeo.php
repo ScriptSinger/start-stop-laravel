@@ -40,7 +40,7 @@ class ShopSeo
                     fn (array $hours): string => "{$hours['schema_days']} {$hours['from']}-{$hours['to']}",
                     config('shop.opening_hours'),
                 ) ?: null,
-                'sameAs' => array_column(config('shop.socials'), 'url') ?: null,
+                'sameAs' => array_column(array_filter(config('shop.socials'), fn (array $social): bool => ! $social['messenger']), 'url') ?: null,
             ]));
     }
 

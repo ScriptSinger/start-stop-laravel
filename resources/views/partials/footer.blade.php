@@ -48,7 +48,9 @@
                 <div class="col-sm-12 col-md-6">
                     <div class="footer__media">
                         @foreach (config('shop.socials') as $social)
-                            <i class="footer__socials-icon uni-href {{ $social['icon'] }}" data-href="{{ $social['url'] }}" data-target="_blank"></i>
+                            <a @class(['footer__social-link', 'footer__social-link--image' => ! $social['icon']]) href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $social['name'] }}" title="{{ $social['name'] }}">
+                                @if ($social['icon'])<i class="{{ $social['icon'] }}" aria-hidden="true"></i>@else<img src="{{ asset('max-symbol.svg') }}" alt="" width="24" height="24">@endif
+                            </a>
                         @endforeach
                     </div>
                 </div>

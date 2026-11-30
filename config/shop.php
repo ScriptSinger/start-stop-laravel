@@ -17,10 +17,11 @@ return [
     'email' => 'mail@start-stop.su',
     // Путь на диске public (как у фото товаров).
     'logo' => 'catalog/startstoplogofullmini.png',
-    // Соцсети в подвале: у Telegram и WhatsApp на старом сайте не было
-    // ссылок (иконки вели в никуда) — выводим только заполненные.
     'socials' => [
-        ['icon' => 'fab fa-vk', 'url' => 'https://vk.com/startstop102'],
+        ['name' => 'ВКонтакте', 'icon' => 'fab fa-vk', 'url' => 'https://vk.com/startstop102', 'messenger' => false],
+        ['name' => 'Telegram', 'icon' => 'fab fa-telegram-plane', 'url' => 'https://t.me/start_stop_102', 'messenger' => true],
+        ['name' => 'WhatsApp', 'icon' => 'fab fa-whatsapp', 'url' => 'https://wa.me/79872500026', 'messenger' => true],
+        ['name' => 'MAX', 'icon' => null, 'url' => 'https://max.ru/u/f9LHodD0cOKP9721_HERSKx57Pxp1rZkWfXNDKj4VqKr48PWxfmzU7G76cE', 'messenger' => true],
     ],
     // Плашка про cookie (модуль uni_notification старого сайта): согласие
     // помнится столько часов, сколько было в его настройках.

@@ -77,6 +77,9 @@
                         <li class="header-phones__li">
                             <a href="{{ route('callback.create') }}" class="header-phones__callback" @click.prevent="$store.modal.open($el.href, 'Заказать звонок')">Заказать звонок</a>
                         </li>
+                        @foreach (config('shop.socials') as $social)
+                            <li class="header-phones__li"><a class="header-phones__social" href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer">@if ($social['icon'])<i class="{{ $social['icon'] }}" aria-hidden="true"></i>@else<img src="{{ asset('max-logo.svg') }}" alt="" width="18" height="18">@endif {{ $social['name'] }}</a></li>
+                        @endforeach
                     </ul>
                 </div>
             </div>

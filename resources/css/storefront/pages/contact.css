@@ -1,7 +1,15 @@
 .contact-page .business-page__card a {color: inherit; font-weight: 600}
 .contact-page .business-page__card p + p {margin-top: 6px}
+.contact-page__socials {display: flex; flex-wrap: wrap; gap: 10px}
+.contact-page__social {display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 10px 16px; border: 1px solid #ddd; border-radius: 6px; color: inherit; font-weight: 600}
+.contact-page__social:hover {border-color: var(--btn-primary-bg); color: var(--btn-primary-bg)}
+.contact-page__social i {font-size: 18px}
+.contact-page__social .fa-vk {color: #0077ff}
+.contact-page__social .fa-telegram-plane {color: #229ed9}
+.contact-page__social .fa-whatsapp {color: #25a855}
 .contact-page__map {height: 420px; overflow: hidden; border: 1px solid #e8e8e8; border-radius: 6px; background: #f7f7f7}
 .contact-page .business-page__contact {margin-top: 40px}
 @media (max-width: 767px) {
+    .contact-page__socials {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))}
     .contact-page__map {height: 320px}
 }
