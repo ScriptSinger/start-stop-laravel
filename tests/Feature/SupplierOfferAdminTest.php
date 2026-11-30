@@ -35,8 +35,15 @@ class SupplierOfferAdminTest extends TestCase
         $unlink = (new \DOMXPath($document))->query('//a[contains(@href, "method=stageUnlink")]');
         $this->assertSame('post', $unlink->item(0)->getAttribute('data-async-method'));
 
-        $this->postJson($url.'stageLink', ['offer_id' => $offer->id, 'product_id' => $new->id])->assertOk();
+        $this->withHeader('referer', 'http://localhost/admin/resource/supplier-offer-resource/supplier-offer-index-page?filter%5Blink_status%5D=unlinked')
+            ->postJson($url.'stageLink', ['offer_id' => $offer->id, 'product_id' => $new->id])->assertOk();
         $this->assertSame($old->id, $offer->fresh()->product_id);
+        $this->assertSame(['filter' => ['link_status' => 'unlinked']], session('supplier_offer_links.'.$offer->id.'.return_query'));
+        $openedReview = $this->get($tableUrl.'&review_offer='.$offer->id)->assertOk()->getContent();
+        $openedDocument = new \DOMDocument;
+        @$openedDocument->loadHTML($openedReview);
+        $openModals = (new \DOMXPath($openedDocument))->query('//div[contains(@x-data, "modal(")]');
+        $this->assertStringContainsString("'1'", trim(explode(',', $openModals->item(0)->getAttribute('x-data'))[0]));
         $review = $this->get($tableUrl)
             ->assertSee('Сравнить и подтвердить')->assertSee('Позиция поставщика')->assertSee('Старый товар')->assertSee('Новый товар')->assertSee('Подтвердить')
             ->assertSee('Закупочная цена')->assertSee('1 000 ₽')->assertSee('Остаток поставщика')->assertSee('5 шт.')->assertSee('Последний прайс')->assertSee('Текущая цена на сайте');

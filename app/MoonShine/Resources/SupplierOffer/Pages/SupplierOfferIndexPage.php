@@ -125,12 +125,12 @@ class SupplierOfferIndexPage extends IndexPage
                 'isUnlink' => $draft['product_id'] === null,
             ]));
             $apply = ActionButton::make('Подтвердить')->method('applyLink', params: ['offer_id' => $offer->id])
-                ->removeAttribute('data-async-method')->async(HttpMethod::POST)->withConfirm(title: 'Изменить привязку?', content: 'Проверьте выбранный товар. Доступность под заказ будет пересчитана.', button: 'Подтвердить')->primary();
+                ->removeAttribute('data-async-method')->async(HttpMethod::POST)->primary();
             $cancel = ActionButton::make('Отменить')->method('cancelLink', params: ['offer_id' => $offer->id])->removeAttribute('data-async-method')->async(HttpMethod::POST);
             $review = ActionButton::make('Сравнить и подтвердить')->inModal(
                 title: 'Проверка привязки',
                 name: 'supplier-offer-review-'.$offer->id,
-                builder: fn (ModalContract $modal): ModalContract => $modal->wide(),
+                builder: fn (ModalContract $modal): ModalContract => $modal->wide()->open((int) request()->query('review_offer') === $offer->id),
                 components: [$comparison, Div::make([$apply, $cancel])->class('flex gap-2')->customAttributes(['style' => 'margin-top: 1rem'])],
             );
 
@@ -147,7 +147,7 @@ class SupplierOfferIndexPage extends IndexPage
                         ->nullable()->required()->async($this->getCore()->getRouter()->getEndpoints()->method('searchProducts', page: $this))
                         ->settings(['wrapperClass' => 'ts-wrapper supplier-product-select', 'dropdownClass' => 'ts-dropdown supplier-product-options'])
                         ->hint('Сравните модель, ёмкость, полярность и габариты. Неактивный товар останется выключенным.'),
-                ])->submit('Выбрать для проверки')->render());
+                ])->submit('Сравнить')->render());
         $result = (string) $select->render();
         if ($offer->product_id !== null) {
             $result .= ' '.(string) ActionButton::make('Отвязать')->method('stageUnlink', params: ['offer_id' => $offer->id])->removeAttribute('data-async-method')->async(HttpMethod::POST)->render();
@@ -176,9 +176,9 @@ class SupplierOfferIndexPage extends IndexPage
         $data = $request->validate(['offer_id' => ['required', 'integer'], 'product_id' => ['required', 'integer', 'exists:products,id']]);
         $product = Product::query()->findOrFail($data['product_id']);
         $offer = SupplierOffer::query()->where('in_price', true)->findOrFail($data['offer_id']);
-        session()->put('supplier_offer_links.'.$offer->id, ['product_id' => $product->id, 'previous_id' => $offer->product_id]);
+        session()->put('supplier_offer_links.'.$offer->id, ['product_id' => $product->id, 'previous_id' => $offer->product_id, 'return_query' => $this->returnQuery($request)]);
 
-        return $this->linkResponse('Выбор сохранён для проверки. Подтвердите привязку в таблице.', $offer->id);
+        return $this->reviewResponse($offer->id);
     }
 
     #[AsyncMethod]
@@ -187,9 +187,9 @@ class SupplierOfferIndexPage extends IndexPage
         $this->authorizeChange($request);
         $data = $request->validate(['offer_id' => ['required', 'integer']]);
         $offer = SupplierOffer::query()->where('in_price', true)->whereNotNull('product_id')->findOrFail($data['offer_id']);
-        session()->put('supplier_offer_links.'.$offer->id, ['product_id' => null, 'previous_id' => $offer->product_id]);
+        session()->put('supplier_offer_links.'.$offer->id, ['product_id' => null, 'previous_id' => $offer->product_id, 'return_query' => $this->returnQuery($request)]);
 
-        return $this->linkResponse('Проверьте и подтвердите отвязку в таблице.', $offer->id);
+        return $this->reviewResponse($offer->id);
     }
 
     #[AsyncMethod]
@@ -197,9 +197,9 @@ class SupplierOfferIndexPage extends IndexPage
     {
         $this->authorizeChange($request);
         $data = $request->validate(['offer_id' => ['required', 'integer']]);
-        session()->forget('supplier_offer_links.'.$data['offer_id']);
+        $draft = session()->pull('supplier_offer_links.'.$data['offer_id']);
 
-        return $this->linkResponse('Выбор отменён.', (int) $data['offer_id']);
+        return $this->linkResponse('Выбор отменён.', $draft['return_query'] ?? []);
     }
 
     #[AsyncMethod]
@@ -229,7 +229,7 @@ class SupplierOfferIndexPage extends IndexPage
         });
         session()->forget('supplier_offer_links.'.$data['offer_id']);
 
-        return $this->linkResponse('Привязка сохранена. Доступность товаров пересчитана.', (int) $data['offer_id']);
+        return $this->linkResponse('Привязка сохранена. Доступность товаров пересчитана.', $draft['return_query'] ?? []);
     }
 
     private function authorizeChange(Request $request): void
@@ -238,9 +238,28 @@ class SupplierOfferIndexPage extends IndexPage
         abort_unless(app(SupplierResource::class)->can(Ability::UPDATE), 403);
     }
 
-    private function linkResponse(string $message, int $offerId): MoonShineJsonResponse
+    private function returnQuery(Request $request): array
     {
-        $url = $this->getResource()->getIndexPageUrl().'?'.http_build_query(['filter' => ['offer_id' => $offerId]]);
+        $query = [];
+        parse_str((string) parse_url((string) $request->headers->get('referer'), PHP_URL_QUERY), $query);
+        unset($query['review_offer']);
+
+        return $query;
+    }
+
+    private function reviewResponse(int $offerId): MoonShineJsonResponse
+    {
+        $url = $this->getResource()->getIndexPageUrl().'?'.http_build_query(['filter' => ['offer_id' => $offerId], 'review_offer' => $offerId]);
+
+        return MoonShineJsonResponse::make()->redirect($url);
+    }
+
+    private function linkResponse(string $message, array $query): MoonShineJsonResponse
+    {
+        $url = $this->getResource()->getIndexPageUrl();
+        if ($query !== []) {
+            $url .= '?'.http_build_query($query);
+        }
 
         return MoonShineJsonResponse::make()->toast($message, ToastType::SUCCESS)->redirect($url);
     }
