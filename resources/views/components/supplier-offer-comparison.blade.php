@@ -1,5 +1,4 @@
 <div class="supplier-comparison">
-    <p class="supplier-comparison__intro">Сравните название и характеристики. Привязка изменится только после подтверждения.</p>
     <div class="supplier-comparison__cards">
         <section class="supplier-comparison__card" aria-label="Предложение поставщика">
             <div class="supplier-comparison__eyebrow">Предложение поставщика</div>
@@ -14,25 +13,28 @@
         </section>
         <div class="supplier-comparison__bridge" aria-hidden="true">→</div>
         <section class="supplier-comparison__card supplier-comparison__card--target" aria-label="Выбранный товар сайта">
-            <div class="supplier-comparison__eyebrow">{{ $isUnlink ? 'Действие' : 'Выбранный товар сайта' }}</div>
-            @if ($product)
-                <h3 class="supplier-comparison__name">{{ $product->name }}</h3>
-                <div class="supplier-comparison__product-meta">ID {{ $product->id }} · {{ $product->status ? 'Активен' : 'Неактивен' }}</div>
-                <div class="supplier-comparison__meta"><span>Текущая цена на сайте</span><strong>{{ number_format($product->displayPrice(), fmod($product->displayPrice(), 1.0) !== 0.0 ? 2 : 0, ',', ' ') }} ₽</strong></div>
-                @if ($product->attributeValues->isNotEmpty())
-                    <dl class="supplier-comparison__specs">
-                        @foreach ($product->attributeValues as $value)
-                            <div><dt>{{ $value->attribute?->name ?? 'Характеристика' }}</dt><dd>{{ $value->value }}</dd></div>
-                        @endforeach
-                    </dl>
-                @else
-                    <p class="supplier-comparison__muted">Характеристики в карточке не заполнены.</p>
-                @endif
+            <div class="supplier-comparison__eyebrow">Товар сайта</div>
+            @if ($unlink)
+                <h3>{{ $offer->product?->name ?? 'ID '.$offer->product_id }}</h3>
+                <p>После отвязки это предложение перестанет участвовать в расчёте доступности товара.</p>
             @else
-                <h3 class="supplier-comparison__name">{{ $isUnlink ? 'Отвязать товар' : 'Выбранный товар удалён' }}</h3>
-                <p class="supplier-comparison__muted">{{ $isUnlink ? 'Предложение останется без привязки к товару сайта.' : 'Отмените выбор и подберите другой товар.' }}</p>
+                <div x-data="{ product: null }" @change="if ($event.target.name === 'product_id') product = $event.target.tomselect?.options[$event.target.value] ?? null">
+                    {!! $select->render() !!}
+                    <template x-if="product">
+                        <div>
+                            <h3 class="supplier-comparison__name" x-text="product.name"></h3>
+                            <div class="supplier-comparison__product-meta" x-text="'ID ' + product.value + ' · ' + product.status"></div>
+                            <div class="supplier-comparison__meta"><span>Текущая цена на сайте</span><strong x-text="product.price"></strong></div>
+                            <dl class="supplier-comparison__specs">
+                                <template x-for="[label, value] in Object.entries(product.specifications)" :key="label">
+                                    <div><dt x-text="label"></dt><dd x-text="value"></dd></div>
+                                </template>
+                            </dl>
+                        </div>
+                    </template>
+                </div>
             @endif
         </section>
     </div>
-    <div class="supplier-comparison__current"><span>Сейчас привязано</span> <strong>{{ $current }}</strong></div>
+    <div class="supplier-comparison__current"><span>Сейчас привязано</span> <strong>{{ $offer->product?->name ?? ($offer->product_id ? 'ID '.$offer->product_id : 'Не привязан') }}</strong></div>
 </div>

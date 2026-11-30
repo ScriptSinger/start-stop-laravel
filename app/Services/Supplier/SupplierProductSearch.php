@@ -18,7 +18,7 @@ final class SupplierProductSearch
             return [];
         }
 
-        $products = Product::query()->with('attributeValues')
+        $products = Product::query()->with('attributeValues.attribute')
             ->where(function (Builder $query) use ($search): void {
                 $query->where('name', 'like', '%'.$search.'%')
                     ->orWhere('code', $search)->orWhere('sku', $search);
@@ -29,6 +29,10 @@ final class SupplierProductSearch
 
         return $products->map(fn (Product $product): array => [
             'value' => (string) $product->id,
+            'name' => $product->name,
+            'status' => $product->status ? 'Активен' : 'Неактивен',
+            'price' => number_format($product->displayPrice(), fmod($product->displayPrice(), 1.0) !== 0.0 ? 2 : 0, ',', ' ').' ₽',
+            'specifications' => $product->specifications(),
             'label' => $product->name.' · ID '.$product->id.' · '.($product->status ? 'Активен' : 'Неактивен')
                 .' · '.implode(' · ', array_filter([$product->code, $product->sku, $product->attributeValues->pluck('value')->implode(', ')])),
         ])->all();
