@@ -128,3 +128,9 @@
 .product-search-suggestions button:focus-visible {
     background: #f1edff;
 }
+.dashboard-attention .box-title > svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: #eab308;
+    flex-shrink: 0;
+}

@@ -276,8 +276,12 @@ class Dashboard extends Page
         return Box::make('Требует внимания', $items->isEmpty()
             ? [Heading::make('Всё в порядке', h: 6)]
             : $items->map(fn (array $item): Div => Div::make([
-                $item[2] === null ? Heading::make($item[1], h: 6) : Link::make($item[2], $item[1].' →'),
-            ])->class('py-1'))->values()->all());
+                $item[2] === null
+                    ? Heading::make($item[1], h: 6)->customAttributes(['style' => 'color: #dc2626'])
+                    : Link::make($item[2], $item[1].' →')->customAttributes(['style' => 'color: #dc2626']),
+            ])->class('py-1'))->values()->all())
+            ->icon('exclamation-triangle')
+            ->class('dashboard-attention');
     }
 
     /**
