@@ -12,6 +12,8 @@ export default {
     html: '',
     busy: false,
     syncPending: false,
+    syncRequest: null,
+    checkoutRows: null,
     stateUrl: '',
 
     init() {
@@ -52,75 +54,60 @@ export default {
         if (!dialog.open) dialog.showModal();
     },
 
-    /** «В корзину» из карточки или со страницы товара. */
-    async add(form) {
-        if (this.busy) return;
+    responseUrl(action) {
+        const url = new URL(action, window.location.href);
+        if (document.querySelector('[data-cart-page]')) url.searchParams.set('checkout', '1');
+        return url;
+    },
 
+    add(form) {
+        return this.mutate(form, true);
+    },
+
+    change(form) {
+        return this.mutate(form, false);
+    },
+
+    async mutate(form, openAfterAdd) {
+        if (this.busy) return;
+        const body = new FormData(form);
+        const url = this.responseUrl(form.action);
         this.setBusy(true);
-        const buttons = [...form.querySelectorAll('button[type="submit"]')];
-        buttons.forEach((button) => { button.disabled = true; });
+        const controls = new Set([
+            ...form.querySelectorAll('button[type="submit"]'),
+            ...document.querySelectorAll('#modal-cart .header-cart__item button, #modal-cart .header-cart__item input, #unicart button, #unicart input, #confirm_checkout'),
+        ]);
+        controls.forEach((control) => { control.disabled = true; });
         try {
-            this.update(await postJson(form.action, new FormData(form)));
-            this.notifyOtherTabs();
-            if (document.querySelector('[data-checkout]')) await this.refreshCheckout();
-            this.open();
-        } catch {
-            this.notifyOtherTabs();
+            // Finish the older read before sending the mutation.
+            await this.syncRequest;
+            this.update(await postJson(url, body), true);
+            if (openAfterAdd) this.open();
+        } catch (error) {
             this.syncPending = true;
-            Alpine.store('alerts').show('danger', 'Не удалось подтвердить добавление. Проверьте корзину перед повторной попыткой.');
+            this.blockCheckout();
+            const previous = this.html;
+            this.html = '';
+            await Alpine.nextTick();
+            this.html = previous;
+            Alpine.store('alerts').show('danger', error.response?.status === 409
+                ? 'Корзина изменилась в другой вкладке. Проверьте количество и повторите действие.'
+                : 'Не удалось подтвердить изменение. Проверьте корзину перед повторной попыткой.');
         } finally {
+            this.notifyOtherTabs();
             this.setBusy(false);
-            buttons.forEach((button) => { button.disabled = false; });
+            controls.forEach((control) => {
+                control.disabled = control.hasAttribute('data-cart-error');
+            });
             if (this.syncPending) this.syncFromServer();
         }
     },
 
-    /** Количество и удаление в окне «Корзина». */
-    async change(form) {
-        if (this.busy) return;
-
-        const body = new FormData(form);
-        this.setBusy(true);
-        const controls = [...document.querySelectorAll('#modal-cart .header-cart__item button, #modal-cart .header-cart__item input, #unicart button, #unicart input, #confirm_checkout')];
-        controls.forEach((control) => { control.disabled = true; });
-        let saved = false;
-        try {
-            const json = await postJson(form.action, body);
-            saved = true;
-            this.update(json);
-            this.notifyOtherTabs();
-            if (document.querySelector('[data-checkout]')) await this.refreshCheckout();
-        } catch (error) {
-            if (!saved) {
-                this.notifyOtherTabs();
-                this.syncPending = true;
-                const previous = this.html;
-                this.html = '';
-                await Alpine.nextTick();
-                this.html = previous;
-                if (document.querySelector('[data-checkout]')) {
-                    try {
-                        await this.refreshCheckout();
-                    } catch {
-                        saved = true;
-                    }
-                }
-            }
-            Alpine.store('alerts').show('danger', error.response?.status === 409
-                ? 'Корзина изменилась в другой вкладке. Проверьте количество и повторите действие.' : saved
-                ? 'Корзина изменена, но обновить оформление не удалось. Обновите страницу перед заказом.'
-                : 'Не удалось подтвердить изменение. Проверьте актуальное состояние корзины перед повторной попыткой.');
-            if (saved) {
-                const confirm = document.querySelector('#confirm_checkout');
-                if (confirm) {
-                    confirm.dataset.cartError = '1';
-                    confirm.disabled = true;
-                }
-            }
-        } finally {
-            this.setBusy(false);
-            controls.forEach((control) => { if (control.id !== 'confirm_checkout' || !control.hasAttribute('data-cart-error')) control.disabled = false; });
-            if (this.syncPending) this.syncFromServer();
+    blockCheckout() {
+        const confirm = document.querySelector('#confirm_checkout');
+        if (confirm) {
+            confirm.dataset.cartError = '1';
+            confirm.disabled = true;
         }
     },
 
@@ -133,77 +120,59 @@ export default {
     },
 
     async syncFromServer() {
-        if (this.busy) {
+        if (this.busy || this.syncRequest) {
             this.syncPending = true;
             return;
         }
         if (!this.stateUrl) return;
 
         this.syncPending = false;
-        this.setBusy(true);
-        const controls = [...document.querySelectorAll('#modal-cart .header-cart__item button, #modal-cart .header-cart__item input, #unicart button, #unicart input, #confirm_checkout')];
-        controls.forEach((control) => { control.disabled = true; });
+        this.syncRequest = this.readState();
         try {
-            const response = await fetch(this.stateUrl, {headers: {'Accept': 'application/json'}, cache: 'no-store'});
-            if (!response.ok) throw new Error('Cart sync failed');
-            const state = await response.json();
-            const changed = state.html !== this.html;
-            this.update(state);
-            if (document.querySelector('[data-checkout]') && (changed || document.querySelector('#confirm_checkout[data-cart-error]'))) {
-                await this.refreshCheckout();
-            } else if (changed && state.count > 0 && document.querySelector('[data-cart-page]') && !document.querySelector('[data-checkout]')) {
-                location.reload();
-            }
-        } catch {
-            const confirm = document.querySelector('#confirm_checkout');
-            if (confirm) {
-                confirm.dataset.cartError = '1';
-                confirm.disabled = true;
-            }
-            Alpine.store('alerts').show('danger', 'Не удалось обновить корзину после изменений в другой вкладке. Обновите страницу.');
+            await this.syncRequest;
         } finally {
-            this.setBusy(false);
-            controls.forEach((control) => { if (control.id !== 'confirm_checkout' || !control.hasAttribute('data-cart-error')) control.disabled = false; });
-            if (this.syncPending) this.syncFromServer();
+            this.syncRequest = null;
+            if (this.syncPending && !this.busy) this.syncFromServer();
         }
     },
 
-    async refreshCheckout() {
-        const response = await fetch(window.location.pathname, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
-        if (!response.ok) throw new Error('Checkout refresh failed');
-        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const warnings = [...page.querySelectorAll('[data-cart-unavailable], [data-cart-price-changed]')]
-            .map((element) => element.textContent.trim());
-        if (warnings.length) Alpine.store('alerts').show('warning', warnings.join(' '));
-        const updated = page.querySelector('#unicart');
-        if (!updated) {
-            const wrapper = document.querySelector('.unicheckout__wrapper');
-            if (wrapper) wrapper.style.display = 'none';
-            const notice = document.createElement('div');
-            notice.className = 'alert alert-info';
-            notice.dataset.cartEmpty = '1';
-            notice.textContent = 'Корзина пуста. Добавьте товар, чтобы оформить заказ.';
-            document.querySelector('#content .uni-wrapper')?.prepend(notice);
-            return;
+    async readState() {
+        try {
+            const response = await fetch(this.responseUrl(this.stateUrl), {headers: {'Accept': 'application/json'}, cache: 'no-store'});
+            if (!response.ok) throw new Error('Cart sync failed');
+            this.update(await response.json());
+        } catch {
+            this.blockCheckout();
+            Alpine.store('alerts').show('danger', 'Не удалось обновить корзину. Проверьте соединение и обновите страницу.');
         }
-        const current = document.querySelector('#unicart');
-        current.replaceWith(updated);
-        const wrapper = document.querySelector('.unicheckout__wrapper');
-        if (wrapper) wrapper.style.display = '';
-        document.querySelector('[data-cart-empty]')?.remove();
-        const confirm = document.querySelector('#confirm_checkout');
-        if (confirm) delete confirm.dataset.cartError;
-        for (const selector of ['.product-total .unicheckout-sticky__total-text', '.sub_total .unicheckout-sticky__total-text', '.total .unicheckout-sticky__total-text']) {
-            const target = document.querySelector(selector);
-            const source = page.querySelector(selector);
-            if (target && source) target.textContent = source.textContent;
-        }
-        window.dispatchEvent(new CustomEvent('cart-updated', {detail: {pickupOnly: updated.dataset.pickupOnly === '1'}}));
     },
 
-    update({count, products, html}) {
+    update({count, products, html, checkout}, force = false) {
         this.count = count;
         this.products = products;
         this.html = html;
+        if (!checkout) return;
+
+        const wrapper = document.querySelector('[data-checkout-wrapper]');
+        if (!wrapper) {
+            if (count > 0 && (!this.busy || force)) window.location.reload();
+            return;
+        }
+        const confirm = document.querySelector('#confirm_checkout');
+        if (force || checkout.rows !== this.checkoutRows || confirm.hasAttribute('data-cart-error')) {
+            document.querySelector('#unicart').innerHTML = checkout.rows;
+            this.checkoutRows = checkout.rows;
+        }
+        delete confirm.dataset.cartError;
+        confirm.disabled = this.busy || count === 0;
+        wrapper.style.display = count ? '' : 'none';
+        document.querySelector('[data-cart-empty]').hidden = count > 0;
+        document.querySelector('[data-checkout-count]').textContent = count;
+        document.querySelectorAll('[data-checkout-total]').forEach((element) => { element.textContent = checkout.total; });
+        window.dispatchEvent(new CustomEvent('cart-updated', {detail: {pickupOnly: checkout.pickupOnly}}));
+        const warnings = [];
+        if (checkout.unavailableCount > 0) warnings.push('Некоторые товары из корзины больше недоступны и не будут включены в заказ.');
+        if (checkout.priceChanged) warnings.push('Цена товара изменилась. Проверьте сумму заказа перед оформлением.');
+        if (warnings.length) Alpine.store('alerts').show('warning', warnings.join(' '));
     },
 };

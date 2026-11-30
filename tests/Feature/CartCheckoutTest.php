@@ -112,6 +112,43 @@ class CartCheckoutTest extends TestCase
             ->assertJsonPath('html', fn (string $html): bool => str_contains($html, 'Ваша корзина пуста!'));
     }
 
+    public function test_checkout_cart_response_includes_updated_rows_and_totals(): void
+    {
+        $this->postJson(route('cart.store', $this->battery))
+            ->assertJsonMissingPath('checkout');
+
+        $this->patchJson(route('cart.update', [$this->battery, 'checkout' => 1]), ['quantity' => 2, 'trade_in' => 1])
+            ->assertOk()
+            ->assertJsonPath('count', 2)
+            ->assertJsonPath('checkout.total', '12 000 ₽')
+            ->assertJsonPath('checkout.rows', fn (string $rows): bool => str_contains($rows, 'TITAN 60Ah О.П.'));
+
+        $this->deleteJson(route('cart.destroy', [$this->battery, 'checkout' => 1]))
+            ->assertOk()
+            ->assertJsonPath('count', 0)
+            ->assertJsonPath('checkout.rows', '');
+    }
+
+    public function test_checkout_sync_reports_price_availability_and_pickup_changes(): void
+    {
+        $this->postJson(route('cart.store', $this->battery));
+        $this->postJson(route('cart.store', $this->terminal));
+        $this->battery->update(['price' => 7200, 'is_pickup_only' => true]);
+        $this->terminal->update(['status' => false]);
+
+        $state = route('cart.state', ['checkout' => 1]);
+        $this->getJson($state)
+            ->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('checkout.total', '7 200 ₽')
+            ->assertJsonPath('checkout.pickupOnly', true)
+            ->assertJsonPath('checkout.priceChanged', true)
+            ->assertJsonPath('checkout.unavailableCount', 1);
+        $this->getJson($state)
+            ->assertJsonPath('checkout.priceChanged', false)
+            ->assertJsonPath('checkout.unavailableCount', 0);
+    }
+
     public function test_cart_state_returns_current_contents_without_caching(): void
     {
         $this->post(route('cart.store', $this->battery), ['quantity' => 2]);

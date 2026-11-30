@@ -7,38 +7,32 @@ use App\Models\Product;
 use App\Services\Address\AddressSuggestions;
 use App\Services\Cart\Cart;
 use App\Services\Cart\CartLine;
+use App\Support\Price;
 use Artesaos\SEOTools\Facades\SEOTools;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class CartController extends Controller
 {
-    public function state(Cart $cart): JsonResponse
+    public function state(Request $request, Cart $cart): JsonResponse
     {
-        return $this->miniCart($cart)->header('Cache-Control', 'no-store');
+        return $this->cartResponse($cart, $request->boolean('checkout'))->header('Cache-Control', 'no-store');
     }
 
     public function index(Request $request, Cart $cart, AddressSuggestions $addressSuggestions): View
     {
         $lines = $cart->lines();
-        $unavailableCount = $cart->unavailableCount($lines);
-        $priceChanged = $cart->hasPriceChanges($lines);
-        if ($unavailableCount > 0) {
-            $cart->discardUnavailable();
-        }
-        $cart->rememberPrices($lines);
-
         SEOTools::setTitle('Оформление заказа');
 
         return view('cart', [
             'lines' => $lines,
             'total' => $cart->total($lines),
             'isPickupOnly' => $cart->isPickupOnly($lines),
-            'unavailableCount' => $unavailableCount,
-            'priceChanged' => $priceChanged,
+            ...$this->checkoutWarnings($cart, $lines, initial: true),
             'contact' => $this->checkoutContact($request->user()),
             'addressSuggestionsEnabled' => $addressSuggestions->isEnabled(),
         ]);
@@ -82,7 +76,7 @@ class CartController extends Controller
         );
 
         if ($request->expectsJson()) {
-            return $this->miniCart($cart);
+            return $this->cartResponse($cart, $request->boolean('checkout'));
         }
 
         return redirect()
@@ -100,7 +94,7 @@ class CartController extends Controller
             return $this->staleLine($request);
         }
 
-        return $request->expectsJson() ? $this->miniCart($cart) : redirect()->route('cart.index');
+        return $request->expectsJson() ? $this->cartResponse($cart, $request->boolean('checkout')) : redirect()->route('cart.index');
     }
 
     public function destroy(Request $request, Cart $cart, Product $product): RedirectResponse|JsonResponse
@@ -110,7 +104,7 @@ class CartController extends Controller
             return $this->staleLine($request);
         }
 
-        return $request->expectsJson() ? $this->miniCart($cart) : redirect()->route('cart.index');
+        return $request->expectsJson() ? $this->cartResponse($cart, $request->boolean('checkout')) : redirect()->route('cart.index');
     }
 
     private function staleLine(Request $request): RedirectResponse|JsonResponse
@@ -123,17 +117,46 @@ class CartController extends Controller
     }
 
     /**
-     * Счётчик и разметка мини-корзины — для шапки и окна «Корзина».
+     * @param  Collection<int, CartLine>  $lines
+     * @return array{unavailableCount: int, priceChanged: bool}
      */
-    private function miniCart(Cart $cart): JsonResponse
+    private function checkoutWarnings(Cart $cart, Collection $lines, bool $initial = false): array
+    {
+        $unavailableCount = $cart->unavailableCount($lines);
+        $priceChanged = $cart->hasPriceChanges($lines);
+        if ($unavailableCount > 0) {
+            $cart->discardUnavailable();
+        }
+        if ($initial || $priceChanged) {
+            $cart->rememberPrices($lines);
+        }
+
+        return [
+            'unavailableCount' => $unavailableCount,
+            'priceChanged' => $priceChanged,
+        ];
+    }
+
+    private function cartResponse(Cart $cart, bool $checkout): JsonResponse
     {
         $lines = $cart->lines();
-
-        return response()->json([
+        $total = $cart->total($lines);
+        $state = [
             'count' => $lines->sum(fn (CartLine $line): int => $line->quantity),
             'products' => $lines->map(fn (CartLine $line): int => $line->product->id)->values(),
-            'html' => view('partials.mini-cart', ['cartLines' => $lines, 'cartTotal' => $cart->total($lines)])->render(),
-        ]);
+            'html' => view('partials.mini-cart', ['cartLines' => $lines, 'cartTotal' => $total])->render(),
+        ];
+
+        if ($checkout) {
+            $state['checkout'] = [
+                'rows' => $lines->isEmpty() ? '' : view('partials.checkout-cart-rows', ['lines' => $lines])->render(),
+                'total' => Price::format($total),
+                'pickupOnly' => $cart->isPickupOnly($lines),
+                ...$this->checkoutWarnings($cart, $lines),
+            ];
+        }
+
+        return response()->json($state);
     }
 
     private function quantity(Request $request, int $min = 1): int

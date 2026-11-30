@@ -26,7 +26,7 @@ class BrandPages
      */
     public function exists(Category $category, Manufacturer $manufacturer): bool
     {
-        return $this->isEnabledFor($category) && $this->productCount($category, $manufacturer) >= 1;
+        return $this->isEnabledFor($category->slug) && $this->productCount($category, $manufacturer) >= 1;
     }
 
     /**
@@ -34,7 +34,7 @@ class BrandPages
      */
     public function isIndexable(Category $category, Manufacturer $manufacturer): bool
     {
-        return $this->isEnabledFor($category) && $this->productCount($category, $manufacturer) >= $this->minProducts();
+        return $this->isEnabledFor($category->slug) && $this->productCount($category, $manufacturer) >= $this->minProducts();
     }
 
     /**
@@ -54,9 +54,22 @@ class BrandPages
      */
     public function url(Category $category, Manufacturer $manufacturer): string
     {
-        return $this->exists($category, $manufacturer)
-            ? route('category.manufacturer', [$category, $manufacturer])
-            : route('category.show', ['category' => $category, 'manufacturer' => [$manufacturer->id]]);
+        return $this->brandUrl($category->slug, $manufacturer, $this->exists($category, $manufacturer));
+    }
+
+    /**
+     * Для пары из выборки видимых товаров: наличие товара уже проверено запросом.
+     */
+    public function urlForAvailableBrand(string $categorySlug, Manufacturer $manufacturer): string
+    {
+        return $this->brandUrl($categorySlug, $manufacturer, $this->isEnabledFor($categorySlug));
+    }
+
+    private function brandUrl(string $categorySlug, Manufacturer $manufacturer, bool $hasPage): string
+    {
+        return $hasPage
+            ? route('category.manufacturer', [$categorySlug, $manufacturer])
+            : route('category.show', ['category' => $categorySlug, 'manufacturer' => [$manufacturer->id]]);
     }
 
     /**
@@ -98,9 +111,9 @@ class BrandPages
         })->values();
     }
 
-    private function isEnabledFor(Category $category): bool
+    private function isEnabledFor(string $categorySlug): bool
     {
-        return in_array($category->slug, config('shop.brand_pages.category_slugs'), true);
+        return in_array($categorySlug, config('shop.brand_pages.category_slugs'), true);
     }
 
     private function minProducts(): int
@@ -125,7 +138,7 @@ class BrandPages
      */
     private function changedAtByManufacturer(Category $category, int $minProducts): Collection
     {
-        if (! $this->isEnabledFor($category)) {
+        if (! $this->isEnabledFor($category->slug)) {
             return collect();
         }
 

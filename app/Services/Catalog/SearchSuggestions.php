@@ -21,7 +21,7 @@ class SearchSuggestions
      * поэтому запрос «TITAN» находил их; у нас это раздел с фильтром
      * по производителю — одна плитка на каждый раздел, где бренд продаётся.
      *
-     * @return list<array{title: string, url: string}>
+     * @return list<array{title: string, url: string, hint?: string}>
      */
     public function categoryLinks(string $search): array
     {
@@ -53,12 +53,10 @@ class SearchSuggestions
             ->orderBy('categories.name')
             ->get();
 
-        $brandCategories = Category::query()->whereIn('slug', $brands->pluck('category_slug')->unique())->get()->keyBy('slug');
-
         $brands = $brands->map(fn (Manufacturer $brand): array => [
             'title' => $brand->name,
             'hint' => $brand->category_name,
-            'url' => $this->brandPages->url($brandCategories->get($brand->category_slug), $brand),
+            'url' => $this->brandPages->urlForAvailableBrand($brand->category_slug, $brand),
         ]);
 
         return $categories->concat($brands)->values()->all();

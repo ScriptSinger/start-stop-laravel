@@ -7,6 +7,7 @@ use App\Models\Manufacturer;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\StoreReview;
+use App\Services\Catalog\SearchSuggestions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -73,6 +74,19 @@ class SearchPageTest extends TestCase
             ->assertSee(e(route('category.manufacturer', [$this->batteries, $titan])), false)
             ->assertSee(e(route('category.show', ['category' => $this->trucks, 'manufacturer' => [$titan->id]])), false)
             ->assertSee(e(route('search', ['search' => 'titan', 'category_id' => $this->trucks->id])), false);
+    }
+
+    public function test_brand_tiles_use_two_queries_for_multiple_matching_manufacturers(): void
+    {
+        foreach (['Alpha', 'Beta', 'Gamma'] as $name) {
+            $brand = Manufacturer::query()->create(['name' => "Brand {$name}"]);
+            $this->product($name, $this->batteries, ['manufacturer_id' => $brand->id]);
+        }
+
+        $this->expectsDatabaseQueryCount(2);
+        $links = app(SearchSuggestions::class)->categoryLinks('Brand');
+
+        $this->assertCount(3, $links);
     }
 
     public function test_empty_query_shows_prompt(): void
