@@ -152,6 +152,30 @@ class SupplierOfferIndexPage extends IndexPage
     }
 
     #[AsyncMethod]
+    public function searchOffers(Request $request): JsonResponse
+    {
+        $data = $request->validate(['query' => ['nullable', 'string', 'max:150']]);
+        $search = trim($data['query'] ?? '');
+        $offers = SupplierOffer::query()->with('supplier:id,name')
+            ->when($search !== '', fn (Builder $query): Builder => $query->where(function (Builder $query) use ($search): void {
+                $query->where(function (Builder $names) use ($search): void {
+                    foreach (preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY) as $word) {
+                        $names->where('name', 'like', '%'.addcslashes($word, '%_\\').'%');
+                    }
+                })->orWhere('supplier_code', $search);
+                if (ctype_digit($search)) {
+                    $query->orWhere('id', (int) $search);
+                }
+            }))->orderBy('name')->orderBy('id')->limit(30)->get();
+
+        return response()->json(['options' => $offers->map(fn (SupplierOffer $offer): array => [
+            'value' => (string) $offer->id,
+            'name' => $offer->name,
+            'label' => $offer->name.' · '.$offer->supplier?->name.' · ID '.$offer->id,
+        ])->all()]);
+    }
+
+    #[AsyncMethod]
     public function applyLink(Request $request, SupplierStockSync $sync): MoonShineJsonResponse
     {
         $this->authorizeChange($request);
@@ -199,8 +223,29 @@ class SupplierOfferIndexPage extends IndexPage
 
         return [
             Text::make('Название в прайсе', 'offer_name')
-                ->hint('Можно указать часть названия')
-                ->onApply(fn (Builder $query, mixed $value): Builder => $query->where('supplier_offers.name', 'like', '%'.addcslashes((string) $value, '%_\\').'%')),
+                ->hint('Название, код поставщика или ID предложения')
+                ->customAttributes([
+                    'data-product-search-url' => $this->getCore()->getRouter()->getEndpoints()->method('searchOffers', page: $this),
+                    'autocomplete' => 'off',
+                ])
+                ->onApply(function (Builder $query, mixed $value): Builder {
+                    if (preg_match('/ · ID ([0-9]+)$/u', (string) $value, $match)) {
+                        return $query->where('supplier_offers.id', (int) $match[1]);
+                    }
+
+                    $search = trim((string) $value);
+
+                    return $query->where(function (Builder $matches) use ($search): void {
+                        $matches->where(function (Builder $names) use ($search): void {
+                            foreach (preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY) as $word) {
+                                $names->where('supplier_offers.name', 'like', '%'.addcslashes($word, '%_\\').'%');
+                            }
+                        })->orWhere('supplier_offers.supplier_code', $search);
+                        if (ctype_digit($search)) {
+                            $matches->orWhere('supplier_offers.id', (int) $search);
+                        }
+                    });
+                }),
             Select::make('Поставщик', 'supplier_id')->options(Supplier::query()->orderBy('name')->pluck('name', 'id')->all())->nullable(),
             Select::make('Привязка к товару', 'link_status')->options(['linked' => 'Привязаны', 'unlinked' => 'Не привязаны'])->nullable()
                 ->onApply(fn (Builder $query, mixed $value): Builder => match ($value) {

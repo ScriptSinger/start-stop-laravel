@@ -90,6 +90,73 @@ function enhance(table) {
 
 function enhanceAll() {
     document.querySelectorAll('table[data-resizable]').forEach(enhance);
+    document.querySelectorAll('input[data-product-search-url]').forEach(enhanceProductSearch);
+}
+
+function enhanceProductSearch(input) {
+    if (input.dataset.productSearchReady) return;
+    input.dataset.productSearchReady = '1';
+
+    const list = document.createElement('div');
+    list.className = 'product-search-suggestions';
+    list.hidden = true;
+    input.parentElement.append(list);
+    let timer;
+    let sequence = 0;
+
+    const searchProducts = (delay = 300) => {
+        clearTimeout(timer);
+        const query = input.value.trim();
+        const current = ++sequence;
+        list.hidden = true;
+        timer = setTimeout(async () => {
+            try {
+                const url = new URL(input.dataset.productSearchUrl, window.location.origin);
+                url.searchParams.set('query', query);
+                const response = await fetch(url, {headers: {'Accept': 'application/json'}});
+                if (!response.ok) return;
+                const data = await response.json();
+                if (current !== sequence || !input.isConnected) return;
+                list.replaceChildren();
+                for (const product of data.options) {
+                    const option = document.createElement('button');
+                    option.type = 'button';
+                    option.textContent = product.label;
+                    option.addEventListener('click', () => {
+                        input.value = `${product.name} · ID ${product.value}`;
+                        input.dispatchEvent(new Event('input', {bubbles: true}));
+                        clearTimeout(timer);
+                        sequence++;
+                        list.hidden = true;
+                    });
+                    list.append(option);
+                }
+                list.hidden = !data.options.length;
+            } catch {
+                if (current === sequence) list.hidden = true;
+            }
+        }, delay);
+    };
+    input.addEventListener('input', () => searchProducts());
+    input.addEventListener('focus', () => searchProducts(0));
+    input.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            clearTimeout(timer);
+            sequence++;
+            list.hidden = true;
+        }
+        if (event.key === 'ArrowDown' && !list.hidden) {
+            event.preventDefault();
+            list.querySelector('button')?.focus();
+        }
+    });
+    document.addEventListener('click', (event) => {
+        if (event.target !== input && !list.contains(event.target)) {
+            clearTimeout(timer);
+            sequence++;
+            list.hidden = true;
+        }
+    });
 }
 
 document.addEventListener('DOMContentLoaded', enhanceAll);

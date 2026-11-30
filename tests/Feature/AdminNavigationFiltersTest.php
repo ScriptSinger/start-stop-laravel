@@ -108,6 +108,37 @@ class AdminNavigationFiltersTest extends TestCase
         $this->assertMatchesRegularExpression("/\\['range_from_filter_price'\\]:\\s*'',\\s*\\['range_to_filter_price'\\]:\\s*'',/", $html);
     }
 
+    public function test_product_name_filter_matches_words_in_any_order_and_comma_alternatives(): void
+    {
+        $this->productTable(['filter' => ['name' => 'О.П. TITAN, DELKOR 100']])
+            ->assertSee('TITAN 60Ah О.П.')
+            ->assertSee('DELKOR 100Ah О.П.')
+            ->assertDontSee('TITAN 60Ah П.П.');
+    }
+
+    public function test_product_picker_searches_and_filters_by_selected_product(): void
+    {
+        $product = Product::query()->where('code', '115D31L')->firstOrFail();
+
+        $this->get('/admin/resource/product-resource/product-index-page')
+            ->assertDontSee('Подобрать товар')
+            ->assertSee('data-product-search-url', false);
+        $this->getJson('/admin/method/product-index-page/product-resource?method=searchProducts')
+            ->assertOk()->assertJsonCount(4, 'options');
+        $this->getJson('/admin/method/product-index-page/product-resource?'.http_build_query(['method' => 'searchProducts', 'query' => '100 DELKOR']))
+            ->assertOk()->assertJsonPath('options.0.value', (string) $product->id);
+        $this->getJson('/admin/method/product-index-page/product-resource?'.http_build_query(['method' => 'searchProducts', 'query' => '115D31L']))
+            ->assertOk()->assertJsonPath('options.0.value', (string) $product->id);
+        $this->productTable(['filter' => ['name' => $product->name.' · ID '.$product->id]])
+            ->assertSee('DELKOR 100Ah О.П.')
+            ->assertDontSee('TITAN 60Ah');
+        $this->productTable(['filter' => ['name' => '115D31L']])
+            ->assertSee('DELKOR 100Ah О.П.')
+            ->assertDontSee('TITAN 60Ah');
+        $this->productTable(['filter' => ['name' => (string) $product->id]])
+            ->assertSee('DELKOR 100Ah О.П.');
+    }
+
     public function test_filter_by_category_with_empty_price_range(): void
     {
         $category = Category::query()->where('slug', 'akkumulyatori')->firstOrFail();

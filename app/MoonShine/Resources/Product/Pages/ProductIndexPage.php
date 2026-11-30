@@ -17,8 +17,10 @@ use App\MoonShine\Resources\Manufacturer\ManufacturerResource;
 use App\MoonShine\Resources\Product\ProductResource;
 use App\MoonShine\Resources\SupplierOffer\SupplierOfferResource;
 use App\Services\Catalog\BulkAttributeAssigner;
+use App\Services\Supplier\SupplierProductSearch;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use MoonShine\Contracts\UI\ActionButtonContract;
@@ -131,7 +133,7 @@ class ProductIndexPage extends IndexPage
             Preview::make('Поставщики', 'supplier_count', function (Product $product): string {
                 $names = $product->offerSuppliers->pluck('name');
                 if ($names->isEmpty()) {
-                    return 'Нет поставщиков';
+                    return (string) Badge::make('Нет поставщиков', Color::PRIMARY)->customAttributes(['class' => 'm-1']);
                 }
 
                 $url = app(SupplierOfferResource::class)->getIndexPageUrl().'?'.http_build_query(['filter' => ['site_product_id' => $product->id]]);
@@ -359,12 +361,31 @@ class ProductIndexPage extends IndexPage
         $qualityOpen = collect($qualityKeys)->contains(fn (string $key): bool => filter_var($filters[$key] ?? false, FILTER_VALIDATE_BOOLEAN));
 
         return [
-            // Несколько вариантов через запятую: «60, 65» — название содержит любой из них.
             Text::make('Название', 'name')
-                ->hint('Несколько вариантов через запятую: 60, 65')
+                ->hint('Название, ID, код или артикул. Варианты через запятую: 60, 65')
+                ->customAttributes([
+                    'data-product-search-url' => $this->getCore()->getRouter()->getEndpoints()->method('searchProducts', page: $this),
+                    'autocomplete' => 'off',
+                ])
                 ->onApply(fn (Builder $query, mixed $value): Builder => $query->where(function (Builder $query) use ($value): void {
-                    foreach (array_filter(array_map('trim', explode(',', (string) $value))) as $term) {
-                        $query->orWhere('products.name', 'like', '%'.addcslashes($term, '%_\\').'%');
+                    if (preg_match('/ · ID ([0-9]+)$/u', (string) $value, $match)) {
+                        $query->where('products.id', (int) $match[1]);
+
+                        return;
+                    }
+
+                    foreach (array_filter(array_map('trim', explode(',', (string) $value)), fn (string $term): bool => $term !== '') as $term) {
+                        $query->orWhere(function (Builder $matches) use ($term): void {
+                            $matches->where(function (Builder $names) use ($term): void {
+                                foreach (preg_split('/\s+/u', $term, -1, PREG_SPLIT_NO_EMPTY) as $word) {
+                                    $names->where('products.name', 'like', '%'.addcslashes($word, '%_\\').'%');
+                                }
+                            })->orWhere('products.code', $term)->orWhere('products.sku', $term);
+
+                            if (ctype_digit($term)) {
+                                $matches->orWhere('products.id', (int) $term);
+                            }
+                        });
                     }
                 })),
             BelongsTo::make('Производитель', 'manufacturer', resource: ManufacturerResource::class)
@@ -424,6 +445,14 @@ class ProductIndexPage extends IndexPage
                 $this->missingFilter('Готовы к выгрузке', 'ready_for_export', fn (Builder $query) => $query->readyForExport()),
             ])->open($qualityOpen)->persist(false),
         ];
+    }
+
+    #[AsyncMethod]
+    public function searchProducts(Request $request): JsonResponse
+    {
+        abort_unless($this->getResource()->can(Ability::VIEW_ANY), 403);
+
+        return response()->json(['options' => app(SupplierProductSearch::class)->search($request, showInitialProducts: true)]);
     }
 
     private function rangeFilter(string $label, string $column): Range
