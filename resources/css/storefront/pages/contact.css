@@ -10,6 +10,10 @@
 .contact-page__map {height: 420px; overflow: hidden; border: 1px solid #e8e8e8; border-radius: 6px; background: #f7f7f7}
 .contact-page .business-page__contact {margin-top: 40px}
 @media (max-width: 767px) {
+    .contact-page .business-page__card {display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; align-content: start; padding: 20px}
+    .contact-page .business-page__card > i {grid-column: 1; grid-row: 1 / span 3; margin: 0}
+    .contact-page .business-page__card h3, .contact-page .business-page__card p {grid-column: 2}
+    .contact-page .business-page__card h3 {margin-bottom: 4px}
     .contact-page__socials {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))}
     .contact-page__map {height: 320px}
 }
