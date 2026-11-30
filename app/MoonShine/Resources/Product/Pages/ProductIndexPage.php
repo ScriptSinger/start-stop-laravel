@@ -74,7 +74,6 @@ class ProductIndexPage extends IndexPage
             Text::make('Артикул', 'sku')->sortable()->columnSelection(hideOnInit: true),
             Text::make('Код 1С', 'external_id')->sortable()->columnSelection(hideOnInit: true),
             // По названию производителя, а не по его id.
-            Hidden::make('product_search_id')->onApply(fn (Builder $query, mixed $value): Builder => $query->where('products.id', ctype_digit((string) $value) ? (int) $value : 0)),
             BelongsTo::make('Производитель', 'manufacturer', resource: ManufacturerResource::class)
                 ->columnSelection(hideOnInit: true)
                 ->sortable(fn (Builder $query, string $column, string $direction): Builder => $query->orderBy(
@@ -135,7 +134,7 @@ class ProductIndexPage extends IndexPage
             Preview::make('Поставщики', 'supplier_count', function (Product $product): string {
                 $names = $product->offerSuppliers->pluck('name');
                 if ($names->isEmpty()) {
-                    return (string) Badge::make('Нет поставщиков', Color::PRIMARY)->customAttributes(['class' => 'm-1']);
+                    return (string) Badge::make($product->supplier_quantity > 0 ? 'Остаток без привязки' : 'Нет поставщиков', Color::PRIMARY)->customAttributes(['class' => 'm-1']);
                 }
 
                 $url = app(SupplierOfferResource::class)->getIndexPageUrl().'?'.http_build_query(['filter' => ['site_product_id' => $product->id]]);
