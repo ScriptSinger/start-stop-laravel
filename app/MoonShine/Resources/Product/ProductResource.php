@@ -6,6 +6,7 @@ namespace App\MoonShine\Resources\Product;
 
 use App\Models\Manufacturer;
 use App\Models\Product;
+use App\Models\SupplierOffer;
 use App\Models\TradeInType;
 use App\MoonShine\Fields\Money;
 use App\MoonShine\Handlers\AvitoExportHandler;
@@ -76,7 +77,11 @@ class ProductResource extends ModelResource implements HasImportExportContract
      */
     protected function modifyQueryBuilder(Builder $builder): Builder
     {
-        return $builder->withCount('attributeValues');
+        return $builder->with('offerSuppliers:id,name')->withCount('attributeValues')->addSelect([
+            'supplier_count' => SupplierOffer::query()
+                ->selectRaw('count(distinct supplier_id)')
+                ->whereColumn('supplier_offers.product_id', 'products.id'),
+        ]);
     }
 
     /**

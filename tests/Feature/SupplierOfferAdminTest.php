@@ -88,4 +88,28 @@ class SupplierOfferAdminTest extends TestCase
         $table(['offer_code' => '123'])->assertSee('Активная позиция')->assertDontSee('Старая позиция');
         $table(['cost' => ['from' => 800, 'to' => 1000]])->assertSee('Активная позиция')->assertDontSee('Старая позиция');
     }
+
+    public function test_product_table_links_to_its_suppliers_and_marks_selected_supplier(): void
+    {
+        $this->actingAs(MoonshineUser::query()->create([
+            'moonshine_user_role_id' => MoonshineUserRole::DEFAULT_ROLE_ID,
+            'email' => 'suppliers@example.com', 'name' => 'Editor', 'password' => bcrypt('secret'),
+        ]), 'moonshine');
+        $selected = Supplier::factory()->create(['name' => 'Выбранный поставщик']);
+        $other = Supplier::factory()->create(['name' => 'Другой поставщик']);
+        $product = Product::query()->create(['name' => 'Аккумулятор', 'slug' => 'battery', 'price' => 1000, 'quantity' => 0, 'status' => true, 'supplier_id' => $selected->id]);
+        $another = Product::query()->create(['name' => 'Другой товар', 'slug' => 'other-battery', 'price' => 1000, 'quantity' => 0, 'status' => true]);
+        SupplierOffer::factory()->create(['supplier_id' => $selected->id, 'product_id' => $product->id, 'name' => 'Первое предложение']);
+        SupplierOffer::factory()->create(['supplier_id' => $selected->id, 'product_id' => $product->id, 'name' => 'Второе предложение']);
+        SupplierOffer::factory()->create(['supplier_id' => $other->id, 'product_id' => $product->id, 'name' => 'Старый прайс', 'in_price' => false]);
+        SupplierOffer::factory()->create(['supplier_id' => $other->id, 'product_id' => $another->id, 'name' => 'Чужое предложение']);
+
+        $this->get('/admin/component/product-index-page/product-resource?_component_name=index-table-product-resource')
+            ->assertOk()->assertSee('Поставщики')->assertSee('site_product_id', false)->assertSee('Посмотреть предложения поставщиков')->assertSee('Выбранный поставщик')->assertSee('Другой поставщик');
+        $url = '/admin/component/supplier-offer-index-page/supplier-offer-resource?'.http_build_query([
+            '_component_name' => 'index-table-supplier-offer-resource', 'filter' => ['site_product_id' => $product->id],
+        ]);
+        $this->get($url)->assertOk()->assertSee('Первое предложение')->assertSee('Старый прайс')
+            ->assertSee('Выбран для заказа')->assertDontSee('Чужое предложение');
+    }
 }

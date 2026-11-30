@@ -25,6 +25,7 @@ use MoonShine\Laravel\Http\Responses\MoonShineJsonResponse;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
 use MoonShine\Support\Attributes\AsyncMethod;
 use MoonShine\Support\Enums\Ability;
+use MoonShine\Support\Enums\Color;
 use MoonShine\Support\Enums\ToastType;
 use MoonShine\UI\Components\ActionButton;
 use MoonShine\UI\Components\Badge;
@@ -46,7 +47,14 @@ class SupplierOfferIndexPage extends IndexPage
     protected function fields(): iterable
     {
         return [
-            Text::make('Поставщик', 'supplier_id', fn (SupplierOffer $offer): string => $offer->supplier?->name ?? '—')
+            Preview::make('Поставщик', 'supplier_id', function (SupplierOffer $offer): string {
+                $name = e($offer->supplier?->name ?? '—');
+                if ($offer->product?->supplier_id === $offer->supplier_id && $offer->product?->supplier_id !== null) {
+                    $name .= ' '.Badge::make('Выбран для заказа', Color::GREEN);
+                }
+
+                return $name;
+            })
                 ->sortable(fn (Builder $query, string $column, string $direction): Builder => $query->orderBy(
                     Supplier::query()->select('name')->whereColumn('suppliers.id', 'supplier_offers.supplier_id'), $direction,
                 )),
@@ -217,6 +225,8 @@ class SupplierOfferIndexPage extends IndexPage
                 ->fromAttributes(['placeholder' => 'От', 'aria-label' => 'Закупочная цена от'])
                 ->toAttributes(['placeholder' => 'До', 'aria-label' => 'Закупочная цена до']),
             Collapse::make('Дополнительные фильтры предложения', [
+                Text::make('ID товара сайта', 'site_product_id')->nullable()
+                    ->onApply(fn (Builder $query, mixed $value): Builder => ctype_digit((string) $value) ? $query->where('supplier_offers.product_id', (int) $value) : $query),
                 Text::make('Код поставщика', 'offer_code')
                     ->onApply(fn (Builder $query, mixed $value): Builder => $query->where('supplier_code', 'like', '%'.addcslashes((string) $value, '%_\\').'%')),
                 Text::make('ID предложения', 'offer_id')->nullable()
@@ -224,7 +234,7 @@ class SupplierOfferIndexPage extends IndexPage
                 Range::make('Остаток поставщика, шт.', 'quantity')->nullable()
                     ->fromAttributes(['placeholder' => 'От', 'aria-label' => 'Остаток поставщика от'])
                     ->toAttributes(['placeholder' => 'До', 'aria-label' => 'Остаток поставщика до']),
-            ])->open(collect(['offer_code', 'offer_id', 'quantity'])->contains(fn (string $key): bool => filled($activeFilters[$key] ?? null)))->persist(false),
+            ])->open(collect(['site_product_id', 'offer_code', 'offer_id', 'quantity'])->contains(fn (string $key): bool => filled($activeFilters[$key] ?? null)))->persist(false),
 
         ];
     }

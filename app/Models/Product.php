@@ -472,6 +472,12 @@ class Product extends Model
         return SupplierDelivery::expectedDate(CarbonImmutable::now(), $this->supplier->lead_working_days);
     }
 
+    public function offerSuppliers(): BelongsToMany
+    {
+        return $this->belongsToMany(Supplier::class, 'supplier_offers')
+            ->distinct()->orderBy('suppliers.name');
+    }
+
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class);

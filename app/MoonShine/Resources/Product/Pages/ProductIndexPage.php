@@ -15,6 +15,7 @@ use App\MoonShine\Fields\ProductPhoto;
 use App\MoonShine\Resources\Category\CategoryResource;
 use App\MoonShine\Resources\Manufacturer\ManufacturerResource;
 use App\MoonShine\Resources\Product\ProductResource;
+use App\MoonShine\Resources\SupplierOffer\SupplierOfferResource;
 use App\Services\Catalog\BulkAttributeAssigner;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,6 +44,7 @@ use MoonShine\UI\Fields\Checkbox;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
+use MoonShine\UI\Fields\Preview;
 use MoonShine\UI\Fields\Range;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Switcher;
@@ -66,19 +68,20 @@ class ProductIndexPage extends IndexPage
             ProductPhoto::make('Фото', 'image'),
             Text::make('Название', 'name')->sortable()->textWrap(TextWrap::CLAMP),
             Text::make('Код товара', 'code')->sortable()->columnSelection(hideOnInit: true),
-            Text::make('Артикул', 'sku')->sortable(),
+            Text::make('Артикул', 'sku')->sortable()->columnSelection(hideOnInit: true),
             Text::make('Код 1С', 'external_id')->sortable()->columnSelection(hideOnInit: true),
             // По названию производителя, а не по его id.
             BelongsTo::make('Производитель', 'manufacturer', resource: ManufacturerResource::class)
+                ->columnSelection(hideOnInit: true)
                 ->sortable(fn (Builder $query, string $column, string $direction): Builder => $query->orderBy(
                     Manufacturer::query()->select('name')->whereColumn('manufacturers.id', 'products.manufacturer_id'),
                     $direction,
                 )),
             // Габариты (только размеры) и тип корпуса — два отдельных свойства. По коду типа
             // фильтр списка и скидка за трейд-ин.
-            Text::make('Габариты (мм)', 'id', fn (Product $product): string => $product->attributeValues
-                ->firstWhere('attribute_id', (int) config('shop.battery_fitment.attributes.dimensions'))?->value ?? '—'),
-            Text::make('Тип корпуса', 'trade_in_type_id', fn (Product $product): string => $product->tradeInType?->code ?? '—'),
+            Text::make('Габариты (мм)', 'dimensions', fn (Product $product): string => $product->attributeValues
+                ->firstWhere('attribute_id', (int) config('shop.battery_fitment.attributes.dimensions'))?->value ?? '—')->columnSelection(hideOnInit: true),
+            Text::make('Тип корпуса', 'trade_in_type_id', fn (Product $product): string => $product->tradeInType?->code ?? '—')->columnSelection(hideOnInit: true),
             // Сортировка — по названию категории (у товара в нескольких — по первой
             // по алфавиту), внутри категории — по названию товара.
             BelongsToMany::make('Категории', 'categories', resource: CategoryResource::class)
@@ -98,10 +101,11 @@ class ProductIndexPage extends IndexPage
                 ),
             // Сколько значений характеристик у товара; сами они — в просмотре товара.
             Number::make('Хар-ки', 'attribute_values_count')->sortable()->columnSelection(hideOnInit: true),
-            Money::make('Цена', 'price')->sortable(),
+            Money::make('Цена', 'price')->sortable()->columnSelection(hideOnInit: true),
             // Цена по акции: по ней можно отсортировать акционные товары; без акции — в конце списка.
             // Акция не ниже обычной цены на сайте не действует — такое значение подсвечено красным.
             Money::make('Цена по акции', 'special_price')
+                ->columnSelection(hideOnInit: true)
                 ->changePreview(function (mixed $value, Money $field): string {
                     $price = Money::make('', 'special_price')->fill($value)->preview();
                     $product = $field->getData()?->getOriginal();
@@ -124,6 +128,21 @@ class ProductIndexPage extends IndexPage
                 )),
             Number::make('Остаток', 'quantity')->sortable(),
             Number::make('У поставщика', 'supplier_quantity')->sortable(),
+            Preview::make('Поставщики', 'supplier_count', function (Product $product): string {
+                $names = $product->offerSuppliers->pluck('name');
+                if ($names->isEmpty()) {
+                    return 'Нет поставщиков';
+                }
+
+                $url = app(SupplierOfferResource::class)->getIndexPageUrl().'?'.http_build_query(['filter' => ['site_product_id' => $product->id]]);
+
+                $badges = $names->take(2)->map(fn (string $name): string => (string) Badge::make(e($name), Color::PRIMARY)->customAttributes(['class' => 'm-1']))->implode(' ');
+                if ($names->count() > 2) {
+                    $badges .= ' '.(string) Badge::make('Ещё '.($names->count() - 2), Color::PRIMARY)->customAttributes(['class' => 'm-1']);
+                }
+
+                return '<a href="'.e($url).'" title="Посмотреть предложения поставщиков: '.e($names->implode(', ')).'">'.$badges.'</a>';
+            })->sortable(),
             Switcher::make('Активен', 'status')
                 ->updateOnPreview(condition: fn (): bool => ! $this->isTrashedView() && $this->getResource()->can(Ability::UPDATE))
                 ->sortable(),
