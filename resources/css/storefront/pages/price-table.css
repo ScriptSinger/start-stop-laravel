@@ -1,6 +1,6 @@
 /*
- * Таблица скидок за сдачу старого АКБ на странице «Трейд-ин»
- * (resources/views/page/trade-in-table.blade.php, метка [[block:trade-in]]).
+ * Таблицы скидок по трейд-ину и цен на обслуживание
+ * для блоков [[block:trade-in]] и [[block:service-prices]].
  */
 .trade-in-table-wrap {
     margin: 20px 0;

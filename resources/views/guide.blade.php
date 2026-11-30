@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@push('page-styles')
+    @vite('resources/css/storefront/pages/guide.css')
+@endpush
+
 @php($phoneHref = 'tel:+'.preg_replace('/\D/', '', config('shop.phone')))
 
 @section('content')

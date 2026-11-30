@@ -1,5 +1,11 @@
 @extends('layouts.app')
 
+@if (str_contains($content, 'trade-in-table'))
+    @push('page-styles')
+        @vite('resources/css/storefront/pages/price-table.css')
+    @endpush
+@endif
+
 {{-- Разметка — 1:1 с information/information.twig темы UniShop2 старого сайта. --}}
 @section('content')
     <div class="container">

@@ -8,6 +8,8 @@ export default defineConfig({
                 'resources/css/storefront/base.css',
                 'resources/css/storefront/app.css',
                 'resources/css/storefront/pages/home.css',
+                'resources/css/storefront/pages/guide.css',
+                'resources/css/storefront/pages/price-table.css',
                 'resources/css/storefront/pages/product.css',
                 'resources/css/storefront/pages/search.css',
                 'resources/css/storefront/pages/cart.css',
