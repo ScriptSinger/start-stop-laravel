@@ -44,6 +44,7 @@ use MoonShine\UI\Components\Metrics\Wrapped\Metric;
 use MoonShine\UI\Components\Table\TableBuilder;
 use MoonShine\UI\Fields\Checkbox;
 use MoonShine\UI\Fields\Date;
+use MoonShine\UI\Fields\Hidden;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
 use MoonShine\UI\Fields\Preview;
@@ -73,6 +74,7 @@ class ProductIndexPage extends IndexPage
             Text::make('Артикул', 'sku')->sortable()->columnSelection(hideOnInit: true),
             Text::make('Код 1С', 'external_id')->sortable()->columnSelection(hideOnInit: true),
             // По названию производителя, а не по его id.
+            Hidden::make('product_search_id')->onApply(fn (Builder $query, mixed $value): Builder => $query->where('products.id', ctype_digit((string) $value) ? (int) $value : 0)),
             BelongsTo::make('Производитель', 'manufacturer', resource: ManufacturerResource::class)
                 ->columnSelection(hideOnInit: true)
                 ->sortable(fn (Builder $query, string $column, string $direction): Builder => $query->orderBy(
@@ -368,6 +370,10 @@ class ProductIndexPage extends IndexPage
                     'autocomplete' => 'off',
                 ])
                 ->onApply(fn (Builder $query, mixed $value): Builder => $query->where(function (Builder $query) use ($value): void {
+                    if (request()->filled('filter.product_search_id')) {
+                        return;
+                    }
+
                     if (preg_match('/ · ID ([0-9]+)$/u', (string) $value, $match)) {
                         $query->where('products.id', (int) $match[1]);
 
@@ -388,6 +394,7 @@ class ProductIndexPage extends IndexPage
                         });
                     }
                 })),
+            Hidden::make('product_search_id')->onApply(fn (Builder $query, mixed $value): Builder => $query->where('products.id', ctype_digit((string) $value) ? (int) $value : 0)),
             BelongsTo::make('Производитель', 'manufacturer', resource: ManufacturerResource::class)
                 ->nullable()
                 ->searchable(),

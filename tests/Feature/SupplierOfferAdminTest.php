@@ -88,6 +88,7 @@ class SupplierOfferAdminTest extends TestCase
         $table(['stock_status' => 'unknown'])->assertSee('Другой поставщик')->assertDontSee('Активная позиция');
         $table(['offer_name' => 'Активная'])->assertSee('Активная позиция')->assertDontSee('Старая позиция');
         $table(['offer_name' => 'Активная позиция · ID '.$offer->id])->assertSee('Активная позиция')->assertDontSee('Старая позиция');
+        $table(['offer_name' => 'Не совпадает', 'offer_search_id' => $offer->id])->assertSee('Активная позиция')->assertDontSee('Старая позиция');
         $table(['offer_code' => '123'])->assertSee('Активная позиция')->assertDontSee('Старая позиция');
         $table(['cost' => ['from' => 800, 'to' => 1000]])->assertSee('Активная позиция')->assertDontSee('Старая позиция');
     }

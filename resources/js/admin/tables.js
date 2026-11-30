@@ -97,6 +97,8 @@ function enhanceProductSearch(input) {
     if (input.dataset.productSearchReady) return;
     input.dataset.productSearchReady = '1';
 
+    const selectedIdName = input.name.includes('offer_name') ? 'offer_search_id' : 'product_search_id';
+    const selectedId = input.form?.querySelector(`[name="filter[${selectedIdName}]"]`);
     const list = document.createElement('div');
     list.className = 'product-search-suggestions';
     list.hidden = true;
@@ -123,8 +125,9 @@ function enhanceProductSearch(input) {
                     option.type = 'button';
                     option.textContent = product.label;
                     option.addEventListener('click', () => {
-                        input.value = `${product.name} · ID ${product.value}`;
+                        input.value = product.name;
                         input.dispatchEvent(new Event('input', {bubbles: true}));
+                        if (selectedId) selectedId.value = product.value;
                         clearTimeout(timer);
                         sequence++;
                         list.hidden = true;
@@ -137,7 +140,10 @@ function enhanceProductSearch(input) {
             }
         }, delay);
     };
-    input.addEventListener('input', () => searchProducts());
+    input.addEventListener('input', () => {
+        if (selectedId) selectedId.value = '';
+        searchProducts();
+    });
     input.addEventListener('focus', () => searchProducts(0));
     input.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {

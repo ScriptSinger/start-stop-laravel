@@ -157,16 +157,7 @@ class SupplierOfferIndexPage extends IndexPage
         $data = $request->validate(['query' => ['nullable', 'string', 'max:150']]);
         $search = trim($data['query'] ?? '');
         $offers = SupplierOffer::query()->with('supplier:id,name')
-            ->when($search !== '', fn (Builder $query): Builder => $query->where(function (Builder $query) use ($search): void {
-                $query->where(function (Builder $names) use ($search): void {
-                    foreach (preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY) as $word) {
-                        $names->where('name', 'like', '%'.addcslashes($word, '%_\\').'%');
-                    }
-                })->orWhere('supplier_code', $search);
-                if (ctype_digit($search)) {
-                    $query->orWhere('id', (int) $search);
-                }
-            }))->orderBy('name')->orderBy('id')->limit(30)->get();
+            ->when($search !== '', fn (Builder $query): Builder => $query->searchOffers($search))->orderBy('name')->orderBy('id')->limit(30)->get();
 
         return response()->json(['options' => $offers->map(fn (SupplierOffer $offer): array => [
             'value' => (string) $offer->id,
@@ -229,23 +220,17 @@ class SupplierOfferIndexPage extends IndexPage
                     'autocomplete' => 'off',
                 ])
                 ->onApply(function (Builder $query, mixed $value): Builder {
+                    if (request()->filled('filter.offer_search_id')) {
+                        return $query;
+                    }
+
                     if (preg_match('/ · ID ([0-9]+)$/u', (string) $value, $match)) {
                         return $query->where('supplier_offers.id', (int) $match[1]);
                     }
 
-                    $search = trim((string) $value);
-
-                    return $query->where(function (Builder $matches) use ($search): void {
-                        $matches->where(function (Builder $names) use ($search): void {
-                            foreach (preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY) as $word) {
-                                $names->where('supplier_offers.name', 'like', '%'.addcslashes($word, '%_\\').'%');
-                            }
-                        })->orWhere('supplier_offers.supplier_code', $search);
-                        if (ctype_digit($search)) {
-                            $matches->orWhere('supplier_offers.id', (int) $search);
-                        }
-                    });
+                    return $query->searchOffers(trim((string) $value));
                 }),
+            Hidden::make('offer_search_id')->onApply(fn (Builder $query, mixed $value): Builder => $query->where('supplier_offers.id', ctype_digit((string) $value) ? (int) $value : 0)),
             Select::make('Поставщик', 'supplier_id')->options(Supplier::query()->orderBy('name')->pluck('name', 'id')->all())->nullable(),
             Select::make('Привязка к товару', 'link_status')->options(['linked' => 'Привязаны', 'unlinked' => 'Не привязаны'])->nullable()
                 ->onApply(fn (Builder $query, mixed $value): Builder => match ($value) {
