@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\MenuLocation;
 use App\Models\MenuItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class BusinessPageTest extends TestCase
@@ -19,6 +20,26 @@ class BusinessPageTest extends TestCase
             ->assertSee('Как сделать заказ')
             ->assertSee('href="tel:+'.preg_replace('/\D/', '', config('shop.phone')).'"', false)
             ->assertSee('href="mailto:'.config('shop.email').'"', false);
+    }
+
+    public function test_business_customers_can_request_requisites_when_the_card_is_unavailable(): void
+    {
+        File::partialMock()->shouldReceive('isFile')->with(public_path('company-card.pdf'))->andReturn(false);
+
+        $this->get(route('business'))
+            ->assertSeeTextInOrder(['Условия для организаций', 'Работаем по ОСНО', 'Общая система налогообложения', 'Используем ЭДО', 'Электронный обмен документами'])
+            ->assertSee('mailto:'.config('shop.email').'?subject='.rawurlencode('Запрос карточки предприятия'), false)
+            ->assertDontSeeText('Скачать карточку предприятия');
+    }
+
+    public function test_business_customers_can_download_the_published_card(): void
+    {
+        File::partialMock()->shouldReceive('isFile')->with(public_path('company-card.pdf'))->andReturn(true);
+
+        $this->get(route('business'))
+            ->assertSee('href="'.url('company-card.pdf').'" download', false)
+            ->assertSeeText('Скачать карточку предприятия (PDF)')
+            ->assertDontSeeText('Запросить карточку предприятия по почте');
     }
 
     public function test_footer_links_to_business_page(): void

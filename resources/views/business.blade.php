@@ -20,17 +20,17 @@
             <div class="business-page__hero-content">
                 <p class="business-page__eyebrow">Аккумуляторы для бизнеса в Уфе</p>
                 <h2>Подберём аккумуляторы для вашего транспорта</h2>
-                <p class="business-page__lead">Работаем с юридическими лицами. Поможем подобрать АКБ для служебного автомобиля или автопарка, уточним наличие и согласуем условия заказа.</p>
+                <p class="business-page__lead">Поставляем АКБ для служебных автомобилей и автопарков, поможем с подбором и согласуем условия заказа.</p>
                 <div class="business-page__actions">
                     <a class="btn btn-primary business-page__button" href="{{ $phoneHref }}"><i class="fas fa-phone" aria-hidden="true"></i> Позвонить нам</a>
                     <a class="business-page__text-link" href="mailto:{{ config('shop.email') }}">Написать на почту <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                 </div>
             </div>
-            <div class="business-page__hero-panel" aria-label="Возможности для организаций">
-                <div><i class="fas fa-car-battery" aria-hidden="true"></i><span>Подбор по автомобилю и параметрам АКБ</span></div>
-                <div><i class="fas fa-clipboard-check" aria-hidden="true"></i><span>Согласование наличия и условий заказа</span></div>
-                <div><i class="fas fa-shipping-fast" aria-hidden="true"></i><span>Доставка по Уфе или самовывоз</span></div>
-            </div>
+            <section class="business-page__hero-panel" aria-labelledby="business-terms-title">
+                <h3 id="business-terms-title">Условия для организаций</h3>
+                <div><i class="fas fa-file-invoice" aria-hidden="true"></i><div><strong>Работаем по ОСНО</strong><span>Общая система налогообложения</span></div></div>
+                <div><i class="fas fa-file-signature" aria-hidden="true"></i><div><strong>Используем ЭДО</strong><span>Электронный обмен документами</span></div></div>
+            </section>
         </div>
 
         <section class="business-page__section" aria-labelledby="business-services-title">
@@ -72,9 +72,16 @@
         <section class="business-page__details" aria-labelledby="business-details-title">
             <div>
                 <p class="business-page__eyebrow">Условия сотрудничества</p>
-                <h2 id="business-details-title">Оплата и документы</h2>
+                <h2 id="business-details-title">Документы для бухгалтерии</h2>
             </div>
-            <p>Напишите, какие условия оплаты и документы нужны вашей организации. Обсудим их до подтверждения заказа и ответим на вопросы по получению товара.</p>
+            <div>
+                <p>Для заведения поставщика в вашей учётной системе понадобится карточка предприятия. Чтобы обмениваться документами через ЭДО, укажите в запросе ваш ИНН и оператора ЭДО.</p>
+                @if ($companyCardUrl)
+                    <a class="business-page__text-link" href="{{ $companyCardUrl }}" download>Скачать карточку предприятия (PDF)</a>
+                @else
+                    <a class="business-page__text-link" href="mailto:{{ config('shop.email') }}?subject={{ rawurlencode('Запрос карточки предприятия') }}">Запросить карточку предприятия по почте</a>
+                @endif
+            </div>
         </section>
 
         <section class="business-page__contact" aria-labelledby="business-contact-title">
