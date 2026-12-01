@@ -21,16 +21,16 @@
                 <p class="business-page__eyebrow">Аккумуляторы для бизнеса в Уфе</p>
                 <h2>Подберём аккумуляторы для вашего транспорта</h2>
                 <p class="business-page__lead">Поставляем АКБ для служебных автомобилей и автопарков, поможем с подбором и согласуем условия заказа.</p>
-                <div class="business-page__actions">
-                    <a class="btn btn-primary business-page__button" href="{{ $phoneHref }}"><i class="fas fa-phone" aria-hidden="true"></i> Позвонить нам</a>
-                    <a class="business-page__text-link" href="mailto:{{ config('shop.email') }}">Написать на почту <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                </div>
             </div>
             <section class="business-page__hero-panel" aria-labelledby="business-terms-title">
                 <h3 id="business-terms-title">Условия для организаций</h3>
                 <div><i class="fas fa-file-invoice" aria-hidden="true"></i><div><strong>Работаем по ОСНО</strong><span>Общая система налогообложения</span></div></div>
                 <div><i class="fas fa-file-signature" aria-hidden="true"></i><div><strong>Используем ЭДО</strong><span>Электронный обмен документами</span></div></div>
             </section>
+            <div class="business-page__actions">
+                <a class="btn btn-primary business-page__button" href="{{ $phoneHref }}"><i class="fas fa-phone" aria-hidden="true"></i> Позвонить нам</a>
+                <a class="business-page__text-link" href="mailto:{{ config('shop.email') }}">Написать на почту <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
         </div>
 
         <section class="business-page__section" aria-labelledby="business-services-title">
