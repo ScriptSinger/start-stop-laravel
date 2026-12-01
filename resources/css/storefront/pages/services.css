@@ -9,7 +9,9 @@
 }
 @media (max-width: 575px) {
     .services-page__cards {grid-template-columns: 1fr; gap: 14px}
-    .services-page__card {padding: 22px}
+    .services-page__card {display: grid; padding: 18px}
+    .services-page__card h2 {margin-bottom: 6px; font-size: 18px}
+    .services-page__terms {padding-top: 12px}
 }
 
 .services-page__details {margin-top: 12px; text-decoration: underline}

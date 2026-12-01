@@ -110,6 +110,11 @@ class SupplierOfferAdminTest extends TestCase
 
         $this->get('/admin/component/product-index-page/product-resource?_component_name=index-table-product-resource')
             ->assertOk()->assertSee('Поставщики')->assertSee('site_product_id', false)->assertSee('Посмотреть предложения поставщиков')->assertSee('Выбранный поставщик')->assertSee('Другой поставщик');
+        $productTable = fn (int $supplierId) => $this->get('/admin/component/product-index-page/product-resource?'.http_build_query([
+            '_component_name' => 'index-table-product-resource', 'filter' => ['offer_supplier_id' => $supplierId],
+        ]))->assertOk();
+        $productTable($selected->id)->assertSee('Аккумулятор')->assertDontSee('Другой товар');
+        $productTable($other->id)->assertSee('Аккумулятор')->assertSee('Другой товар');
         $url = '/admin/component/supplier-offer-index-page/supplier-offer-resource?'.http_build_query([
             '_component_name' => 'index-table-supplier-offer-resource', 'filter' => ['site_product_id' => $product->id],
         ]);

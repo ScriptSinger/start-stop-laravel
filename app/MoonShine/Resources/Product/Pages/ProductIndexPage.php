@@ -9,6 +9,7 @@ use App\Models\AttributeValue;
 use App\Models\Category;
 use App\Models\Manufacturer;
 use App\Models\Product;
+use App\Models\Supplier;
 use App\Models\TradeInType;
 use App\MoonShine\Fields\Money;
 use App\MoonShine\Fields\ProductPhoto;
@@ -397,6 +398,13 @@ class ProductIndexPage extends IndexPage
             BelongsTo::make('Производитель', 'manufacturer', resource: ManufacturerResource::class)
                 ->nullable()
                 ->searchable(),
+            Select::make('Поставщик', 'offer_supplier_id')
+                ->options(Supplier::query()->orderBy('name')->pluck('name', 'id')->all())
+                ->nullable()
+                ->hint('Все товары с привязанным предложением поставщика')
+                ->onApply(fn (Builder $query, mixed $value): Builder => $query->whereHas(
+                    'offerSuppliers', fn (Builder $suppliers): Builder => $suppliers->where('suppliers.id', $value),
+                )),
             // Поиск по названию, подписи с разделом; раздел находит и товары подразделов.
             BelongsToMany::make('Категории', 'categories', fn (Category $category): string => $category->pathName(), CategoryResource::class)
                 ->selectMode()
