@@ -6,6 +6,16 @@
  */
 const MIN_COLUMN_WIDTH = 48;
 
+window.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() !== 'k' || !window.Alpine) {
+        return;
+    }
+
+    document.querySelectorAll('.search-button-keys').forEach((keys) => {
+        window.Alpine.$data(keys).isCtrlPressed = event.ctrlKey || event.metaKey;
+    });
+}, true);
+
 function applyInitialWidths(table, headers) {
     const widths = (table.dataset.widths || '').split(',').map(Number);
 
