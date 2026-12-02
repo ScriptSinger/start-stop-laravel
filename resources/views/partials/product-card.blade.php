@@ -13,12 +13,12 @@
 {{-- livePrice: отметили трейд-ин — цена пересчитывается с анимацией, как в теме. --}}
 <div class="product-thumb uni-item" x-data="livePrice({price: {{ $product->hasSpecial() ? (float) $product->price : $product->displayPrice() }}, special: {{ $product->hasSpecial() ? $product->displayPrice() : 'null' }}, tradeInDiscount: {{ $product->tradeInDiscount() }}})">
     <div class="product-thumb__image">
-        @if ($product->hasSpecial() || $product->hasTradeIn() || $product->is_pickup_only)
+        @if ($product->hasSpecial() || ($product->canBeOrdered() && $product->hasTradeIn()) || $product->is_pickup_only)
             <div class="sticker">
                 @if ($product->hasSpecial())
                     <div class="sticker__item special">Ваша скидка: {{ App\Support\Price::format($product->specialDiscount()) }}</div>
                 @endif
-                @if ($product->hasTradeIn())
+                @if ($product->canBeOrdered() && $product->hasTradeIn())
                     <div class="sticker__item ean">Трейд-ин {{ App\Support\Price::format($product->tradeInDiscount()) }}</div>
                 @endif
                 @if ($product->is_pickup_only)
