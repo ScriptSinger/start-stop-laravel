@@ -110,6 +110,11 @@ class Product extends Model
         return $this->status && $this->displayPrice() > 0;
     }
 
+    public function canBeOrdered(): bool
+    {
+        return $this->isVisibleOnStorefront() && ($this->quantity > 0 || $this->isAvailableOnOrder());
+    }
+
     /** SQL-выражение с тем же приоритетом цен, что и displayPrice(). */
     public static function displayPriceSql(): string
     {

@@ -51,7 +51,7 @@ class RedirectLegacyIndex
 
     private function productUrl(int $id): ?string
     {
-        $product = Product::query()->visibleOnStorefront()->find($id);
+        $product = Product::query()->where('products.status', true)->find($id);
 
         return $product === null ? null : route('product.show', $product, false);
     }

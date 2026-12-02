@@ -138,7 +138,7 @@ class GenerateSitemap extends Command
         $products = 0;
 
         Product::query()
-            ->visibleOnStorefront()
+            ->where('products.status', true)
             ->select(['id', 'slug', 'updated_at'])
             ->orderBy('id')
             ->chunk(500, function (Collection $chunk) use ($sitemap, &$products): void {

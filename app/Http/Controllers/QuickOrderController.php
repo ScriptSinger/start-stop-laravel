@@ -20,7 +20,7 @@ class QuickOrderController extends Controller
 {
     public function create(Request $request, Product $product): View
     {
-        abort_unless($product->isVisibleOnStorefront(), 404);
+        abort_unless($product->canBeOrdered(), 404);
 
         SEOTools::setTitle('Быстрый заказ');
 
@@ -29,7 +29,7 @@ class QuickOrderController extends Controller
 
     public function store(QuickOrderRequest $request, Product $product, PlaceOrder $placeOrder): JsonResponse|RedirectResponse
     {
-        abort_unless($product->isVisibleOnStorefront(), 404);
+        abort_unless($product->canBeOrdered(), 404);
 
         $order = $placeOrder->handle(
             collect([new CartLine($product, (int) ($request->validated('quantity') ?? 1), $request->boolean('trade_in'))]),

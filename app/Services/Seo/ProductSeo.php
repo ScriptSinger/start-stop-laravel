@@ -41,7 +41,7 @@ class ProductSeo
                 'image' => $this->images($product) ?: null,
                 'sku' => $product->sku ?: null,
                 'brand' => $product->manufacturer ? ['@type' => 'Brand', 'name' => $product->manufacturer->name] : null,
-                'offers' => [
+                'offers' => $product->isVisibleOnStorefront() ? [
                     '@type' => 'Offer',
                     'url' => route('product.show', $product),
                     'price' => number_format($product->displayPrice(), 2, '.', ''),
@@ -49,7 +49,7 @@ class ProductSeo
                     'priceValidUntil' => now()->addMonth()->toDateString(),
                     'itemCondition' => 'https://schema.org/NewCondition',
                     'availability' => $this->availability($product),
-                ],
+                ] : null,
             ]));
 
         $this->breadcrumbs($product);
@@ -90,7 +90,9 @@ class ProductSeo
             ->map(fn (string $value, string $name): string => "{$name}: {$value}")
             ->implode(', ');
 
-        return trim("{$heading} — купить в Уфе за {$price} ₽. ".($specifications === '' ? '' : "{$specifications}. ").'Доставка по городу, гарантия, трейд-ин старого аккумулятора.');
+        $intro = $product->isVisibleOnStorefront() ? "{$heading} — купить в Уфе за {$price} ₽." : "{$heading}. Цена временно недоступна.";
+
+        return trim($intro.' '.($specifications === '' ? '' : "{$specifications}. ").'Доставка по городу, гарантия, трейд-ин старого аккумулятора.');
     }
 
     /**

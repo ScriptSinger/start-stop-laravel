@@ -91,6 +91,7 @@ class Cart
         return Product::query()
             ->whereIn('id', array_keys($items))
             ->visibleOnStorefront()
+            ->available()
             ->with('tradeInType')
             ->get()
             ->map(fn (Product $product): CartLine => new CartLine(
@@ -133,7 +134,7 @@ class Cart
     public function discardUnavailable(): void
     {
         $this->mutate(function (array &$items): void {
-            $ids = Product::query()->whereIn('id', array_keys($items))->visibleOnStorefront()->pluck('id')->all();
+            $ids = Product::query()->whereIn('id', array_keys($items))->visibleOnStorefront()->available()->pluck('id')->all();
             $items = array_intersect_key($items, array_fill_keys($ids, true));
         });
     }

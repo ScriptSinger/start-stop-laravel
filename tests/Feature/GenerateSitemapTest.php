@@ -40,6 +40,7 @@ class GenerateSitemapTest extends TestCase
         $onlyArchive = Category::query()->create(['name' => 'Только архив', 'slug' => 'tolko-arkhiv', 'status' => true]);
 
         $compressors->products()->attach(Product::query()->create(['name' => 'Компрессор', 'slug' => 'kompressor', 'price' => 1, 'status' => true]));
+        $empty->products()->attach(Product::query()->create(['name' => 'Без цены', 'slug' => 'bez-ceny', 'price' => 0, 'status' => true]));
         $onlyArchive->products()->attach(Product::query()->create(['name' => 'Архивный', 'slug' => 'arkhivnyy', 'price' => 1, 'status' => false]));
         Page::query()->create(['title' => 'О компании', 'slug' => 'about_us', 'status' => true]);
         Page::query()->create(['title' => 'Черновик', 'slug' => 'chernovik', 'status' => false]);
@@ -48,6 +49,7 @@ class GenerateSitemapTest extends TestCase
 
         $xml = file_get_contents($this->path);
 
+        $this->assertStringContainsString('<loc>'.route('product.show', 'bez-ceny').'</loc>', $xml);
         $this->assertStringContainsString('<loc>'.route('product.show', 'kompressor').'</loc>', $xml);
         $this->assertStringContainsString('<loc>'.route('category.show', $compressors).'</loc>', $xml);
         // Родитель раздела с товарами тоже не пустой.

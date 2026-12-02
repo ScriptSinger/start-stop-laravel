@@ -66,12 +66,20 @@ class ProductSupplierOrderTest extends TestCase
         $search = route('search', ['search' => $product->name]);
         $url = route('product.show', $product);
 
-        $this->get($url)->assertNotFound();
+        $this->get($url)->assertOk()->assertSee('Цена временно недоступна')
+            ->assertDontSee('product:price:amount')->assertDontSee('"offers"', false)
+            ->assertDontSee('product-cart-form')->assertDontSee(route('quick-order.create', $product));
+        $this->post(route('cart.store', $product))->assertNotFound();
+        $this->get(route('quick-order.create', $product))->assertNotFound();
         $this->get($search)->assertOk()->assertViewHas('products', fn ($products): bool => $products->total() === 0);
 
         $product->update(['supplier_quantity' => 5]);
         $this->get($url)->assertOk()->assertSee('10 900 ₽');
         $this->get($search)->assertOk()->assertViewHas('products', fn ($products): bool => $products->getCollection()->modelKeys() === [$product->id]);
+
+        $product->update(['supplier_quantity' => 4]);
+        $this->get($url)->assertOk()->assertSee('Цена временно недоступна')->assertDontSee('product-cart-form');
+        $this->get($search)->assertOk()->assertViewHas('products', fn ($products): bool => $products->total() === 0);
 
         $product->update(['status' => false, 'supplier_quantity' => 10]);
         $this->get($url)->assertNotFound();

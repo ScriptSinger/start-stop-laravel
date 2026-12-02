@@ -32,10 +32,6 @@ final readonly class CartLine
         return $this->unitPrice() * $this->quantity;
     }
 
-    /**
-     * «в наличии» / «под заказ» / «уточним срок» — купить можно в любом случае,
-     * как и на старом сайте (config_stock_checkout = 1).
-     */
     public function availability(): string
     {
         return match (true) {

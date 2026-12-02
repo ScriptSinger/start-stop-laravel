@@ -38,7 +38,7 @@ class CartCheckoutTest extends TestCase
             'name' => 'Клемма "+"',
             'slug' => 'klemma',
             'price' => 500,
-            'quantity' => 0,
+            'quantity' => 2,
             'status' => true,
         ]);
     }
@@ -365,6 +365,26 @@ class CartCheckoutTest extends TestCase
         $this->get(route('cart.index'))->assertSee('Некоторые товары из корзины больше недоступны');
         $this->checkout(['delivery' => 'pickup', 'payment' => 'cash'])->assertRedirect(route('checkout.success'));
         $this->assertDatabaseCount('orders', 1);
+    }
+
+    public function test_priced_product_without_stock_stays_visible_but_cannot_be_ordered(): void
+    {
+        $product = $this->battery;
+        $this->post(route('cart.store', $product))->assertRedirect();
+        $product->update(['quantity' => 0, 'supplier_quantity' => 4]);
+
+        $this->get(route('product.show', $product))->assertOk()->assertSee('7 000 ₽')
+            ->assertSee('Уточнить срок поставки')->assertDontSee(route('quick-order.create', $product));
+        $this->get(route('search', ['search' => $product->name]))->assertOk()
+            ->assertSee($product->name)->assertSee('Уточнить срок поставки');
+        $this->post(route('cart.store', $product))->assertNotFound();
+        $this->post(route('quick-order.store', $product), ['name' => 'Иван', 'phone' => '+79171234567'])->assertNotFound();
+        $this->checkout(['delivery' => 'pickup', 'payment' => 'cash'])->assertRedirect(route('cart.index'));
+        $this->assertDatabaseCount('orders', 0);
+
+        $product->update(['supplier_quantity' => 5]);
+        $this->get(route('product.show', $product))->assertOk()->assertSee(route('quick-order.create', $product));
+        $this->post(route('cart.store', $product))->assertRedirect(route('cart.index'));
     }
 
     public function test_zero_display_price_blocks_checkout_and_quick_order_even_for_a_saved_cart_item(): void

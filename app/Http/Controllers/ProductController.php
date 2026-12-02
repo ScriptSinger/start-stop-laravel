@@ -14,7 +14,7 @@ class ProductController extends Controller
 {
     public function show(Product $product, SimilarProducts $similarProducts, ProductSeo $seo, CarLandingCatalog $carLandings, GuideLocator $guides, BrandPages $brandPages): View
     {
-        abort_unless($product->isVisibleOnStorefront(), 404);
+        abort_unless($product->status, 404);
 
         $product->load(['manufacturer', 'categories', 'images', 'attributeValues.attribute', 'tradeInType']);
         $seo->apply($product);

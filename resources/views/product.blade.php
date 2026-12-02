@@ -5,9 +5,12 @@
 @endpush
 
 {{-- Цена в превью ссылки (Open Graph product): у SEOTools для product:* метода нет. --}}
+@php($hasPrice = $product->isVisibleOnStorefront())
 @push('page-meta')
-    <meta property="product:price:amount" content="{{ number_format($product->displayPrice(), 2, '.', '') }}">
-    <meta property="product:price:currency" content="RUB">
+    @if ($hasPrice)
+        <meta property="product:price:amount" content="{{ number_format($product->displayPrice(), 2, '.', '') }}">
+        <meta property="product:price:currency" content="RUB">
+    @endif
     @if ($product->image)
         {{-- Главное фото — самый крупный элемент страницы: грузим его раньше стилей и скриптов. --}}
         <link rel="preload" as="image" href="{{ App\Services\Catalog\ProductMedia::url($product->image) }}" fetchpriority="high">
@@ -21,7 +24,7 @@
 @php([$availabilityText, $availabilityClass] = match (true) {
     $product->quantity > 0 => ['В наличии', 't-5'],
     $product->isAvailableOnOrder() => [($onOrderDate = $product->onOrderDate()) ? 'Под заказ, ожидаем '.\App\Services\Supplier\SupplierDelivery::format($onOrderDate) : 'Под заказ', 't-2'],
-    default => ['Нет в наличии — уточним срок по телефону', 't-1'],
+    default => ['Нет в наличии', 't-1'],
 })
 
 @section('content')
@@ -51,7 +54,7 @@
                             <div class="row">
                                 <div class="product-page__image col-sm-6" x-data="{image: @js($image)}">
                                     <div class="product-page__image-main">
-                                        @if ($product->hasSpecial() || $product->hasTradeIn() || $product->is_pickup_only)
+                                        @if ($hasPrice && ($product->hasSpecial() || $product->hasTradeIn() || $product->is_pickup_only))
                                             <div class="sticker">
                                                 @if ($product->hasSpecial())
                                                     <div class="sticker__item special">Ваша скидка: {{ App\Support\Price::format($product->specialDiscount()) }}</div>
@@ -101,50 +104,63 @@
                                         <div class="qty-indicator__text {{ $availabilityClass }}"> {{ $availabilityText }} </div>
                                     </div>
 
-                                    <div class="product-page__price price">
-                                        @if ($product->hasSpecial())
-                                            <span class="price-old" x-text="format(shownPrice)">{{ App\Support\Price::format((float) $product->price) }}</span><span class="price-new" x-text="format(shownSpecial)">{{ App\Support\Price::format($product->displayPrice()) }}</span>
-                                        @else
-                                            <span x-text="format(shownPrice)">{{ App\Support\Price::format($product->displayPrice()) }}</span>
-                                        @endif
-                                    </div>
-
-                                    <form method="post" action="{{ route('cart.store', $product) }}" id="product-cart-form" @submit.prevent="$store.cart.add($el)">
-                                        @csrf
-                                        @if ($product->hasTradeIn())
-                                            <div class="product-page__option option row">
-                                                <div class="option__group col-xs-12">
-                                                    <label class="option__group-name">Выберите:</label>
-                                                    <div>
-                                                        <label class="option__item" title="- {{ App\Support\Price::format($product->tradeInDiscount()) }}">
-                                                            <input type="checkbox" name="trade_in" value="1" x-model="tradeIn" />
-                                                            <span class="option__name"><i class="fa fa-recycle fa-fw"></i> <span class="option__tit">Трейд-ин</span> <span class="option__val"> {{ App\Support\Price::format($product->priceFor(true)) }} </span></span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        @endif
-
-                                        <div class="product-page__cart">
-                                            <div class="qty-switch" x-data="qtySwitch({max: {{ \App\Services\Cart\Cart::MAX_QUANTITY }}})">
-                                                <input type="text" name="quantity" value="1" :value="value" @change="set($event.target.value)" class="qty-switch__input form-control" aria-label="Количество" inputmode="numeric" />
-                                                <div>
-                                                    <i class="qty-switch__btn fa fa-plus" @click="step(1)"></i>
-                                                    <i class="qty-switch__btn fa fa-minus" @click="step(-1)"></i>
-                                                </div>
-                                            </div>
-                                            <button type="submit" class="product-page__add-to-cart add_to_cart btn btn-xl" :class="{in_cart: $store.cart.has({{ $product->id }})}">
-                                                @if ($product->isAvailableOnOrder())
-                                                    <x-cart-button-label :product="$product" icon="fa-truck" text="Заказать" />
-                                                @else
-                                                    <x-cart-button-label :product="$product" />
-                                                @endif
-                                            </button>
-                                            <a href="{{ route('quick-order.create', $product) }}" class="product-page__quick-order quick-order btn btn-lg btn-xl" title="Быстрый заказ" aria-label="Быстрый заказ" @click.prevent="$store.modal.open($el.href, 'Быстрый заказ')"><i class="far fa-paper-plane"></i><span>Быстрый заказ</span></a>
+                                    @if ($hasPrice)
+                                        <div class="product-page__price price">
+                                            @if ($product->hasSpecial())
+                                                <span class="price-old" x-text="format(shownPrice)">{{ App\Support\Price::format((float) $product->price) }}</span><span class="price-new" x-text="format(shownSpecial)">{{ App\Support\Price::format($product->displayPrice()) }}</span>
+                                            @else
+                                                <span x-text="format(shownPrice)">{{ App\Support\Price::format($product->displayPrice()) }}</span>
+                                            @endif
                                         </div>
-                                        <button type="submit" title="В закладки" class="product-page__wishlist-btn wishlist" formaction="{{ route('wishlist.store', $product) }}" :class="{active: $store.saved.has('wishlist', {{ $product->id }})}" @click.prevent="$store.saved.toggle('wishlist', {{ $product->id }}, $el)"><i class="far fa-heart"></i><span x-text="$store.saved.has('wishlist', {{ $product->id }}) ? 'В закладках' : 'В закладки'">В закладки</span></button>
-                                        <button type="submit" title="В сравнение" class="product-page__compare-btn compare" formaction="{{ route('compare.store', $product) }}" :class="{active: $store.saved.has('compare', {{ $product->id }})}" @click.prevent="$store.saved.toggle('compare', {{ $product->id }}, $el)"><i class="fas fa-align-right"></i><span x-text="$store.saved.has('compare', {{ $product->id }}) ? 'В сравнении' : 'В сравнение'">В сравнение</span></button>
-                                    </form>
+
+                                        <form method="post" action="{{ route('cart.store', $product) }}" id="product-cart-form" @submit.prevent="$store.cart.add($el)">
+                                            @csrf
+                                            @if ($product->canBeOrdered())
+                                                @if ($product->hasTradeIn())
+                                                    <div class="product-page__option option row">
+                                                        <div class="option__group col-xs-12">
+                                                            <label class="option__group-name">Выберите:</label>
+                                                            <div>
+                                                                <label class="option__item" title="- {{ App\Support\Price::format($product->tradeInDiscount()) }}">
+                                                                    <input type="checkbox" name="trade_in" value="1" x-model="tradeIn" />
+                                                                    <span class="option__name"><i class="fa fa-recycle fa-fw"></i> <span class="option__tit">Трейд-ин</span> <span class="option__val"> {{ App\Support\Price::format($product->priceFor(true)) }} </span></span>
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endif
+
+                                                <div class="product-page__cart">
+                                                    <div class="qty-switch" x-data="qtySwitch({max: {{ \App\Services\Cart\Cart::MAX_QUANTITY }}})">
+                                                        <input type="text" name="quantity" value="1" :value="value" @change="set($event.target.value)" class="qty-switch__input form-control" aria-label="Количество" inputmode="numeric" />
+                                                        <div>
+                                                            <i class="qty-switch__btn fa fa-plus" @click="step(1)"></i>
+                                                            <i class="qty-switch__btn fa fa-minus" @click="step(-1)"></i>
+                                                        </div>
+                                                    </div>
+                                                    <button type="submit" class="product-page__add-to-cart add_to_cart btn btn-xl" :class="{in_cart: $store.cart.has({{ $product->id }})}">
+                                                        @if ($product->isAvailableOnOrder())
+                                                            <x-cart-button-label :product="$product" icon="fa-truck" text="Заказать" />
+                                                        @else
+                                                            <x-cart-button-label :product="$product" />
+                                                        @endif
+                                                    </button>
+                                                    <a href="{{ route('quick-order.create', $product) }}" class="product-page__quick-order quick-order btn btn-lg btn-xl" title="Быстрый заказ" aria-label="Быстрый заказ" @click.prevent="$store.modal.open($el.href, 'Быстрый заказ')"><i class="far fa-paper-plane"></i><span>Быстрый заказ</span></a>
+                                                </div>
+                                            @else
+                                                <x-delivery-inquiry :product="$product" />
+                                            @endif
+                                            <button type="submit" title="В закладки" class="product-page__wishlist-btn wishlist" formaction="{{ route('wishlist.store', $product) }}" :class="{active: $store.saved.has('wishlist', {{ $product->id }})}" @click.prevent="$store.saved.toggle('wishlist', {{ $product->id }}, $el)"><i class="far fa-heart"></i><span x-text="$store.saved.has('wishlist', {{ $product->id }}) ? 'В закладках' : 'В закладки'">В закладки</span></button>
+                                            <button type="submit" title="В сравнение" class="product-page__compare-btn compare" formaction="{{ route('compare.store', $product) }}" :class="{active: $store.saved.has('compare', {{ $product->id }})}" @click.prevent="$store.saved.toggle('compare', {{ $product->id }}, $el)"><i class="fas fa-align-right"></i><span x-text="$store.saved.has('compare', {{ $product->id }}) ? 'В сравнении' : 'В сравнение'">В сравнение</span></button>
+                                        </form>
+                                    @else
+                                        <p class="product-page__price">Цена временно недоступна</p>
+                                        @if ($similarProducts->isNotEmpty())
+                                            <a href="#similar-products">Посмотреть аналоги</a>
+                                        @elseif ($category?->status)
+                                            <a href="{{ route('category.show', $category) }}">Перейти в категорию</a>
+                                        @endif
+                                    @endif
 
                                     @if (($shortSpecifications = $specifications->take(6))->isNotEmpty())
                                         <div class="product-page__short-attribute product-data">
@@ -252,7 +268,7 @@
                 @endif
 
                 @if ($similarProducts->isNotEmpty())
-                    <div class="heading">Похожие товары</div>
+                    <div id="similar-products" class="heading">Похожие товары</div>
                     <div class="uni-module similar-products scroll-carousel" x-data="scrollCarousel({items: {0: 2, 700: 3, 992: 4, 1400: 5}})">
                         <div class="uni-module__wrapper scroll-carousel__track" x-ref="track">
                             @foreach ($similarProducts as $similarProduct)

@@ -41,10 +41,14 @@
                                                         {{ App\Support\Price::format($product->displayPrice()) }}
                                                     @endif
                                                 </div>
-                                                <form method="post" action="{{ route('cart.store', $product) }}" @submit.prevent="$store.cart.add($el)">
-                                                    @csrf
-                                                    <button type="submit" class="compare-page__cart add_to_cart button btn" title="В корзину" :class="{in_cart: $store.cart.has({{ $product->id }})}"><x-cart-button-label :product="$product" /></button>
-                                                </form>
+                                                @if ($product->canBeOrdered())
+                                                    <form method="post" action="{{ route('cart.store', $product) }}" @submit.prevent="$store.cart.add($el)">
+                                                        @csrf
+                                                        <button type="submit" class="compare-page__cart add_to_cart button btn" title="В корзину" :class="{in_cart: $store.cart.has({{ $product->id }})}"><x-cart-button-label :product="$product" /></button>
+                                                    </form>
+                                                @else
+                                                    <x-delivery-inquiry :product="$product" />
+                                                @endif
                                             </div>
                                         </div>
                                     @endforeach
