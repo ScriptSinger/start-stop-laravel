@@ -216,6 +216,18 @@ class CatalogFilterTest extends TestCase
         $this->category()->assertViewHas('products', fn ($products) => $products->pluck('name')->first() === 'VARTA 60 О.П.');
     }
 
+    public function test_default_sort_places_on_order_before_unavailable_products(): void
+    {
+        Product::query()->update(['quantity' => 0, 'supplier_quantity' => 0]);
+        Product::query()->where('name', 'VARTA 60 О.П.')->update(['quantity' => 1, 'price' => 12000]);
+        Product::query()->where('name', 'TITAN 75 О.П.')->update(['supplier_quantity' => config('shop.supplier_order_min_quantity'), 'supplier_price' => 10000]);
+        Product::query()->where('name', 'TITAN 60 О.П.')->update(['price' => 1000]);
+
+        $this->category()->assertSeeInOrder(['VARTA 60 О.П.', 'TITAN 75 О.П.', 'TITAN 60 О.П.']);
+        $this->category(['sort' => 'default'])->assertSeeInOrder(['VARTA 60 О.П.', 'TITAN 75 О.П.', 'TITAN 60 О.П.']);
+        $this->category(['sort' => 'price'])->assertSeeInOrder(['TITAN 60 О.П.', 'TITAN 75 О.П.', 'VARTA 60 О.П.']);
+    }
+
     public function test_price_sort_uses_valid_special_and_supplier_prices(): void
     {
         Product::query()->update(['quantity' => 0]);

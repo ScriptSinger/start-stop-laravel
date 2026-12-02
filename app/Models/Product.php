@@ -339,7 +339,7 @@ class Product extends Model
 
     /**
      * Порядок товаров в каталоге. Если покупатель сортировку не выбирал,
-     * товары в наличии идут первыми, как на старом сайте. Выбранная им
+     * товары в наличии идут первыми, затем под заказ и отсутствующие. Выбранная им
      * сортировка ($chosen) по цене или названию — чистая, по всему списку:
      * иначе на границе «в наличии» / «нет в наличии» цена или буква прыгает
      * назад и сортировка выглядит сломанной. Цена — с учётом акции; последним
@@ -351,7 +351,7 @@ class Product extends Model
         $direction = $sort->isDescending() ? 'desc' : 'asc';
 
         if (! $chosen) {
-            $query->orderByRaw('products.quantity > 0 desc');
+            $query->orderByRaw('CASE WHEN products.quantity > 0 THEN 0 WHEN products.supplier_quantity >= ? THEN 1 ELSE 2 END', [config('shop.supplier_order_min_quantity')]);
         }
 
         match (true) {
