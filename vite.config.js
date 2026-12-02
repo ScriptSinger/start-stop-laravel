@@ -15,6 +15,7 @@ export default defineConfig({
                 'resources/css/storefront/pages/cart.css',
                 'resources/css/storefront/pages/contact.css',
                 'resources/css/storefront/pages/business.css',
+                'resources/css/storefront/pages/parts.css',
                 'resources/css/storefront/pages/services.css',
                 'resources/css/storefront/pages/delivery.css',
                 'resources/css/storefront/pages/compare.css',

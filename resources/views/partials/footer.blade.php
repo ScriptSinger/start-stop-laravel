@@ -14,6 +14,7 @@
                             <li class="footer__column-li"><a href="{{ $link->href() }}" title="{{ $link->title }}" class="footer__column-a">{{ $link->title }}</a></li>
                         @endforeach
                         @if ($loop->first)
+                            <li class="footer__column-li"><a href="{{ route('parts') }}" class="footer__column-a">Автозапчасти</a></li>
                             @foreach ($footerGuides as $guide)
                                 <li class="footer__column-li"><a href="{{ route('guide.show', $guide) }}" title="{{ $guide->title }}" class="footer__column-a">{{ $guide->title }}</a></li>
                             @endforeach

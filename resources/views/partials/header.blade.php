@@ -140,6 +140,9 @@
                 <div class="col-xs-12 col-md-9 col-lg-9 col-xxl-16 hidden-xs hidden-sm">
                     <nav id="menu2" class="menu menu2 menu-right">
                         <ul class="menu__collapse">
+                            <li class="menu__level-1-li {{ request()->routeIs('parts') ? 'is-active' : '' }}">
+                                <a class="menu__level-1-a" href="{{ route('parts') }}" @if (request()->routeIs('parts')) aria-current="page" @endif><i class="menu__level-1-icon fas fa-cog fa-fw" aria-hidden="true"></i>Автозапчасти</a>
+                            </li>
                             @foreach ($mainMenu as $item)
                                 @if ($item->href() === route('contact'))
                             <li class="menu__level-1-li {{ url()->current() === route('business') ? 'is-active' : '' }}">
@@ -179,6 +182,7 @@
                             <a href="{{ route('account.orders') }}"><i class="fas fa-clipboard-list" aria-hidden="true"></i>История заказов</a>
                         @endauth
                         <span class="business-mobile-nav__heading">Разделы сайта</span>
+                        <a href="{{ route('parts') }}" @class(['is-active' => request()->routeIs('parts')]) @if (request()->routeIs('parts')) aria-current="page" @endif>Автозапчасти</a>
                         @foreach ($mainMenu as $item)
                             @if ($item->href() === route('contact'))
                                 <a href="{{ route('business') }}" @class(['is-active' => url()->current() === route('business')])>Для организаций</a>

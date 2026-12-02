@@ -16,6 +16,7 @@ use App\Http\Controllers\GuideController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegacyUrlController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PartsPageController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductQuestionController;
 use App\Http\Controllers\QuickOrderController;
@@ -36,6 +37,7 @@ Route::get('/category/{category:slug}/{manufacturer:slug}', [CategoryController:
 // Адрес как на старом сайте (OpenCart information/contact).
 Route::get('/contact-us', ContactController::class)->name('contact');
 Route::get('/dlya-organizatsiy', BusinessPageController::class)->name('business');
+Route::get('/avtozapchasti', PartsPageController::class)->name('parts');
 Route::get('/page/{page:slug}', [PageController::class, 'show'])->name('page.show');
 // «Как выбрать»: гайды, на которые ведут подсказки к характеристикам товара.
 Route::get('/guide/{guide:slug}', [GuideController::class, 'show'])->name('guide.show');
