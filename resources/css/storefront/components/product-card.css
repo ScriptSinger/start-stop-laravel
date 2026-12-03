@@ -11,7 +11,10 @@
     margin: 0 auto;
 }
 
-.product-thumb__attribute-item {display: inline-block; margin-right: 8px}
+.product-thumb__attribute-item {display: block}
+@media (min-width: 1181px) {
+    .product-thumb__attribute-item:nth-child(n+7) {display: none}
+}
 .product-thumb__attribute-value:not(:last-child):after {content: none}
 .product-thumb .option__name {white-space: normal}
 .product-thumb .option input:focus-visible + .option__name {outline: var(--store-focus-ring); outline-offset: var(--store-focus-offset)}
@@ -22,7 +25,10 @@
 .product-thumb .sticker__item.special {opacity: 1; color: #fff; background: #b42318}
 
 .grid-view .product-thumb__name {margin-bottom: 0}
+.grid-view .product-thumb__option {flex-shrink: 0; margin-top: auto; padding-top: 8px}
+.grid-view .product-thumb__attribute {flex-shrink: 0}
 .grid-view .qty-indicator {margin-top: auto; padding-top: 8px}
+.grid-view .product-thumb__option + .qty-indicator {margin-top: 0}
 
 .product-thumb__cart .delivery-inquiry {
     display: inline-flex;
@@ -45,4 +51,82 @@
 @media (min-width: 768px) {
     /* Две строки штатных кнопок: 32 + 15 + 32. */
     .grid-view .product-thumb__cart:has(.delivery-inquiry) {min-height: 79px; align-content: flex-start; align-items: flex-start}
+}
+
+@media (max-width: 1180px) {
+    .grid-view .product-thumb__attribute,
+    .uni-module .product-thumb__attribute {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 2px 6px;
+        margin: 6px 0 10px;
+        color: #555;
+        font-size: 12px;
+        line-height: 18px;
+        overflow-wrap: anywhere;
+    }
+    .product-thumb__attribute-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+    .product-thumb__attribute-item:not(:last-child)::after {
+        content: ' ·';
+        color: #777;
+    }
+    .product-thumb__attribute-item--technology .product-thumb__attribute-value {
+        padding: 0 4px;
+        border: 1px solid #bbb;
+        border-radius: 3px;
+        color: #333;
+        font-weight: 600;
+    }
+}
+
+.grid-view .product-thumb__option .option__item {margin: 0; float: none}
+.grid-view .product-thumb__option .option__name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 4px;
+    min-height: 36px;
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    line-height: 16px;
+}
+.grid-view .product-thumb__option .option__name::before {
+    content: '';
+    flex: 0 0 15px;
+    height: 15px;
+    border: 1px solid #777;
+    border-radius: 3px;
+}
+.grid-view .product-thumb__option input:checked + .option__name {
+    color: #333;
+    background: transparent;
+}
+.grid-view .product-thumb__option .option__item:hover .option__name {border: 0}
+.grid-view .product-thumb__option input:checked + .option__name::before {
+    content: '✓';
+    color: #fff;
+    background: #c82a00;
+    border-color: #c82a00;
+    text-align: center;
+    line-height: 13px;
+}
+.grid-view .product-thumb__option .option__tit {color: #333}
+.grid-view .product-thumb__option .option__name i {display: none}
+.grid-view .product-thumb__option .option__val {font-size: inherit; font-weight: 700}
+
+@media (max-width: 360px) {
+.grid-view .product-thumb__option .option__name {column-gap: 2px}
+.grid-view .product-thumb__price {min-height: 44px}
 }

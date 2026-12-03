@@ -74,6 +74,35 @@ class CarLandingTest extends TestCase
             ->assertSee('<a href="'.route('car-landing.index').'">Подбор АКБ</a>', false);
     }
 
+    public function test_product_specifications_are_available_in_catalog_and_wishlist(): void
+    {
+        $product = Product::query()->where('name', 'TITAN 60Ah О.П.')->firstOrFail();
+
+        $this->get(route('category.show', $this->batteries))
+            ->assertOk()
+            ->assertSee('Евро L2 (242 x 175 x 190 мм)');
+
+        $this->post(route('wishlist.store', $product))->assertRedirect();
+
+        $this->get(route('wishlist.index'))
+            ->assertOk()
+            ->assertSee('Евро L2 (242 x 175 x 190 мм)');
+    }
+
+    public function test_technology_remains_highlighted_when_attribute_is_renamed(): void
+    {
+        $technology = Attribute::query()->forceCreate(['id' => 18, 'name' => 'Тип технологии']);
+        $value = $technology->values()->create(['value' => 'AGM']);
+        $product = Product::query()->where('name', 'TITAN 60Ah О.П.')->firstOrFail();
+        $product->attributeValues()->attach($value);
+
+        $this->get(route('category.show', $this->batteries))
+            ->assertOk()
+            ->assertSee('product-thumb__attribute-item--technology', false)
+            ->assertSee('Тип технологии')
+            ->assertSee('AGM');
+    }
+
     public function test_admin_can_hide_and_restore_a_brand_across_the_store_and_sitemap(): void
     {
         $this->actingAs(MoonshineUser::query()->create([

@@ -33,10 +33,10 @@
     <div class="product-thumb__caption">
         <a class="product-thumb__name" href="{{ route('product.show', $product) }}">{{ $product->name }}</a>
 
-        @if (($specifications = $product->specifications(6, visibleOnly: true))->isNotEmpty())
+        @if (($specifications = $product->specificationGroups(visibleOnly: true))->isNotEmpty())
             <div class="product-thumb__attribute product-thumb__description attribute">
-                @foreach ($specifications as $name => $value)
-                    <span class="product-thumb__attribute-item">{{ $name }}: <span class="product-thumb__attribute-value">{{ $value }}</span></span>
+                @foreach ($specifications as $name => $values)
+                    <span @class(['product-thumb__attribute-item', 'product-thumb__attribute-item--technology' => $values->first()->attribute_id === config('shop.battery_fitment.attributes.technology')])><span class="product-thumb__attribute-label">{{ $name }}: </span><span class="product-thumb__attribute-value">{{ $values->pluck('value')->implode(', ') }}</span></span>
                 @endforeach
             </div>
         @endif
