@@ -16,6 +16,16 @@ class AttributeValue extends Model
         'sort_order',
     ];
 
+    public function catalogCardValue(): string
+    {
+        if ((int) $this->attribute_id !== config('shop.battery_fitment.attributes.dimensions')) {
+            return $this->value;
+        }
+
+        // Единица может быть в названии характеристики, которое скрыто в компактной карточке.
+        return preg_replace('/(\d+\s*[xх×]\s*\d+\s*[xх×]\s*\d++)(?![\d.,]|\s*(?:мм|mm|см|cm|м|m)\b)/iu', '$1 мм', $this->value);
+    }
+
     public function attribute(): BelongsTo
     {
         return $this->belongsTo(Attribute::class);
