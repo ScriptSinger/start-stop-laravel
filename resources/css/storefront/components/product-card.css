@@ -130,3 +130,22 @@
 .grid-view .product-thumb__option .option__name {column-gap: 2px}
 .grid-view .product-thumb__price {min-height: 44px}
 }
+.product-thumb__cart button:is(.product-thumb__wishlist, .product-thumb__compare) {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #b8b8b8;
+    color: #333;
+    background: #fff;
+    font-size: 18px;
+    line-height: 1;
+}
+.product-thumb__wishlist:not(.hidden) + button.product-thumb__compare {top: 52px}
+.product-thumb__cart button:is(.product-thumb__wishlist, .product-thumb__compare):is(:hover, .active) {
+    border-color: #b82a00;
+    color: #b82a00;
+    background: #fff4ef;
+}
+.product-thumb__cart button:is(.product-thumb__wishlist, .product-thumb__compare):focus-visible {
+    outline: 2px solid #333;
+    outline-offset: 2px;
+}
