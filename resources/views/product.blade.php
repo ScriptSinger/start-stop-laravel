@@ -271,7 +271,7 @@
                             @endforeach
                         </div>
                         @if ($guide)
-                            <p class="product-page__guide-note"><i class="far fa-lightbulb" aria-hidden="true"></i> Не уверены, подойдёт ли аккумулятор? <a href="{{ route('guide.show', $guide) }}">{{ $guide->title }}</a></p>
+                            <p class="product-page__guide-note"><span class="product-page__guide-prompt"><i class="far fa-lightbulb" aria-hidden="true"></i><span>Не уверены, подойдёт ли аккумулятор?</span></span> <a href="{{ route('guide.show', $guide) }}">{{ $guide->title }}</a></p>
                         @endif
                     </div>
                 </div>
