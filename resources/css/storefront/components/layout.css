@@ -214,6 +214,7 @@ ul.footer__contacts .footer__contacts-icon.fa-phone-alt {font-size: inherit}
 .map-routes a:hover {border-color: #c82a00; color: #c82a00}
 .map-routes a:focus-visible {outline: 2px solid #c82a00; outline-offset: 2px}
 .map-routes a i {font-size: 10px}
+.map-routes__icon {display: block; flex: 0 0 24px; width: 24px; height: 24px; padding: 2px; border-radius: 5px; background: #fff; object-fit: contain}
 .map-routes__heading {margin: 14px 0 0; font-weight: 600}
 .footer .map-routes a {border-color: #777; color: #fff}
 .footer .map-routes a:hover {border-color: #fff; color: #fff}

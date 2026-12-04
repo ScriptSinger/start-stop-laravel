@@ -12,6 +12,7 @@ import { touchSupport } from './theme/settings';
 import { initShare } from './share';
 import { initJivoChat, initMetrika, initReviewsWidget, initYandexMaps, reachGoal, trackPlacedOrder } from './embeds';
 import { scrollToElement } from './utils';
+import initStoreHours from './components/store-hours';
 
 import alerts from './stores/alerts';
 import cart from './stores/cart';
@@ -89,6 +90,22 @@ initYandexMaps();
 initJivoChat();
 initMetrika();
 trackPlacedOrder();
+initStoreHours();
+if ('IntersectionObserver' in window) {
+    const routeViews = new Set();
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const location = entry.target.dataset.mapRouteView;
+            if (!routeViews.has(location)) {
+                routeViews.add(location);
+                reachGoal('route_view', {location});
+            }
+            observer.unobserve(entry.target);
+        });
+    }, {threshold: 0.5});
+    document.querySelectorAll('[data-map-route-view]').forEach((element) => observer.observe(element));
+}
 document.addEventListener('click', (event) => {
     const link = event.target.closest('[data-map-route]');
     if (link) {
