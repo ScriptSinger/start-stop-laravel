@@ -76,6 +76,13 @@
                                                 <img :src="image" alt="{{ $heading }}" class="product-image-dialog__image" />
                                             </dialog>
                                         </div>
+                                        @if ($hasPrice)
+                                            <form method="post" class="product-page__image-actions">
+                                                @csrf
+                                                <button type="submit" class="product-page__image-action wishlist" title="В закладки" aria-label="В закладки" formaction="{{ route('wishlist.store', $product) }}" :class="{active: $store.saved.has('wishlist', {{ $product->id }})}" :title="$store.saved.has('wishlist', {{ $product->id }}) ? 'В закладках' : 'В закладки'" :aria-label="$store.saved.has('wishlist', {{ $product->id }}) ? 'Убрать из закладок' : 'В закладки'" :aria-pressed="$store.saved.has('wishlist', {{ $product->id }})" @click.prevent="$store.saved.toggle('wishlist', {{ $product->id }}, $el)"><i class="far fa-heart" aria-hidden="true"></i></button>
+                                                <button type="submit" class="product-page__image-action compare" title="В сравнение" aria-label="В сравнение" formaction="{{ route('compare.store', $product) }}" :class="{active: $store.saved.has('compare', {{ $product->id }})}" :title="$store.saved.has('compare', {{ $product->id }}) ? 'В сравнении' : 'В сравнение'" :aria-label="$store.saved.has('compare', {{ $product->id }}) ? 'Убрать из сравнения' : 'В сравнение'" :aria-pressed="$store.saved.has('compare', {{ $product->id }})" @click.prevent="$store.saved.toggle('compare', {{ $product->id }}, $el)"><i class="fas fa-align-right" aria-hidden="true"></i></button>
+                                            </form>
+                                        @endif
                                     </div>
                                     @if ($product->images->isNotEmpty())
                                         <div class="product-page__image-addit">
@@ -150,8 +157,6 @@
                                             @else
                                                 <x-delivery-inquiry :product="$product" />
                                             @endif
-                                            <button type="submit" title="В закладки" class="product-page__wishlist-btn wishlist" formaction="{{ route('wishlist.store', $product) }}" :class="{active: $store.saved.has('wishlist', {{ $product->id }})}" @click.prevent="$store.saved.toggle('wishlist', {{ $product->id }}, $el)"><i class="far fa-heart"></i><span x-text="$store.saved.has('wishlist', {{ $product->id }}) ? 'В закладках' : 'В закладки'">В закладки</span></button>
-                                            <button type="submit" title="В сравнение" class="product-page__compare-btn compare" formaction="{{ route('compare.store', $product) }}" :class="{active: $store.saved.has('compare', {{ $product->id }})}" @click.prevent="$store.saved.toggle('compare', {{ $product->id }}, $el)"><i class="fas fa-align-right"></i><span x-text="$store.saved.has('compare', {{ $product->id }}) ? 'В сравнении' : 'В сравнение'">В сравнение</span></button>
                                         </form>
                                     @else
                                         <p class="product-page__price">Цена временно недоступна</p>

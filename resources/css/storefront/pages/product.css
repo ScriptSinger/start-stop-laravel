@@ -4,6 +4,10 @@
 @import '../../../theme/stylesheet/request.css';
 
 .product-image-zoom { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.product-page__image-actions { position: absolute; z-index: 2; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; }
+.product-page__image-actions button.product-page__image-action { position: static; width: 36px; height: 36px; border: 1px solid #b8b8b8; color: #333; background: #fff; font-size: 18px; line-height: 1; }
+.product-page__image-actions button.product-page__image-action:is(:hover, .active) { border-color: #b82a00; color: #b82a00; background: #fff4ef; }
+.product-page__image-actions button.product-page__image-action:focus-visible { outline: 2px solid #333; outline-offset: 2px; }
 .product-image-dialog { position: fixed; max-width: min(95vw, 1200px); max-height: 95vh; padding: 32px 12px 12px; border: 0; border-radius: 6px; background: #fff; }
 .product-image-dialog::backdrop { background: rgba(0, 0, 0, .8); }
 .product-image-dialog__image { display: block; max-width: 100%; max-height: calc(95vh - 44px); width: auto; height: auto; object-fit: contain; }
