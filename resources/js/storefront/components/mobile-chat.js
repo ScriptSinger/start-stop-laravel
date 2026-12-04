@@ -9,21 +9,25 @@ export default () => ({
     ready: false,
     pending: null,
     welcomeTimer: null,
+    welcomeSeen: false,
+    welcomeEligible: false,
     requested: false,
 
     init() {
         document.documentElement.classList.add('jivo-chat-minimized');
         let startedAt = Date.now();
-        let welcomeSeen = false;
         try {
-            welcomeSeen = sessionStorage.getItem('jivo-welcome-seen') === '1';
+            this.welcomeSeen = sessionStorage.getItem('jivo-welcome-seen') === '1';
             startedAt = Number(sessionStorage.getItem('jivo-welcome-started')) || startedAt;
             sessionStorage.setItem('jivo-welcome-started', String(startedAt));
         } catch {
             // При недоступном хранилище таймер действует только на текущей странице.
         }
-        if (!welcomeSeen) {
-            this.welcomeTimer = setTimeout(() => { this.unread = Math.max(this.unread, 1); }, Math.max(0, WELCOME_DELAY_MS - (Date.now() - startedAt)));
+        if (!this.welcomeSeen) {
+            this.welcomeTimer = setTimeout(() => {
+                this.welcomeEligible = true;
+                this.syncUnread();
+            }, Math.max(0, WELCOME_DELAY_MS - (Date.now() - startedAt)));
         }
 
         window.jivo_onOpen = () => {
@@ -33,6 +37,7 @@ export default () => ({
             }
             document.documentElement.classList.remove('jivo-chat-minimized');
             clearTimeout(this.welcomeTimer);
+            this.welcomeSeen = true;
             this.unread = 0;
             try {
                 sessionStorage.setItem('jivo-welcome-seen', '1');
@@ -44,14 +49,28 @@ export default () => ({
             this.requested = false;
             document.documentElement.classList.add('jivo-chat-minimized');
         };
+        window.jivo_onChangeState = (state) => {
+            if (state === 'label' || state === 'chat/min') {
+                this.requested = false;
+                document.documentElement.classList.add('jivo-chat-minimized');
+            } else if (this.requested) {
+                document.documentElement.classList.remove('jivo-chat-minimized');
+            }
+        };
         window.jivo_onMessageReceived = () => {
-            this.unread = window.jivo_api?.getUnreadMessagesCount?.() ?? this.unread + 1;
+            this.syncUnread();
         };
         if (window.matchMedia('(min-width: 992px)').matches) {
             this.load().catch(() => {});
         } else {
             setTimeout(() => this.load().catch(() => {}), MOBILE_PRELOAD_DELAY_MS);
         }
+    },
+
+    syncUnread() {
+        if (!this.ready || (!this.welcomeSeen && !this.welcomeEligible)) return;
+        const count = window.jivo_api?.getUnreadMessagesCount?.();
+        if (typeof count === 'number' && Number.isFinite(count)) this.unread = Math.max(0, count);
     },
 
     load() {
@@ -69,7 +88,7 @@ export default () => ({
             window.jivo_onLoadCallback = () => {
                 clearTimeout(timer);
                 this.ready = true;
-                this.unread = window.jivo_api?.getUnreadMessagesCount?.() ?? 0;
+                this.syncUnread();
                 resolve();
             };
             script.src = `https://code.jivo.ru/widget/${encodeURIComponent(this.$el.dataset.widgetId)}`;

@@ -5,24 +5,19 @@
 export default {
     current: null,
     timer: null,
-    snackbars: {wishlist: null, compare: null},
+    snackbar: null,
 
     init() {
         try {
-            const saved = JSON.parse(sessionStorage.getItem('saved-items-snackbars') || 'null');
-            if (saved) {
-                this.snackbars = {wishlist: saved.wishlist ?? null, compare: saved.wishlist ? null : (saved.compare ?? null)};
-            } else {
-                const previous = JSON.parse(sessionStorage.getItem('saved-items-snackbar') || 'null');
-                if (previous?.href) {
-                    const key = new URL(previous.href, location.href).pathname.includes('compare') ? 'compare' : 'wishlist';
-                    this.snackbars[key] = previous;
-                    sessionStorage.removeItem('saved-items-snackbar');
-                    sessionStorage.setItem('saved-items-snackbars', JSON.stringify(this.snackbars));
-                }
+            const saved = JSON.parse(sessionStorage.getItem('saved-items-snackbar') || 'null');
+            const previous = JSON.parse(sessionStorage.getItem('saved-items-snackbars') || 'null');
+            this.snackbar = saved ?? previous?.wishlist ?? previous?.compare ?? null;
+            if (previous) {
+                sessionStorage.removeItem('saved-items-snackbars');
+                if (this.snackbar) sessionStorage.setItem('saved-items-snackbar', JSON.stringify(this.snackbar));
             }
         } catch {
-            this.snackbars = {wishlist: null, compare: null};
+            this.snackbar = null;
         }
     },
 
@@ -36,19 +31,19 @@ export default {
         this.current = null;
     },
 
-    showSnackbar(list, message, href) {
-        this.snackbars = {wishlist: null, compare: null, [list]: {message, href}};
+    showSnackbar(message, href) {
+        this.snackbar = {message, href};
         try {
-            sessionStorage.setItem('saved-items-snackbars', JSON.stringify(this.snackbars));
+            sessionStorage.setItem('saved-items-snackbar', JSON.stringify(this.snackbar));
         } catch {
             // Уведомление остаётся доступным в текущей вкладке без хранилища.
         }
     },
 
-    hideSnackbar(list) {
-        this.snackbars[list] = null;
+    hideSnackbar() {
+        this.snackbar = null;
         try {
-            sessionStorage.setItem('saved-items-snackbars', JSON.stringify(this.snackbars));
+            sessionStorage.removeItem('saved-items-snackbar');
         } catch {
             // Хранилище может быть недоступно в браузере.
         }

@@ -124,9 +124,9 @@
 }
 
 /* Над сортировкой на старом сайте стояли баннеры; без них на телефоне от темы
-   оставалось два отступа подряд (у .uni-wrapper и у .sorts-block). !important —
-   потому что так задан отступ в пользовательском CSS темы (generated-user-style). */
+   оставалось два отступа подряд (у .uni-wrapper и у .sorts-block). */
 @media (max-width: 767px) {
+    #product-category #content > .uni-wrapper {padding-top: 0}
     .uni-wrapper > .sorts-block:first-child {margin-top: 0 !important}
 }
 

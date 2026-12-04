@@ -34,16 +34,12 @@
     </div>
 </template>
 
-<template x-if="$store.alerts.snackbars.wishlist || $store.alerts.snackbars.compare">
+<template x-if="$store.alerts.snackbar">
     <div class="snackbar-stack" popover="manual" x-init="$el.showPopover()">
-        @foreach (['compare', 'wishlist'] as $list)
-            <template x-if="$store.alerts.snackbars.{{ $list }}">
-                <div class="uni-alert uni-alert--snackbar" role="status">
-                    <div class="uni-alert__message" x-text="$store.alerts.snackbars.{{ $list }}.message"></div>
-                    <a class="uni-alert__action" :href="$store.alerts.snackbars.{{ $list }}.href">Открыть</a>
-                    <button type="button" class="uni-alert__close" aria-label="Закрыть уведомление" @click="$store.alerts.hideSnackbar('{{ $list }}')"><i class="fas fa-times" aria-hidden="true"></i></button>
-                </div>
-            </template>
-        @endforeach
+        <div class="uni-alert uni-alert--snackbar" role="status">
+            <div class="uni-alert__message" x-text="$store.alerts.snackbar.message"></div>
+            <a class="uni-alert__action" :href="$store.alerts.snackbar.href">Открыть</a>
+            <button type="button" class="uni-alert__close" aria-label="Закрыть уведомление" @click="$store.alerts.hideSnackbar()"><i class="fas fa-times" aria-hidden="true"></i></button>
+        </div>
     </div>
 </template>

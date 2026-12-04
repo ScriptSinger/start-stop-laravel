@@ -167,7 +167,11 @@ header .header-action > [class$="__total-items"] {top: 2px; bottom: auto; right:
 /* Нижняя навигация на телефонах и планшетах. */
 .mobile-navigation {display: none}
 @media (max-width: 991px) {
-    html.jivo-chat-minimized jdiv {visibility: hidden !important}
+    /* Jivo injects its own launcher; keep this compatibility rule browser-tested. */
+    html.jivo-chat-minimized body > jdiv,
+    html.jivo-chat-minimized body > jdiv jdiv,
+    jdiv.__jivoDesktopButton,
+    jdiv.__jivoMobileButton {visibility: hidden !important}
     body {padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px))}
     .mobile-navigation {position: fixed; z-index: 1040; left: 0; right: 0; bottom: 0; display: flex; padding: 0 4px env(safe-area-inset-bottom, 0px); background: #fff; border-top: 1px solid #ddd; box-shadow: 0 -2px 10px rgba(0,0,0,.08)}
     .mobile-navigation__item {flex: 1 1 0; min-width: 0; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; color: #333; font-size: 11px; line-height: 14px; text-decoration: none}

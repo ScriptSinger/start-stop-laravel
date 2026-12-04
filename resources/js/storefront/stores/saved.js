@@ -53,7 +53,7 @@ export default {
             if (window.matchMedia('(max-width: 991px)').matches) {
                 const message = `${list === 'compare' ? 'В сравнении' : 'В избранном'}: ${json.count}`;
                 const data = document.querySelector('[data-saved-counts]')?.dataset ?? {};
-                Alpine.store('alerts').showSnackbar(list, message, list === 'compare' ? data.compareUrl : data.wishlistUrl);
+                Alpine.store('alerts').showSnackbar(message, list === 'compare' ? data.compareUrl : data.wishlistUrl);
             } else {
                 Alpine.store('alerts').show('success', json.message);
             }
