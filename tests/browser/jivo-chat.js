@@ -36,16 +36,19 @@ async (page) => {
 
         await page.evaluate(() => { window.__chatTest.unread = 1; window.jivo_onMessageReceived(); });
         await page.waitForFunction(() => document.querySelector('[data-widget-id] .mobile-navigation__count').textContent === '1');
+        await page.evaluate(() => Alpine.store('alerts').showSnackbar('В сравнении: 4', '/compare-products'));
         await page.locator('[data-widget-id]').click();
         const opened = await page.evaluate(() => ({
             start: window.__chatTest.opens.at(-1)?.start,
             window: getComputedStyle(document.querySelector('#jcont')).visibility,
             badge: document.querySelector('[data-widget-id] .mobile-navigation__count').textContent,
+            snackbar: getComputedStyle(document.querySelector('.snackbar-stack')).visibility,
         }));
-        if (opened.start !== 'menu' || opened.window !== 'visible' || opened.badge !== '0') throw new Error(`Открытие: ${JSON.stringify(opened)}`);
+        if (opened.start !== 'menu' || opened.window !== 'visible' || opened.badge !== '0' || opened.snackbar !== 'hidden') throw new Error(`Открытие: ${JSON.stringify(opened)}`);
 
         await page.evaluate(() => { window.jivo_api.close(); });
         if (await page.locator('.__jivoDesktopButton').evaluate((element) => getComputedStyle(element).visibility) !== 'hidden') throw new Error('Ярлык не скрылся');
+        if (await page.locator('.snackbar-stack').evaluate((element) => getComputedStyle(element).visibility) !== 'visible') throw new Error('Уведомление не вернулось после закрытия чата');
 
         await page.unroute(widgetUrl);
         await page.route(widgetUrl, (route) => route.abort());

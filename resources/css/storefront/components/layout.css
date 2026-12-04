@@ -123,6 +123,7 @@ header .header-action > [class$="__total-items"] {top: 2px; bottom: auto; right:
 @media (max-width: 991px) {
     .snackbar-stack {position: fixed; top: auto; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); left: 12px; width: auto; max-width: 420px; margin: 0 auto; padding: 0; border: 0; background: transparent; overflow: visible}
     .snackbar-stack:popover-open {display: grid; gap: 8px}
+    html.jivo-chat-open .snackbar-stack {visibility: hidden; pointer-events: none}
     .uni-alert.uni-alert--snackbar {position: static; width: 100%; max-width: none; margin: 0; padding: 10px 12px 10px 16px; align-items: center; gap: 8px; border: 0; border-radius: 8px; background: #333; color: #fff; font-size: 13px; line-height: 1.4; animation: snackbar-enter 200ms ease-out}
     .uni-alert--snackbar .uni-alert__action {flex: 0 0 auto; padding: 6px 8px; border-radius: 4px; color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap}
     .uni-alert--snackbar .uni-alert__action:hover {background: #505050; color: #fff; text-decoration: none}
