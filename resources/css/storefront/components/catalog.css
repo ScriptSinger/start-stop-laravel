@@ -184,6 +184,7 @@ span.catalog-pages__arrow {color: #aaa}
 .catalog-pages__ellipsis {border-color: transparent}
 [data-product-grid] .pagination-text {color: #777; font-size: 13px}
 @media (max-width: 767px) {
+    .catalog-load-more {margin-right: 15px; margin-left: 15px}
     .catalog-load-more__button {width: 100%}
     .catalog-pages__arrow {width: 40px; min-width: 40px; height: 40px; min-height: 40px}
 }
