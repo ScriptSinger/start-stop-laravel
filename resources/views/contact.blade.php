@@ -22,6 +22,8 @@
                 <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
                 <h3>Адрес</h3>
                 <p>{{ config('shop.address') }}</p>
+                <p class="map-routes__heading">Построить маршрут</p>
+                @include('partials.map-routes', ['location' => 'contacts'])
             </div>
             @if (config('shop.opening_hours') !== [])
                 <div class="business-page__card">

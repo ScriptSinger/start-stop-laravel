@@ -449,7 +449,7 @@ class CartCheckoutTest extends TestCase
 
         // Корзина очищена, «Спасибо» переживает обновление страницы.
         $this->get(route('cart.index'))->assertSee('Ваша корзина пуста!');
-        $this->get(route('checkout.success'))->assertOk()->assertSee("Ваш заказ #{$order->id} сформирован!");
+        $this->get(route('checkout.success'))->assertOk()->assertSee("Ваш заказ #{$order->id} сформирован!")->assertDontSee('data-map-route-location="order_success"', false);
         $this->get(route('checkout.success'))->assertOk()->assertSee("Ваш заказ #{$order->id} сформирован!");
     }
 
@@ -463,6 +463,7 @@ class CartCheckoutTest extends TestCase
         $this->assertNull($order->shipping_address);
         $this->assertStringStartsWith('Самовывоз', $order->delivery_method);
         $this->assertSame('Банковской картой (только самовывоз)', $order->payment_method);
+        $this->get(route('checkout.success'))->assertOk()->assertSee('data-map-route-location="order_success"', false);
     }
 
     public function test_checkout_is_on_cart_page_and_needs_agreement(): void

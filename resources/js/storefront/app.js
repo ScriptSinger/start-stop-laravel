@@ -10,7 +10,7 @@ import { initUniModules } from './theme/modules';
 import { initUniHref, scrollBreadcrumbs } from './theme/links';
 import { touchSupport } from './theme/settings';
 import { initShare } from './share';
-import { initJivoChat, initMetrika, initReviewsWidget, initYandexMaps, trackPlacedOrder } from './embeds';
+import { initJivoChat, initMetrika, initReviewsWidget, initYandexMaps, reachGoal, trackPlacedOrder } from './embeds';
 import { scrollToElement } from './utils';
 
 import alerts from './stores/alerts';
@@ -89,6 +89,12 @@ initYandexMaps();
 initJivoChat();
 initMetrika();
 trackPlacedOrder();
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-map-route]');
+    if (link) {
+        reachGoal('route_click', {provider: link.dataset.mapRoute, location: link.dataset.mapRouteLocation});
+    }
+});
 scrollBreadcrumbs();
 
 Alpine.start();

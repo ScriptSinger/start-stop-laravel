@@ -36,6 +36,7 @@
                 <div class="footer__column-heading footer__column-heading-addr">Наш адрес</div>
                 <ul class="footer__column-ul footer__contacts list-unstyled">
                     <li class="footer__column-li footer__contacts-li"><i class="footer__contacts-icon fas fa-map-marker-alt fa-fw"></i><a class="footer__column-a" href="{{ route('contact') }}">{{ config('shop.address') }}</a></li>
+                    <li class="footer__column-li footer__contacts-li"><div><span>Построить маршрут</span>@include('partials.map-routes', ['location' => 'footer'])</div></li>
                     @foreach (config('shop.opening_hours') as $hours)
                         <li class="footer__column-li footer__contacts-li"><i class="footer__contacts-icon fas fa-clock fa-fw"></i><span>{{ $hours['days'] }}: {{ $hours['from'] }}–{{ $hours['to'] }}</span></li>
                     @endforeach

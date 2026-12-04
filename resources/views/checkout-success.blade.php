@@ -86,6 +86,10 @@
                                 <dt>Способ оплаты</dt>
                                 <dd>{{ $order->payment_method }}</dd>
                             </dl>
+                            @if ($order->delivery_method_code === \App\Enums\DeliveryMethod::Pickup || ($order->delivery_method_code === null && str_starts_with($order->delivery_method ?? '', 'Самовывоз')))
+                                <p class="map-routes__heading">Построить маршрут</p>
+                                @include('partials.map-routes', ['location' => 'order_success'])
+                            @endif
                         </div>
                     </div>
                 </div>
