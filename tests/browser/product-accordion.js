@@ -1,0 +1,34 @@
+// Выполняется Playwright MCP через browser_run_code_unsafe с filename этого файла.
+// Для проверки нужен локальный сайт с товарами в каталоге.
+async (page) => {
+    await page.setViewportSize({width: 375, height: 667});
+    await page.goto('http://localhost/category/akkumulyatori', {waitUntil: 'domcontentloaded'});
+    const products = await page.locator('.product-thumb__name').evaluateAll((links) => links.map((link) => link.href));
+    if (!products.length) throw new Error('В локальном каталоге нет товаров для проверки.');
+
+    await page.goto(products[0], {waitUntil: 'domcontentloaded'});
+    const pickup = page.locator('#toggle-pickup');
+    const target = page.locator('#toggle-description').or(page.locator('#toggle-warranty')).first();
+    await pickup.waitFor({state: 'visible'});
+    await target.waitFor({state: 'attached'});
+    if (await pickup.getAttribute('aria-expanded') !== 'true') await pickup.click();
+    await target.evaluate((button) => {
+        button.scrollIntoView({block: 'end', behavior: 'instant'});
+        button.focus({preventScroll: true});
+    });
+    await target.press('Enter');
+    await page.waitForTimeout(150);
+
+    const result = await target.evaluate((button) => {
+        const bounds = button.getBoundingClientRect();
+        const navigation = document.querySelector('.mobile-navigation')?.getBoundingClientRect();
+        return {
+            expanded: button.getAttribute('aria-expanded') === 'true',
+            focused: document.activeElement === button,
+            visible: bounds.top >= -1 && bounds.bottom <= (navigation?.height ? navigation.top : innerHeight) + 1,
+            panelVisible: document.getElementById(button.getAttribute('aria-controls'))?.classList.contains('active'),
+        };
+    });
+    if (!Object.values(result).every(Boolean)) throw new Error(`Аккордеон: ${JSON.stringify(result)}`);
+    return result;
+}

@@ -160,3 +160,18 @@
 
 /* Ритм главной: между секциями 44 px, внутри секции (заголовок → содержимое) 20 px. */
 .home-page .content-bottom > .html-module {margin: 44px 0 0}
+
+/* Светлый вариант блока контактов для страницы товара. */
+.home-contacts--light {background: #f9fafb}
+.home-contacts--light .home-contacts__info {color: #374151}
+.home-contacts--light .home-contacts__title {margin-bottom: 20px; color: #111827}
+.home-contacts--light .home-contacts__list li, .home-contacts--light .home-contacts__list a {color: #374151}
+.home-contacts--light .home-contacts__list i {color: #6b7280}
+.home-contacts--light .home-contacts__hours-status {color: #854500}
+.home-contacts--light .home-contacts__hours-status.is-open {color: #187b3c}
+.home-contacts--light .home-contacts__route-label {color: #111827}
+.home-contacts--light .map-routes a {border-color: #d1d5db; background: #fff; color: #111827}
+.home-contacts--light .map-routes a:hover {border-color: #c82a00; background: #f3f4f6; color: #111827}
+.home-contacts--light .home-contacts__link {color: #a92800}
+.home-contacts--light .home-contacts__phone, .home-contacts--light .home-contacts__phone:hover {color: #111827}
+.home-contacts--light .home-contacts__phone i {color: #c82a00}

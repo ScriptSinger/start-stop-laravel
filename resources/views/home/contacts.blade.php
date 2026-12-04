@@ -1,16 +1,17 @@
 {{-- Контакты: призыв позвонить, адрес, режим работы и карта одним блоком (на главной
      и на странице «О компании»). Раньше — отдельные блоки «Обратный звонок» и «Новая карта»
      старого сайта (oc_module 60 и 46); контакты берутся из config/shop.php. --}}
-<section class="home-contacts" aria-labelledby="home-contacts-title">
+<section @class(['home-contacts', 'home-contacts--light' => $light ?? false]) aria-labelledby="home-contacts-title">
     <div class="home-contacts__info">
-        <span class="section-heading__eyebrow">Контакты</span>
+        @if ($showEyebrow ?? true)
+            <span class="section-heading__eyebrow">Контакты</span>
+        @endif
         <h2 class="home-contacts__title" id="home-contacts-title">{{ $title ?? 'Как добраться до магазина' }}</h2>
         <ul class="home-contacts__list">
             <li><i class="fas fa-map-marker-alt fa-fw" aria-hidden="true"></i><span>{{ config('shop.address') }}</span></li>
             @foreach (config('shop.opening_hours') as $hours)
-                <li><i class="far fa-clock fa-fw" aria-hidden="true"></i><span>{{ $hours['days'] }}: {{ $hours['from'] }}–{{ $hours['to'] }}@if (count(config('shop.opening_hours')) === 1 && ($hours['schema_days'] ?? null) === 'Mo-Su')<span class="home-contacts__hours-status" data-store-hours data-open="{{ $hours['from'] }}" data-close="{{ $hours['to'] }}" hidden></span>@endif</span></li>
+                <li><i class="far fa-clock fa-fw" aria-hidden="true"></i><span>{{ $hours['days'] }}: {{ $hours['from'] }}–{{ $hours['to'] }}@if (count(config('shop.opening_hours')) === 1 && ($hours['schema_days'] ?? null) === 'Mo-Su')<span class="home-contacts__hours-status" data-store-hours data-open="{{ $hours['from'] }}" data-close="{{ $hours['to'] }}" data-exceptions="{{ json_encode(config('shop.opening_hours_exceptions', [])) }}" hidden></span>@endif</span></li>
             @endforeach
-            <li><i class="far fa-envelope fa-fw" aria-hidden="true"></i><a href="mailto:{{ config('shop.email') }}">{{ config('shop.email') }}</a></li>
         </ul>
         <p class="home-contacts__route-label">Построить маршрут</p>
         @include('partials.map-routes', ['location' => $location ?? (request()->routeIs('home') ? 'home_contacts' : 'about_contacts')])

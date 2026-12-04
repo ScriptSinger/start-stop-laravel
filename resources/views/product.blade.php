@@ -214,7 +214,7 @@
                         </ul>
                         <div class="tab-content">
                             @foreach ($sections as $key => $label)
-                                <button type="button" class="product-sections__toggle" id="toggle-{{ $key }}" aria-controls="tab-{{ $key }}" :aria-expanded="tab === '{{ $key }}'" @click="tab = tab === '{{ $key }}' ? null : '{{ $key }}'">
+                                <button type="button" class="product-sections__toggle" id="toggle-{{ $key }}" aria-controls="tab-{{ $key }}" :aria-expanded="tab === '{{ $key }}'" @click="toggle('{{ $key }}', $el)">
                                     {{ $label }} <i class="fas fa-chevron-down" aria-hidden="true"></i>
                                 </button>
                                 <div class="tab-pane" id="tab-{{ $key }}" :class="{active: tab === '{{ $key }}'}" :role="mobile ? 'region' : 'tabpanel'" :aria-labelledby="(mobile ? 'toggle-' : 'label-') + '{{ $key }}'">
@@ -222,7 +222,7 @@
                                         {!! $product->description !!}
                                     @elseif ($key === 'pickup')
                                         <div class="product-delivery">
-                                            @include('home.contacts', ['location' => 'product_pickup', 'showMap' => false, 'title' => 'Самовывоз'])
+                                            @include('home.contacts', ['location' => 'product_pickup', 'showMap' => false, 'showEyebrow' => false, 'light' => true, 'title' => 'Самовывоз'])
                                             <section class="product-delivery__details" aria-labelledby="product-delivery-title">
                                                 <h2 id="product-delivery-title">Доставка по Уфе</h2>
                                                 @if ($product->is_pickup_only)

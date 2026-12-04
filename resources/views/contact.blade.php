@@ -30,7 +30,7 @@
                     <i class="fas fa-clock" aria-hidden="true"></i>
                     <h3>Режим работы</h3>
                     @if (count(config('shop.opening_hours')) === 1 && config('shop.opening_hours.0.schema_days') === 'Mo-Su')
-                        <p class="store-hours-status" data-store-hours data-open="{{ config('shop.opening_hours.0.from') }}" data-close="{{ config('shop.opening_hours.0.to') }}" hidden></p>
+                        <p class="store-hours-status" data-store-hours data-open="{{ config('shop.opening_hours.0.from') }}" data-close="{{ config('shop.opening_hours.0.to') }}" data-exceptions="{{ json_encode(config('shop.opening_hours_exceptions', [])) }}" hidden></p>
                     @endif
                     @foreach (config('shop.opening_hours') as $hours)
                         <p>{{ $hours['days'] }}: {{ $hours['from'] }}–{{ $hours['to'] }}</p>

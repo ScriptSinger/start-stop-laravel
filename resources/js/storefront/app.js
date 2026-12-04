@@ -56,6 +56,25 @@ Alpine.data('productSections', (keys) => ({
         sync();
         query.addEventListener('change', sync);
     },
+    toggle(key, button) {
+        const opening = this.tab !== key;
+        this.tab = opening ? key : null;
+
+        if (!opening) return;
+
+        this.$nextTick(() => {
+            if (this.tab !== key) return;
+            const bounds = button.getBoundingClientRect();
+            const navigation = document.querySelector('.mobile-navigation');
+            const navigationBounds = navigation?.getBoundingClientRect();
+            const visibleBottom = navigationBounds && navigationBounds.height > 0
+                ? Math.min(window.innerHeight, navigationBounds.top)
+                : window.innerHeight;
+            if (bounds.top < 0 || bounds.bottom > visibleBottom) {
+                button.scrollIntoView({block: 'start', behavior: 'instant'});
+            }
+        });
+    },
     navigate(event) {
         const index = keys.indexOf(this.tab);
         const next = {
