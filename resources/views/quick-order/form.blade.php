@@ -8,7 +8,7 @@
         @if ($product->hasTradeIn())
             <div class="checkbox">
                 <label>
-                    <input type="checkbox" name="trade_in" value="1" @checked(old('trade_in'))>
+                    <input type="checkbox" name="trade_in" value="1" @checked(old('trade_in', request()->boolean('trade_in')))>
                     Сдаю старый аккумулятор: −{{ App\Support\Price::format($product->tradeInDiscount()) }} (цена {{ App\Support\Price::format($product->priceFor(true)) }})
                 </label>
             </div>

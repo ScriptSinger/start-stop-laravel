@@ -55,6 +55,17 @@ class CustomerRequestsTest extends TestCase
         $this->get(route('callback.create'))->assertSee('Спасибо! Мы перезвоним вам в рабочее время.');
     }
 
+    public function test_quick_order_preserves_trade_in_selection(): void
+    {
+        $product = $this->giveTradeIn(Product::query()->create(['name' => 'TITAN 60Ah', 'slug' => 'titan', 'price' => 7000, 'quantity' => 2, 'status' => true]), 1000);
+
+        foreach ([1 => true, 0 => false] as $selected => $checked) {
+            $response = $this->get(route('quick-order.create', ['product' => $product, 'trade_in' => $selected]));
+            $response->assertOk();
+            $this->assertSame($checked, (bool) preg_match('/<input[^>]*name="trade_in"[^>]*checked/', $response->getContent()));
+        }
+    }
+
     public function test_quick_order_creates_order_for_one_product(): void
     {
         $product = $this->giveTradeIn(Product::query()->create(['name' => 'TITAN 60Ah', 'slug' => 'titan', 'price' => 7000, 'quantity' => 2, 'status' => true]), 1000);

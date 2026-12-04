@@ -96,14 +96,13 @@
                                     @endif
                                 </div>
 
-                                {{-- livePrice: трейд-ин и количество пересчитывают цену с анимацией, как в теме. --}}
-                                <div class="product-block col-sm-6" x-data="livePrice({price: {{ $product->hasSpecial() ? (float) $product->price : $product->displayPrice() }}, special: {{ $product->hasSpecial() ? $product->displayPrice() : 'null' }}, tradeInDiscount: {{ $product->tradeInDiscount() }}})" @quantity-changed="quantity = $event.detail">
+                                <div class="product-block col-sm-6" x-data="livePrice({price: {{ $product->hasSpecial() ? (float) $product->price : $product->displayPrice() }}, special: {{ $product->hasSpecial() ? $product->displayPrice() : 'null' }}, tradeInDiscount: {{ $product->tradeInDiscount() }}})">
                                     <div class="product-data">
                                         @if ($product->code)
                                             <div class="product-data__item"><div class="product-data__item-div">Код товара:</div> {{ $product->code }}</div>
                                         @endif
                                         @if ($product->manufacturer)
-                                            <div class="product-data__item"><div class="product-data__item-div">Производитель:</div> @if ($manufacturerUrl)<a href="{{ $manufacturerUrl }}" class="product-data__manufacturer">{{ $product->manufacturer->name }}</a>@else{{ $product->manufacturer->name }}@endif</div>
+                                            <div class="product-data__item product-data__item--manufacturer"><div class="product-data__item-div">Производитель:</div> @if ($manufacturerUrl)<a href="{{ $manufacturerUrl }}" class="product-data__manufacturer">{{ $product->manufacturer->name }}</a>@else{{ $product->manufacturer->name }}@endif</div>
                                         @endif
                                     </div>
 
@@ -114,8 +113,9 @@
                                     @if ($hasPrice)
                                         <div class="product-page__price price">
                                             @if ($product->hasSpecial())
-                                                <span class="price-old" x-text="format(shownPrice)">{{ App\Support\Price::format((float) $product->price) }}</span><span class="price-new" x-text="format(shownSpecial)">{{ App\Support\Price::format($product->displayPrice()) }}</span>
+                                                <span class="price-old" x-text="format(tradeIn ? {{ $product->displayPrice() }} : {{ (float) $product->price }})">{{ App\Support\Price::format((float) $product->price) }}</span><span class="price-new" x-text="format(shownSpecial)">{{ App\Support\Price::format($product->displayPrice()) }}</span>
                                             @else
+                                                <span class="price-old" x-show="tradeIn" style="display: none">{{ App\Support\Price::format($product->displayPrice()) }}</span>
                                                 <span x-text="format(shownPrice)">{{ App\Support\Price::format($product->displayPrice()) }}</span>
                                             @endif
                                         </div>
@@ -124,27 +124,14 @@
                                             @csrf
                                             @if ($product->canBeOrdered())
                                                 @if ($product->hasTradeIn())
-                                                    <div class="product-page__option option row">
-                                                        <div class="option__group col-xs-12">
-                                                            <label class="option__group-name">Выберите:</label>
-                                                            <div>
-                                                                <label class="option__item" title="- {{ App\Support\Price::format($product->tradeInDiscount()) }}">
-                                                                    <input type="checkbox" name="trade_in" value="1" x-model="tradeIn" />
-                                                                    <span class="option__name"><i class="fa fa-recycle fa-fw"></i> <span class="option__tit">Трейд-ин</span> <span class="option__val"> {{ App\Support\Price::format($product->priceFor(true)) }} </span></span>
-                                                                </label>
-                                                            </div>
-                                                        </div>
-                                                    </div>
+                                                    <label class="product-page__trade-in">
+                                                        <input type="checkbox" name="trade_in" value="1" x-model="tradeIn" />
+                                                        <span>Сдать старый АКБ (−{{ App\Support\Price::format($product->tradeInDiscount()) }})</span>
+                                                    </label>
                                                 @endif
 
                                                 <div class="product-page__cart">
-                                                    <div class="qty-switch" x-data="qtySwitch({max: {{ \App\Services\Cart\Cart::MAX_QUANTITY }}})">
-                                                        <input type="text" name="quantity" value="1" :value="value" @change="set($event.target.value)" class="qty-switch__input form-control" aria-label="Количество" inputmode="numeric" />
-                                                        <div>
-                                                            <i class="qty-switch__btn fa fa-plus" @click="step(1)"></i>
-                                                            <i class="qty-switch__btn fa fa-minus" @click="step(-1)"></i>
-                                                        </div>
-                                                    </div>
+                                                    <input type="hidden" name="quantity" value="1" />
                                                     <button type="submit" class="product-page__add-to-cart add_to_cart btn btn-xl" :class="{in_cart: $store.cart.has({{ $product->id }})}">
                                                         @if ($product->isAvailableOnOrder())
                                                             <x-cart-button-label :product="$product" icon="fa-truck" text="Заказать" />
@@ -152,7 +139,6 @@
                                                             <x-cart-button-label :product="$product" />
                                                         @endif
                                                     </button>
-                                                    <a href="{{ route('quick-order.create', $product) }}" class="product-page__quick-order quick-order btn btn-lg btn-xl" title="Быстрый заказ" aria-label="Быстрый заказ" @click.prevent="$store.modal.open($el.href, 'Быстрый заказ')"><i class="far fa-paper-plane"></i><span>Быстрый заказ</span></a>
                                                 </div>
                                             @else
                                                 <x-delivery-inquiry :product="$product" />
@@ -263,7 +249,7 @@
                                     @elseif ($key === 'question')
                                         <div class="question-info">
                                             <p>Есть вопрос о товаре? Напишите — мы перезвоним и ответим.</p>
-                                            <a href="{{ route('product-question.create', $product) }}" class="btn btn-sm btn-primary" @click.prevent="$store.modal.open($el.href, 'Задать вопрос')">Задать вопрос</a>
+                                            @include('product-question.form', ['fieldPrefix' => 'product-tab-question', 'showProductName' => false])
                                         </div>
                                     @endif
                                     </div></div>

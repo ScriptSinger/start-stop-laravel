@@ -13,6 +13,18 @@
 .product-image-dialog__close { position: absolute; top: 0; right: 6px; border: 0; background: transparent; font-size: 30px; line-height: 32px; cursor: pointer; }
 
 .product-page__fits {margin-bottom: 30px}
+.product-page__trade-in {display: flex; align-items: flex-start; gap: 8px; margin: 0 0 18px; color: #333; font-weight: 400; cursor: pointer}
+.product-page__trade-in input {flex-shrink: 0; width: 22px; height: 22px; margin: 0; accent-color: #333; cursor: pointer}
+.product-page .product-page__cart {display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 20px}
+.product-page .product-page__add-to-cart {width: 100%; margin: 0}
+.product-page .product-page__add-to-cart:hover {border-color: #505050; background: #505050; color: #fff}
+.product-page .product-page__add-to-cart:focus-visible {outline: 2px solid #333; outline-offset: 3px}
+.product-data__item--manufacturer {gap: 6px}
+.product-data__item--manufacturer .product-data__item-div {width: auto; min-width: 0}
+.product-data__item--manufacturer .product-data__item-div:first-child::after {content: none}
+@media (min-width: 768px) {
+    .product-page .product-page__add-to-cart {max-width: 320px}
+}
 .product-delivery {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px}
 .product-delivery .home-contacts, .product-delivery__details {border: 1px solid #e5e7eb; border-radius: 12px; background: #f9fafb}
 .product-delivery .home-contacts {display: block; margin: 0}
@@ -78,7 +90,8 @@
 .product-sections .product-sections__toggle:focus-visible {outline: 2px solid #333 !important; outline-offset: -3px}
 .product-sections .tab-content {border: 1px solid var(--section-line); border-top: 0; border-radius: 0 0 8px 8px; background: #fff}
 .product-sections .tab-pane.active {padding: 20px}
-.product-sections .question-info {padding: 0; background: transparent}
+.product-sections .question-info {flex-direction: column; align-items: flex-start; padding: 0; background: transparent}
+.product-sections .question-info .uni-form {width: 100%; max-width: 560px; padding: 0; background: transparent}
 .product-sections__toggle {display: none}
 .product-delivery__actions {display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px}
 .product-delivery__trade {display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; color: #111827; font-weight: 600}
