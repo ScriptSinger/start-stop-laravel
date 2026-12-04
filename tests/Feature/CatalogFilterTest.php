@@ -297,8 +297,8 @@ class CatalogFilterTest extends TestCase
 
     public function test_per_page_and_pagination_text(): void
     {
-        $this->category()->assertSee('Показано с 1 по 4 из 4 (всего 1 страница)');
-        $this->category(['limit' => 25])->assertSee('Показано с 1 по 4 из 4');
+        $this->category()->assertSee('Показано 4 из 4 товаров');
+        $this->category(['limit' => 25])->assertSee('Показано 4 из 4 товаров');
         // Произвольное число на странице не принимаем.
         $this->category(['limit' => 100000])->assertSee('<option value="'.e(route('category.show', ['category' => $this->batteries, 'limit' => 24])).'" selected>', false);
     }
