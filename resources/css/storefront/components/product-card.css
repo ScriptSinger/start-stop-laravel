@@ -23,7 +23,7 @@
 .product-thumb .sticker__item.special {opacity: 1; color: #fff; background: #b42318}
 
 @media (max-width: 767px) {
-    .grid-view .product-thumb .sticker {
+    :is(.grid-view, .uni-module) .product-thumb .sticker {
         position: absolute;
         display: flex;
         flex-direction: column;
@@ -31,7 +31,7 @@
         gap: 4px;
         max-width: calc(100% - 42px);
     }
-    .grid-view .product-thumb .sticker__item {
+    :is(.grid-view, .uni-module) .product-thumb .sticker__item {
         float: none;
         height: auto;
         min-height: 22px;
@@ -44,11 +44,11 @@
     }
 }
 
-.grid-view .product-thumb__name {margin-bottom: 0}
-.grid-view .product-thumb__option {flex-shrink: 0; margin-top: auto; padding-top: 8px}
-.grid-view .product-thumb__attribute {flex-shrink: 0}
-.grid-view .qty-indicator {margin-top: auto; padding-top: 8px}
-.grid-view .product-thumb__option + .qty-indicator {margin-top: 0}
+:is(.grid-view, .uni-module) .product-thumb__name {margin-bottom: 0}
+:is(.grid-view, .uni-module) .product-thumb__option {flex-shrink: 0; margin-top: auto; padding-top: 8px}
+:is(.grid-view, .uni-module) .product-thumb__attribute {flex-shrink: 0}
+:is(.grid-view, .uni-module) .qty-indicator {margin-top: auto; padding-top: 8px}
+:is(.grid-view, .uni-module) .product-thumb__option + .qty-indicator {margin-top: 0}
 
 .product-thumb__cart .delivery-inquiry {
     display: inline-flex;
@@ -70,12 +70,11 @@
 
 @media (min-width: 768px) {
     /* Две строки штатных кнопок: 32 + 15 + 32. */
-    .grid-view .product-thumb__cart:has(.delivery-inquiry) {min-height: 79px; align-content: flex-start; align-items: flex-start}
+    :is(.grid-view, .uni-module) .product-thumb__cart:has(.delivery-inquiry) {min-height: 79px; align-content: flex-start; align-items: flex-start}
 }
 
 @media (max-width: 1180px) {
-    .grid-view .product-thumb__attribute,
-    .uni-module .product-thumb__attribute {
+    :is(.grid-view, .uni-module) .product-thumb__attribute {
         display: flex !important;
         flex-wrap: wrap;
         gap: 2px 6px;
@@ -125,12 +124,12 @@
 .product-trade-in input:checked + .product-trade-in__button .product-trade-in__price {color: inherit}
 .product-trade-in input:focus-visible + .product-trade-in__button {outline: var(--store-focus-ring); outline-offset: var(--store-focus-offset)}
 @media (max-width: 767px) {
-    .grid-view .product-trade-in__button {gap: 4px; flex-wrap: nowrap; padding: 5px 10px; white-space: nowrap}
-    .grid-view .product-trade-in__button i {display: none}
+    :is(.grid-view, .uni-module) .product-trade-in__button {gap: 4px; flex-wrap: nowrap; padding: 5px 10px; white-space: nowrap}
+    :is(.grid-view, .uni-module) .product-trade-in__button i {display: none}
 }
 @media (max-width: 360px) {
-    .grid-view .product-trade-in__button {column-gap: 2px}
-    .grid-view .product-thumb__price {min-height: 44px}
+    :is(.grid-view, .uni-module) .product-trade-in__button {column-gap: 2px}
+    :is(.grid-view, .uni-module) .product-thumb__price {min-height: 44px}
 }
 .product-thumb__cart button:is(.product-thumb__wishlist, .product-thumb__compare) {
     width: 36px;
