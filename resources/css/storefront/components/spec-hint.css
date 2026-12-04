@@ -75,6 +75,10 @@
 
 .product-page__guide-note {
     margin-top: 20px;
+    padding: 14px 16px;
+    border: 1px solid #e1e3e5;
+    border-radius: 8px;
+    background: #f9fafb;
 }
 
 .spec-values--technology {display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: baseline}
