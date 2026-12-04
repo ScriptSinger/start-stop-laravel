@@ -233,10 +233,12 @@
                                                         <li><span class="product-delivery__step-icon"><i class="fas fa-shipping-fast" aria-hidden="true"></i></span><div><strong>Привезём по адресу</strong><p>Бесплатно в большинстве районов Уфы; стоимость зависит от адреса.</p></div></li>
                                                         <li><span class="product-delivery__step-icon"><i class="fas fa-wallet" aria-hidden="true"></i></span><div><strong>Оплата при получении</strong><p>Наличными или по QR-коду курьеру.</p></div></li>
                                                     </ol>
-                                                    @if ($product->canBeOrdered() && $product->hasTradeIn())
-                                                        <p class="product-delivery__trade"><i class="fas fa-recycle" aria-hidden="true"></i> Сдаёте старый АКБ? Передайте его курьеру.</p>
-                                                    @endif
-                                                    <a href="{{ route('page.show', ['page' => 'dostavka-i-oplata']) }}">Подробнее о доставке и оплате</a>
+                                                    <div class="product-delivery__actions">
+                                                        @if ($product->canBeOrdered() && $product->hasTradeIn())
+                                                            <p class="product-delivery__trade"><i class="fas fa-recycle" aria-hidden="true"></i><span>Сдаёте старый АКБ? Передайте его курьеру.</span></p>
+                                                        @endif
+                                                        <a href="{{ route('page.show', ['page' => 'dostavka-i-oplata']) }}">Подробнее о доставке и оплате</a>
+                                                    </div>
                                                 @endif
                                             </section>
                                         </div>

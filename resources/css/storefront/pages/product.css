@@ -28,6 +28,7 @@
 .product-delivery__steps strong {display: block; margin: 0 0 3px; color: #333}
 .product-delivery__steps p {margin: 0; color: #666; font-size: .92em}
 .product-delivery__details a {color: #a92800; text-decoration: underline}
+.product-delivery__details a:hover, .product-delivery .home-contacts__link:not(.home-contacts__phone):hover {text-decoration: none}
 .product-delivery__details a:focus-visible {outline: var(--store-focus-ring) !important; outline-offset: 3px}
 .product-warranty .product-banner__item {min-height: 110px; padding: 22px; border: 1px solid #e1e3e5; border-radius: 8px; background: #f8f9fa}
 .product-warranty .product-banner__icon {display: grid; flex: 0 0 46px; width: 46px; height: 46px; place-items: center; border-radius: 50%; background: #fae7e0; color: #b82a00; font-size: 20px}
@@ -73,8 +74,9 @@
 .product-sections .tab-pane.active {padding: 20px}
 .product-sections .question-info {padding: 0; background: transparent}
 .product-sections__toggle {display: none}
-.product-delivery__trade {margin-bottom: 18px; color: #555}
-.product-delivery__trade i {color: inherit}
+.product-delivery__actions {display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px}
+.product-delivery__trade {display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; color: #111827; font-weight: 600}
+.product-delivery__trade i {color: #c82a00}
 @media (max-width: 767px) {
     .product-sections .product-page-tabs {display: none}
     .product-sections .tab-content {border-radius: 8px; overflow: clip}
