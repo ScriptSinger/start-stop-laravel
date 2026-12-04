@@ -16,10 +16,10 @@ class ProductBannersTest extends TestCase
 
         $this->get(route('product.show', $product))
             ->assertOk()
-            ->assertSee('<strong class="product-banner__title">Бесплатная доставка</strong>', false)
-            ->assertSee('<span class="product-banner__note">по Уфе, в основных районах</span>', false)
+            ->assertSee('<strong class="product-banner__title">Гарантия на заводской брак</strong>', false)
+            ->assertSee('<span class="product-banner__note">без дополнительных условий</span>', false)
             ->assertSee('Оплата при получении')
-            ->assertSee('100% гарантия на брак')
+            ->assertSee('Гарантия на заводской брак')
             ->assertDontSee('Скидки и бонусы');
     }
 

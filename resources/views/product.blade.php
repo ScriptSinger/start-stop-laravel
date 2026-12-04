@@ -50,7 +50,7 @@
             <div id="content" class="col-sm-12">
                 <div id="product" class="uni-wrapper">
                     <div class="row">
-                        <div class="product-page col-sm-12 col-md-12 col-lg-10">
+                        <div class="product-page col-sm-12 col-md-12">
                             <div class="row">
                                 <div class="product-page__image col-sm-6" x-data="{image: @js($image)}">
                                     <div class="product-page__image-main">
@@ -110,6 +110,13 @@
                                     <div class="qty-indicator" data-text="Наличие:">
                                         <div class="qty-indicator__text {{ $availabilityClass }}"> {{ $availabilityText }} </div>
                                     </div>
+
+                                    @if (! $product->is_pickup_only)
+                                        <div class="product-page__delivery-summary">
+                                            <span><i class="fas fa-shipping-fast" aria-hidden="true"></i> Бесплатная доставка в большинство районов Уфы</span>
+                                            <span><i class="fas fa-wallet" aria-hidden="true"></i> Оплата при получении</span>
+                                        </div>
+                                    @endif
 
                                     @if ($hasPrice)
                                         <div class="product-page__price price">
@@ -196,86 +203,92 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-12 col-md-12 col-lg-2">
-                            <div class="product-banner row row-flex">
-                                @foreach (config('shop.product_banners') as $banner)
-                                    <div class="col-xs-12 col-sm-6 col-md-3 col-lg-12">
-                                        <div class="product-banner__item">
-                                            <i class="product-banner__icon {{ $banner['icon'] }} fa-fw"></i>
-                                            <div class="product-banner__text">
-                                                <strong class="product-banner__title">{{ $banner['title'] }}</strong>
-                                                @if (filled($banner['text'] ?? null))
-                                                    <span class="product-banner__note">{{ $banner['text'] }}</span>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
                     </div>
 
                     <div class="product-page__tabs-gap hidden-xs hidden-sm"></div>
-                    <div x-data="{tab: @js($product->hasDescription() ? 'description' : ($specifications->isNotEmpty() ? 'specification' : 'question'))}" x-on:show-tab.window="tab = $event.detail">
-                        <ul class="product-page-tabs nav nav-tabs" role="tablist">
-                            @if ($product->hasDescription())
-                                <li :class="{active: tab === 'description'}"><a href="#tab-description" @click.prevent="tab = 'description'">Описание</a></li>
-                            @endif
-                            @if ($specifications->isNotEmpty())
-                                <li :class="{active: tab === 'specification'}"><a href="#tab-specification" @click.prevent="tab = 'specification'">Характеристики</a></li>
-                            @endif
-                            <li :class="{active: tab === 'pickup'}"><a href="#tab-pickup" @click.prevent="tab = 'pickup'">Самовывоз и доставка</a></li>
-                            <li :class="{active: tab === 'question'}"><a href="#tab-question" class="tab-question" @click.prevent="tab = 'question'">Вопрос-ответ</a></li>
+                    @php($sections = array_filter([
+                            'specification' => $specifications->isNotEmpty() ? 'Характеристики' : null,
+                            'description' => $product->hasDescription() ? 'Описание' : null,
+                            'pickup' => 'Доставка и самовывоз',
+                            'warranty' => 'Гарантия',
+                            'question' => 'Вопрос о товаре',
+                    ]))
+                    <div class="product-sections" x-data="productSections(@js(array_keys($sections)))" x-on:show-tab.window="tab = $event.detail">
+                        <ul class="product-page-tabs nav nav-tabs" role="tablist" aria-label="Информация о товаре" @keydown="navigate($event)">
+                            @foreach ($sections as $key => $label)
+                                <li role="presentation" :class="{active: tab === '{{ $key }}'}">
+                                    <a id="label-{{ $key }}" href="#tab-{{ $key }}" role="tab" aria-controls="tab-{{ $key }}" :aria-selected="tab === '{{ $key }}'" :tabindex="tab === '{{ $key }}' ? 0 : -1" @click.prevent="tab = '{{ $key }}'">{{ $label }}</a>
+                                </li>
+                            @endforeach
                         </ul>
                         <div class="tab-content">
-                            @if ($product->hasDescription())
-                                <div class="tab-pane" :class="{active: tab === 'description'}" id="tab-description">{!! $product->description !!}</div>
-                            @endif
-                            @if ($specifications->isNotEmpty())
-                                <div class="tab-pane" :class="{active: tab === 'specification'}" id="tab-specification">
-                                    <div class="product-data">
-                                        @foreach ($specificationGroups as $name => $values)
-                                            <div class="product-data__item">
-                                                <div class="product-data__item-div"><x-spec-name :attribute="$values->first()->attribute" /></div>
-                                                <div class="product-data__item-div"><span><x-spec-values :values="$values" /></span></div>
-                                            </div>
-                                            @if ($caseType && $name === $caseTypeAfter)
+                            @foreach ($sections as $key => $label)
+                                <button type="button" class="product-sections__toggle" id="toggle-{{ $key }}" aria-controls="tab-{{ $key }}" :aria-expanded="tab === '{{ $key }}'" @click="tab = tab === '{{ $key }}' ? null : '{{ $key }}'">
+                                    {{ $label }} <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                                </button>
+                                <div class="tab-pane" id="tab-{{ $key }}" :class="{active: tab === '{{ $key }}'}" :role="mobile ? 'region' : 'tabpanel'" :aria-labelledby="(mobile ? 'toggle-' : 'label-') + '{{ $key }}'">
+                                    @if ($key === 'specification')
+                                        <div class="product-data">
+                                            @foreach ($specificationGroups as $name => $values)
+                                                <div class="product-data__item">
+                                                    <div class="product-data__item-div"><x-spec-name :attribute="$values->first()->attribute" /></div>
+                                                    <div class="product-data__item-div"><span><x-spec-values :values="$values" /></span></div>
+                                                </div>
+                                                @if ($caseType && $name === $caseTypeAfter)
+                                                    <x-case-type-row :code="$caseType" layout="tab" />
+                                                @endif
+                                            @endforeach
+                                            @if ($caseType && $caseTypeAfter === false)
                                                 <x-case-type-row :code="$caseType" layout="tab" />
                                             @endif
-                                        @endforeach
-                                        @if ($caseType && $caseTypeAfter === false)
-                                            <x-case-type-row :code="$caseType" layout="tab" />
-                                        @endif
-                                    </div>
-                                </div>
-                            @endif
-                            <div class="tab-pane" :class="{active: tab === 'question'}" id="tab-question">
-                                <div class="question-info">
-                                    <p>Есть вопрос о товаре? Напишите — мы перезвоним и ответим.</p>
-                                    <a href="{{ route('product-question.create', $product) }}" class="btn btn-sm btn-primary" @click.prevent="$store.modal.open($el.href, 'Задать вопрос')">Задать вопрос</a>
-                                </div>
-                            </div>
-                            <div class="tab-pane" :class="{active: tab === 'pickup'}" id="tab-pickup">
-                                <div class="product-delivery">
-                                    @include('home.contacts', ['location' => 'product_pickup', 'showMap' => false, 'title' => 'Самовывоз'])
-                                    <section class="product-delivery__details" aria-labelledby="product-delivery-title">
-                                        <h2 id="product-delivery-title">Доставка по Уфе</h2>
-                                        @if ($product->is_pickup_only)
-                                            <p>Этот товар доступен только самовывозом из магазина.</p>
-                                        @else
-                                            <ul>
-                                                <li>Бесплатно в большинстве районов Уфы; стоимость зависит от адреса.</li>
-                                                <li>Время доставки согласуем при подтверждении заказа.</li>
-                                                <li>Оплата курьеру при получении: наличными или по QR-коду.</li>
-                                                @if ($product->canBeOrdered() && $product->hasTradeIn())
-                                                    <li>Старый аккумулятор можно сдать курьеру по программе трейд-ин.</li>
+                                        </div>
+                                    @elseif ($key === 'description')
+                                        {!! $product->description !!}
+                                    @elseif ($key === 'pickup')
+                                        <div class="product-delivery">
+                                            @include('home.contacts', ['location' => 'product_pickup', 'showMap' => false, 'title' => 'Самовывоз'])
+                                            <section class="product-delivery__details" aria-labelledby="product-delivery-title">
+                                                <h2 id="product-delivery-title">Доставка по Уфе</h2>
+                                                @if ($product->is_pickup_only)
+                                                    <p>Этот товар доступен только самовывозом из магазина.</p>
+                                                @else
+                                                    <ol class="product-delivery__steps">
+                                                        <li><span class="product-delivery__step-icon"><i class="far fa-clock" aria-hidden="true"></i></span><div><strong>Согласуем время</strong><p>Менеджер свяжется с вами при подтверждении заказа.</p></div></li>
+                                                        <li><span class="product-delivery__step-icon"><i class="fas fa-shipping-fast" aria-hidden="true"></i></span><div><strong>Привезём по адресу</strong><p>Бесплатно в большинстве районов Уфы; стоимость зависит от адреса.</p></div></li>
+                                                        <li><span class="product-delivery__step-icon"><i class="fas fa-wallet" aria-hidden="true"></i></span><div><strong>Оплата при получении</strong><p>Наличными или по QR-коду курьеру.</p></div></li>
+                                                    </ol>
+                                                    @if ($product->canBeOrdered() && $product->hasTradeIn())
+                                                        <p class="product-delivery__trade"><i class="fas fa-recycle" aria-hidden="true"></i> Сдаёте старый АКБ? Передайте его курьеру.</p>
+                                                    @endif
+                                                    <a href="{{ route('page.show', ['page' => 'dostavka-i-oplata']) }}">Подробнее о доставке и оплате</a>
                                                 @endif
-                                            </ul>
-                                            <a href="{{ route('page.show', ['page' => 'dostavka-i-oplata']) }}">Подробнее о доставке и оплате</a>
-                                        @endif
-                                    </section>
+                                            </section>
+                                        </div>
+                                    @elseif ($key === 'warranty')
+                                        <div class="product-banner product-warranty row row-flex">
+                                            @foreach (config('shop.product_banners') as $banner)
+                                                <div class="col-xs-12 col-sm-6">
+                                                    <div class="product-banner__item">
+                                                        <i class="product-banner__icon {{ $banner['icon'] }} fa-fw" aria-hidden="true"></i>
+                                                        <div class="product-banner__text">
+                                                            <strong class="product-banner__title">{{ $banner['title'] }}</strong>
+                                                            @if (filled($banner['text'] ?? null))
+                                                                <span class="product-banner__note">{{ $banner['text'] }}</span>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                        <a href="{{ route('product-question.create', $product) }}" @click.prevent="$store.modal.open($el.href, 'Уточнить гарантию')">Уточнить гарантию на этот товар</a>
+                                    @elseif ($key === 'question')
+                                        <div class="question-info">
+                                            <p>Есть вопрос о товаре? Напишите — мы перезвоним и ответим.</p>
+                                            <a href="{{ route('product-question.create', $product) }}" class="btn btn-sm btn-primary" @click.prevent="$store.modal.open($el.href, 'Задать вопрос')">Задать вопрос</a>
+                                        </div>
+                                    @endif
                                 </div>
-                            </div>
+                            @endforeach
                         </div>
                         @if ($guide)
                             <p class="product-page__guide-note"><i class="far fa-lightbulb" aria-hidden="true"></i> Не уверены, подойдёт ли аккумулятор? <a href="{{ route('guide.show', $guide) }}">{{ $guide->title }}</a></p>

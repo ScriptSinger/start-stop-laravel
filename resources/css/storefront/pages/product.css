@@ -14,14 +14,72 @@
 .product-image-dialog__close { position: absolute; top: 0; right: 6px; border: 0; background: transparent; font-size: 30px; line-height: 32px; cursor: pointer; }
 
 .product-page__fits {margin-bottom: 30px}
+.product-page__delivery-summary {display: grid; gap: 6px; margin: 0 0 16px; color: #555; font-size: .9em; line-height: 1.4}
+.product-page__delivery-summary i {width: 22px; color: #555}
 .product-delivery {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px}
 .product-delivery .home-contacts {display: block; margin: 0}
 .product-delivery__details {padding: 36px 40px; border: 1px solid #e1e3e5; border-radius: 8px; background: #f8f9fa}
 .product-delivery__details h2 {margin: 0 0 20px; font-size: 26px; font-weight: 700}
-.product-delivery__details ul {display: grid; gap: 14px; margin: 0 0 22px; padding-left: 20px; line-height: 1.5}
+.product-delivery__steps {display: grid; gap: 0; margin: 0 0 22px; padding: 0; list-style: none}
+.product-delivery__steps li {position: relative; display: flex; gap: 14px; padding: 0 0 20px; line-height: 1.45}
+.product-delivery__steps li:not(:last-child)::before {position: absolute; top: 38px; bottom: 0; left: 18px; width: 1px; background: #e5c4ba; content: ''}
+.product-delivery__steps li:last-child {padding-bottom: 0}
+.product-delivery__step-icon {display: grid; flex: 0 0 37px; width: 37px; height: 37px; place-items: center; border-radius: 50%; background: #fae7e0; color: #b82a00; font-size: 15px}
+.product-delivery__steps strong {display: block; margin: 0 0 3px; color: #333}
+.product-delivery__steps p {margin: 0; color: #666; font-size: .92em}
 .product-delivery__details a {text-decoration: underline}
+.product-warranty .product-banner__item {min-height: 110px; padding: 22px; border: 1px solid #e1e3e5; border-radius: 8px; background: #f8f9fa}
+.product-warranty .product-banner__icon {display: grid; flex: 0 0 46px; width: 46px; height: 46px; place-items: center; border-radius: 50%; background: #fae7e0; color: #b82a00; font-size: 20px}
+.product-warranty .product-banner__text {padding-left: 16px}
 @media (max-width: 767px) {
     .product-delivery {grid-template-columns: 1fr}
     .product-delivery__details {padding: 26px 22px}
     .product-delivery__details h2 {font-size: 22px}
+}
+
+.product-sections {
+    --section-accent: var(--btn-primary-bg, #c82a00);
+    --section-line: #e1e3e5;
+    --section-tint: #fff3ee;
+}
+.product-sections .product-page-tabs {
+    gap: 4px;
+    margin: 0;
+    padding: 6px;
+    background: #f8f9fa;
+    border: 1px solid var(--section-line);
+    border-radius: 8px 8px 0 0;
+}
+.product-sections .product-page-tabs li {height: auto; padding: 0}
+.product-sections .product-page-tabs li a,
+.product-sections .product-sections__toggle {
+    min-height: 44px;
+    padding: 10px 14px;
+    color: #333;
+    font: inherit;
+    font-weight: 600;
+}
+.product-sections .product-page-tabs li a {border-radius: 5px}
+.product-sections .product-page-tabs li a::after {display: none}
+.product-sections .product-page-tabs li.active a,
+.product-sections .product-sections__toggle[aria-expanded="true"] {
+    background: var(--section-tint);
+    color: var(--section-accent);
+    box-shadow: inset 0 -2px var(--section-accent);
+}
+.product-sections .product-page-tabs a:focus-visible,
+.product-sections .product-sections__toggle:focus-visible {outline: 2px solid #333 !important; outline-offset: -3px}
+.product-sections .tab-content {border: 1px solid var(--section-line); border-top: 0; border-radius: 0 0 8px 8px; background: #fff}
+.product-sections .tab-pane.active {padding: 20px}
+.product-sections .question-info {padding: 0; background: transparent}
+.product-sections__toggle {display: none}
+.product-delivery__trade {margin-bottom: 18px; color: #555}
+.product-delivery__trade i {color: #b82a00}
+@media (max-width: 767px) {
+    .product-sections .product-page-tabs {display: none}
+    .product-sections .tab-content {border-radius: 8px; overflow: clip}
+    .product-sections .product-sections__toggle {display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; border: 0; border-top: 1px solid var(--section-line); background: #f8f9fa; text-align: left}
+    .product-sections__toggle[aria-expanded="true"] i {transform: rotate(180deg)}
+    .product-sections .tab-pane.active {padding: 16px 12px}
+    .product-warranty .product-banner__item {min-height: 0; padding: 10px 12px; margin-bottom: 6px}
 }

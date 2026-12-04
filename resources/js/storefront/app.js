@@ -45,6 +45,33 @@ Alpine.store('modal', modal);
 Alpine.store('garage', garage);
 Alpine.store('search', search);
 
+Alpine.data('productSections', (keys) => ({
+    tab: keys[0],
+    mobile: false,
+    init() {
+        const query = window.matchMedia('(max-width: 767px)');
+        const sync = () => {
+            this.mobile = query.matches;
+            if (!this.mobile && !this.tab) this.tab = keys[0];
+        };
+        sync();
+        query.addEventListener('change', sync);
+    },
+    navigate(event) {
+        const index = keys.indexOf(this.tab);
+        const next = {
+            ArrowLeft: (index + keys.length - 1) % keys.length,
+            ArrowRight: (index + 1) % keys.length,
+            Home: 0,
+            End: keys.length - 1,
+        }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        this.tab = keys[next];
+        document.getElementById('label-' + this.tab).focus();
+    },
+}));
+
 Alpine.data('qtySwitch', qtySwitch);
 Alpine.data('checkout', checkout);
 Alpine.data('addressSuggest', addressSuggest);
@@ -65,7 +92,8 @@ Alpine.directive('phone-mask', (el) => phoneMask(el));
 Alpine.magic('showTab', () => (name) => {
     window.dispatchEvent(new CustomEvent('show-tab', {detail: name}));
 
-    const tabs = document.querySelector('.product-page-tabs');
+    const toggle = document.getElementById('toggle-' + name);
+    const tabs = toggle?.offsetWidth ? toggle : document.querySelector('.product-page-tabs');
 
     if (tabs) scrollToElement(tabs, 20);
 });
