@@ -27,6 +27,30 @@ class ProductSpecificationValuesTest extends TestCase
         }
     }
 
+    public function test_technology_values_are_displayed_separately_and_calcium_silver_supersedes_calcium(): void
+    {
+        $technology = new Attribute(['name' => 'Технология']);
+        $technology->id = config('shop.catalog.technology_attribute_id');
+        $technology->save();
+        $calcium = $technology->values()->create(['value' => 'Ca']);
+        $lead = $technology->values()->create(['value' => 'Pb']);
+        $silver = $technology->values()->create(['value' => 'Ca+Ag']);
+        $product = Product::query()->create(['name' => 'Test battery', 'slug' => 'test-battery', 'price' => 8300, 'status' => true]);
+        $product->attributeValues()->attach([$calcium->id, $lead->id]);
+
+        $html = $this->get(route('product.show', $product))->assertOk()->getContent();
+        $this->assertStringContainsString('spec-value--technology">Ca</span>', $html);
+        $this->assertStringContainsString('spec-value--technology">Pb</span>', $html);
+        $this->assertDoesNotMatchRegularExpression('~spec-value--technology\">Ca</span>\\s*,~u', $html);
+
+        $product->attributeValues()->detach($lead->id);
+        $product->attributeValues()->attach($silver->id);
+        $html = $this->get(route('product.show', $product))->assertOk()->getContent();
+        $this->assertStringContainsString('spec-value--technology">Ca+Ag</span>', $html);
+        $this->assertStringNotContainsString('spec-value--technology">Ca</span>', $html);
+        $this->assertCount(2, $product->fresh()->attributeValues);
+    }
+
     public function test_several_values_of_one_specification_stay_in_one_block_on_product_page(): void
     {
         $technology = Attribute::query()->create(['name' => 'Технология']);

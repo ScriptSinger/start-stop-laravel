@@ -36,7 +36,7 @@
         @if (($specifications = $product->specificationGroups(visibleOnly: true))->isNotEmpty())
             <div class="product-thumb__attribute product-thumb__description attribute">
                 @foreach ($specifications as $name => $values)
-                    <span @class(['product-thumb__attribute-item', 'product-thumb__attribute-item--technology' => $values->first()->attribute_id === config('shop.catalog.technology_attribute_id')])><span class="product-thumb__attribute-label">{{ $name }}: </span><span class="product-thumb__attribute-value">{{ $values->map->catalogCardValue()->implode(', ') }}</span></span>
+                    <span @class(['product-thumb__attribute-item', 'product-thumb__attribute-item--technology' => $values->first()->attribute_id === config('shop.catalog.technology_attribute_id')])><span class="product-thumb__attribute-label">{{ $name }}: </span><span class="product-thumb__attribute-value"><x-spec-values :values="$values" :compact="true" /></span></span>
                 @endforeach
             </div>
         @endif
@@ -44,13 +44,11 @@
         @if ($product->canBeOrdered() && $product->hasTradeIn())
             {{-- Галочка относится к форме «В корзину» (атрибут form): обмен
                  старого АКБ учитывается уже при добавлении из каталога. --}}
-            <div class="product-thumb__option option">
-                <div class="option__group">
-                    <label class="option__item" title="- {{ App\Support\Price::format($product->tradeInDiscount()) }}">
+            <div class="product-thumb__option">
+                    <label class="product-trade-in" title="- {{ App\Support\Price::format($product->tradeInDiscount()) }}">
                         <input type="checkbox" name="trade_in" value="1" form="{{ $cardFormId }}" x-model="tradeIn" />
-                        <span class="option__name"><i class="fa fa-recycle fa-fw" aria-hidden="true"></i> <span class="option__tit">С обменом</span> <span class="option__val"> {{ App\Support\Price::format($product->priceFor(true)) }} </span></span>
+                        <span class="product-trade-in__button"><i class="fa fa-recycle fa-fw" aria-hidden="true"></i> <span>Трейд-ин</span> <span class="product-trade-in__price"> {{ App\Support\Price::format($product->priceFor(true)) }} </span></span>
                     </label>
-                </div>
             </div>
         @endif
 

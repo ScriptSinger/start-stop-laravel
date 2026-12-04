@@ -13,6 +13,7 @@ export default ({price, special = null, tradeInDiscount = 0}) => ({
     quantity: 1,
     shownPrice: price,
     shownSpecial: special,
+    animationFrames: {},
 
     init() {
         this.$watch('tradeIn', () => this.update());
@@ -22,14 +23,15 @@ export default ({price, special = null, tradeInDiscount = 0}) => ({
     update() {
         const discount = this.tradeIn ? tradeInDiscount : 0;
 
-        this.animate('shownPrice', (price - discount) * this.quantity);
+        this.animate('shownPrice', Math.max(price - discount, 0) * this.quantity);
 
         if (special !== null) {
-            this.animate('shownSpecial', (special - discount) * this.quantity);
+            this.animate('shownSpecial', Math.max(special - discount, 0) * this.quantity);
         }
     },
 
     animate(property, target) {
+        cancelAnimationFrame(this.animationFrames[property]);
         const from = this[property];
         const startedAt = performance.now();
 
@@ -39,11 +41,11 @@ export default ({price, special = null, tradeInDiscount = 0}) => ({
             this[property] = from + (target - from) * progress;
 
             if (progress < 1) {
-                requestAnimationFrame(step);
+                this.animationFrames[property] = requestAnimationFrame(step);
             }
         };
 
-        requestAnimationFrame(step);
+        this.animationFrames[property] = requestAnimationFrame(step);
     },
 
     /** Формат цен витрины: «21 800 ₽» (неразрывные пробелы, как App\Support\Price). */

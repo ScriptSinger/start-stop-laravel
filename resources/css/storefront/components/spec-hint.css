@@ -76,3 +76,17 @@
 .product-page__guide-note {
     margin-top: 20px;
 }
+
+.spec-values--technology {display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: baseline}
+.spec-value--technology {
+    display: inline-block;
+    padding: 0 4px;
+    border: 1px solid #bbb;
+    border-radius: 3px;
+    color: #333;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.spec-value--technology.spec-hint-term:hover,
+.spec-value--technology.spec-hint-term:focus-visible {color: #333; border-color: #777}
