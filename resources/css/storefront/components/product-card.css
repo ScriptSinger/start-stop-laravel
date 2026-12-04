@@ -97,6 +97,7 @@
 }
 
 .product-trade-in {display: flex; align-items: center; gap: 8px; max-width: 100%; margin: 0; color: #333; font-size: 12px; font-weight: 400; line-height: 1.4; cursor: pointer}
+.trade-in-discount {padding: 2px 6px; border-radius: 4px; background: #ecfdf5; color: #15803d; white-space: nowrap}
 .product-trade-in input {flex-shrink: 0; width: 22px; height: 22px; margin: 0; accent-color: #333; cursor: pointer}
 .product-thumb__cart .product-thumb__add-to-cart.in_cart,
 .product-thumb__cart .product-thumb__add-to-cart:focus,

@@ -17,7 +17,8 @@ class ProductBannersTest extends TestCase
         $this->get(route('product.show', $product))
             ->assertOk()
             ->assertSee('<strong class="product-banner__title">Гарантия на заводской брак</strong>', false)
-            ->assertSee('<span class="product-banner__note">без дополнительных условий</span>', false)
+            ->assertSee('Выдаём заполненный гарантийный талон при покупке.')
+            ->assertSee('Проверка АКБ нагрузочной вилкой, диагностика генератора и подзарядка в магазине на весь срок гарантии.')
             ->assertSee('Оплата при получении')
             ->assertSee('Гарантия на заводской брак')
             ->assertDontSee('Скидки и бонусы');

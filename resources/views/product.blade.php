@@ -126,7 +126,7 @@
                                                 @if ($product->hasTradeIn())
                                                     <label class="product-page__trade-in">
                                                         <input type="checkbox" name="trade_in" value="1" x-model="tradeIn" />
-                                                        <span>Сдать старый АКБ (−{{ App\Support\Price::format($product->tradeInDiscount()) }})</span>
+                                                        <strong>Сдать старый АКБ <span class="trade-in-discount">-{{ App\Support\Price::format($product->tradeInDiscount()) }}</span></strong>
                                                     </label>
                                                 @endif
 
@@ -245,7 +245,7 @@
                                                 </div>
                                             @endforeach
                                         </div>
-                                        <a href="{{ route('product-question.create', $product) }}" @click.prevent="$store.modal.open($el.href, 'Уточнить гарантию')">Уточнить гарантию на этот товар</a>
+                                        <a class="product-warranty__question" href="{{ route('product-question.create', $product) }}" @click.prevent="$store.modal.open($el.href, 'Уточнить гарантию')">Уточнить гарантию на этот товар</a>
                                     @elseif ($key === 'question')
                                         <div class="question-info">
                                             <p>Есть вопрос о товаре? Напишите — мы перезвоним и ответим.</p>
