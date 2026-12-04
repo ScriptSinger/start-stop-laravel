@@ -105,7 +105,10 @@ class ProductPageTest extends TestCase
     {
         $product = $this->product(10, 'TITAN 60');
 
-        $this->get(route('product.show', $product))->assertSee('Вопрос о товаре')->assertSee('Задать вопрос');
+        $this->get(route('product.show', $product))
+            ->assertSee('Вопрос о товаре')
+            ->assertSee('action="'.route('product-question.store', $product).'"', false)
+            ->assertSee('id="product-tab-question-comment"', false);
 
         $this->postJson(route('product-question.store', $product), ['name' => 'Олег', 'phone' => '+7 (999) 000-00-00', 'comment' => 'Подойдёт на Kia Rio?'])
             ->assertOk();

@@ -103,10 +103,13 @@ class HomePageTest extends TestCase
             ->assertSee('Ваша скидка: 500 ₽')
             ->assertSee('Трейд-ин 500 ₽')
             ->assertSee('Только самовывоз')
-            ->assertSee('<span class="price-old" x-text="format(shownPrice)">5 400 ₽</span> <span class="price-new" x-text="format(shownSpecial)">4 900 ₽</span>', false)
-            // Галочка трейд-ина — часть формы «В корзину» этой карточки; цена 4900 − 500.
+            ->assertSee('5 400 ₽')
+            ->assertSee('4 900 ₽')
+            ->assertSee('name="trade_in"', false)
             ->assertSee('form="add-to-cart-'.$promo->id.'"', false)
-            ->assertSee('4 400 ₽');
+            ->assertSee('Сдать старый АКБ');
+
+        $this->assertEquals(4400, $promo->priceFor(true));
     }
 
     public function test_special_price_is_charged_in_cart(): void

@@ -124,10 +124,12 @@
                                             @csrf
                                             @if ($product->canBeOrdered())
                                                 @if ($product->hasTradeIn())
-                                                    <label class="product-page__trade-in">
-                                                        <input type="checkbox" name="trade_in" value="1" x-model="tradeIn" />
-                                                        <strong>Сдать старый АКБ <span class="trade-in-discount">-{{ App\Support\Price::format($product->tradeInDiscount()) }}</span></strong>
-                                                    </label>
+                                                    <div class="product-page__trade-in-choice">
+                                                        <label class="product-page__trade-in">
+                                                            <input type="checkbox" name="trade_in" value="1" x-model="tradeIn" />
+                                                            <strong>Сдать старый АКБ</strong>
+                                                        </label>
+                                                    </div>
                                                 @endif
 
                                                 <div class="product-page__cart">

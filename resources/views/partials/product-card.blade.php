@@ -47,7 +47,7 @@
             <div class="product-thumb__option">
                     <label class="product-trade-in">
                         <input type="checkbox" name="trade_in" value="1" form="{{ $cardFormId }}" x-model="tradeIn" />
-                        <strong>Сдать старый АКБ <span class="trade-in-discount">-{{ App\Support\Price::format($product->tradeInDiscount()) }}</span></strong>
+                        <strong>Сдать старый АКБ</strong>
                     </label>
             </div>
         @endif
