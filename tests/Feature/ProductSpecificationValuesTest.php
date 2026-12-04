@@ -62,6 +62,12 @@ class ProductSpecificationValuesTest extends TestCase
 
         $html = $this->get(route('product.show', $product))->assertOk()->getContent();
 
+        $this->assertStringNotContainsString('href="#tab-specification"', $html);
+        $this->assertStringContainsString('id="tab-specification" class="product-page__short-attribute', $html);
+        $this->assertStringNotContainsString('role="tab" aria-controls="tab-specification"', $html);
+        $this->assertStringContainsString('id="label-pickup"', $html);
+        $this->assertLessThan(strpos($html, 'id="label-warranty"'), strpos($html, 'id="label-pickup"'));
+
         $this->assertMatchesRegularExpression(
             '~product-data__item-div"><span>\s*Ca,\s*Pb\s*</span></div>~u',
             $html,

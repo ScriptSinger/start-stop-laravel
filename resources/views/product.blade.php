@@ -111,13 +111,6 @@
                                         <div class="qty-indicator__text {{ $availabilityClass }}"> {{ $availabilityText }} </div>
                                     </div>
 
-                                    @if (! $product->is_pickup_only)
-                                        <div class="product-page__delivery-summary">
-                                            <span><i class="fas fa-shipping-fast" aria-hidden="true"></i> Бесплатная доставка в большинство районов Уфы</span>
-                                            <span><i class="fas fa-wallet" aria-hidden="true"></i> Оплата при получении</span>
-                                        </div>
-                                    @endif
-
                                     @if ($hasPrice)
                                         <div class="product-page__price price">
                                             @if ($product->hasSpecial())
@@ -174,9 +167,9 @@
                                         @endif
                                     @endif
 
-                                    @if (($shortSpecifications = $specifications->take(6))->isNotEmpty())
-                                        <div class="product-page__short-attribute product-data">
-                                            @foreach ($specificationGroups->take(6) as $name => $values)
+                                    @if ($specifications->isNotEmpty())
+                                        <div id="tab-specification" class="product-page__short-attribute product-data">
+                                            @foreach ($specificationGroups as $name => $values)
                                                 <div class="product-data__item"><div class="product-data__item-div"><x-spec-name :attribute="$values->first()->attribute" /></div><div class="product-data__item-div"><span><x-spec-values :values="$values" /></span></div></div>
                                                 @if ($caseType && $name === $caseTypeAfter)
                                                     <x-case-type-row :code="$caseType" />
@@ -186,16 +179,15 @@
                                                 <x-case-type-row :code="$caseType" />
                                             @endif
                                         </div>
-                                        <a class="product-page__more-attr" href="#tab-specification" @click.prevent="$showTab('specification')">Все характеристики</a>
                                     @endif
 
                                     <div class="product-page__share">
                                         <div id="goodshare" role="group" aria-label="Поделиться">
                                             <span class="product-page__share-label">Поделиться:</span>
-                                            <button type="button" class="vkontakte" data-social="vkontakte" title="ВКонтакте" aria-label="Поделиться во ВКонтакте"></button>
-                                            <button type="button" class="telegram" data-social="telegram" title="Telegram" aria-label="Поделиться в Telegram"></button>
-                                            <button type="button" class="whatsapp" data-social="whatsapp" title="WhatsApp" aria-label="Поделиться в WhatsApp"></button>
-                                            <button type="button" class="copy" data-social="copy" title="Копировать ссылку" aria-label="Копировать ссылку"><i class="far fa-copy"></i></button>
+                                            <button type="button" class="vkontakte" data-social="vkontakte" title="ВКонтакте" aria-label="Поделиться во ВКонтакте"><i class="fab fa-vk" aria-hidden="true"></i></button>
+                                            <button type="button" class="telegram" data-social="telegram" title="Telegram" aria-label="Поделиться в Telegram"><i class="fab fa-telegram-plane" aria-hidden="true"></i></button>
+                                            <button type="button" class="whatsapp" data-social="whatsapp" title="WhatsApp" aria-label="Поделиться в WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></button>
+                                            <button type="button" class="copy" data-social="copy" title="Копировать ссылку" aria-label="Копировать ссылку"><i class="far fa-copy" aria-hidden="true"></i></button>
                                             <button type="button" class="share-native" data-social="native" aria-label="Поделиться"><i class="fas fa-share-alt"></i>Поделиться</button>
                                             <span class="product-page__share-status" role="status" aria-live="polite" data-share-status></span>
                                         </div>
@@ -207,14 +199,13 @@
 
                     <div class="product-page__tabs-gap hidden-xs hidden-sm"></div>
                     @php($sections = array_filter([
-                            'specification' => $specifications->isNotEmpty() ? 'Характеристики' : null,
-                            'description' => $product->hasDescription() ? 'Описание' : null,
                             'pickup' => 'Доставка и самовывоз',
+                            'description' => $product->hasDescription() ? 'Описание' : null,
                             'warranty' => 'Гарантия',
                             'question' => 'Вопрос о товаре',
                     ]))
-                    <div class="product-sections" x-data="productSections(@js(array_keys($sections)))" x-on:show-tab.window="tab = $event.detail">
-                        <ul class="product-page-tabs nav nav-tabs" role="tablist" aria-label="Информация о товаре" @keydown="navigate($event)">
+                    <div class="product-sections" x-data="productSections(@js(array_keys($sections)))">
+                        <ul class="product-page-tabs site-nav-tabs nav nav-tabs" role="tablist" aria-label="Информация о товаре" @keydown="navigate($event)">
                             @foreach ($sections as $key => $label)
                                 <li role="presentation" :class="{active: tab === '{{ $key }}'}">
                                     <a id="label-{{ $key }}" href="#tab-{{ $key }}" role="tab" aria-controls="tab-{{ $key }}" :aria-selected="tab === '{{ $key }}'" :tabindex="tab === '{{ $key }}' ? 0 : -1" @click.prevent="tab = '{{ $key }}'">{{ $label }}</a>
@@ -227,22 +218,7 @@
                                     {{ $label }} <i class="fas fa-chevron-down" aria-hidden="true"></i>
                                 </button>
                                 <div class="tab-pane" id="tab-{{ $key }}" :class="{active: tab === '{{ $key }}'}" :role="mobile ? 'region' : 'tabpanel'" :aria-labelledby="(mobile ? 'toggle-' : 'label-') + '{{ $key }}'">
-                                    @if ($key === 'specification')
-                                        <div class="product-data">
-                                            @foreach ($specificationGroups as $name => $values)
-                                                <div class="product-data__item">
-                                                    <div class="product-data__item-div"><x-spec-name :attribute="$values->first()->attribute" /></div>
-                                                    <div class="product-data__item-div"><span><x-spec-values :values="$values" /></span></div>
-                                                </div>
-                                                @if ($caseType && $name === $caseTypeAfter)
-                                                    <x-case-type-row :code="$caseType" layout="tab" />
-                                                @endif
-                                            @endforeach
-                                            @if ($caseType && $caseTypeAfter === false)
-                                                <x-case-type-row :code="$caseType" layout="tab" />
-                                            @endif
-                                        </div>
-                                    @elseif ($key === 'description')
+                                    @if ($key === 'description')
                                         {!! $product->description !!}
                                     @elseif ($key === 'pickup')
                                         <div class="product-delivery">

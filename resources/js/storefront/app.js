@@ -11,7 +11,6 @@ import { initUniHref, scrollBreadcrumbs } from './theme/links';
 import { touchSupport } from './theme/settings';
 import { initShare } from './share';
 import { initJivoChat, initMetrika, initReviewsWidget, initYandexMaps, reachGoal, trackPlacedOrder } from './embeds';
-import { scrollToElement } from './utils';
 import initStoreHours from './components/store-hours';
 
 import alerts from './stores/alerts';
@@ -87,16 +86,6 @@ Alpine.data('guideToc', guideToc);
 
 // Маска телефона, как в формах старого сайта: <input type="tel" x-phone-mask>.
 Alpine.directive('phone-mask', (el) => phoneMask(el));
-
-// Вкладка товара по ссылке «Все характеристики»: $showTab('specification').
-Alpine.magic('showTab', () => (name) => {
-    window.dispatchEvent(new CustomEvent('show-tab', {detail: name}));
-
-    const toggle = document.getElementById('toggle-' + name);
-    const tabs = toggle?.offsetWidth ? toggle : document.querySelector('.product-page-tabs');
-
-    if (tabs) scrollToElement(tabs, 20);
-});
 
 window.Alpine = Alpine;
 
