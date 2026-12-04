@@ -383,7 +383,7 @@ class CartCheckoutTest extends TestCase
         $this->assertDatabaseCount('orders', 0);
 
         $product->update(['supplier_quantity' => 5]);
-        $this->get(route('product.show', $product))->assertOk()->assertSee(route('quick-order.create', $product));
+        $this->get(route('product.show', $product))->assertOk()->assertSee(route('cart.store', $product));
         $this->post(route('cart.store', $product))->assertRedirect(route('cart.index'));
     }
 

@@ -45,9 +45,9 @@
             {{-- Галочка относится к форме «В корзину» (атрибут form): обмен
                  старого АКБ учитывается уже при добавлении из каталога. --}}
             <div class="product-thumb__option">
-                    <label class="product-trade-in" title="- {{ App\Support\Price::format($product->tradeInDiscount()) }}">
+                    <label class="product-trade-in">
                         <input type="checkbox" name="trade_in" value="1" form="{{ $cardFormId }}" x-model="tradeIn" />
-                        <span class="product-trade-in__button"><i class="fa fa-recycle fa-fw" aria-hidden="true"></i> <span>Трейд-ин</span> <span class="product-trade-in__price"> {{ App\Support\Price::format($product->priceFor(true)) }} </span></span>
+                        <span>Сдать старый АКБ (−{{ App\Support\Price::format($product->tradeInDiscount()) }})</span>
                     </label>
             </div>
         @endif
@@ -58,8 +58,9 @@
 
         <div class="product-thumb__price price">
             @if ($product->hasSpecial())
-                <span class="price-old" x-text="format(shownPrice)">{{ App\Support\Price::format((float) $product->price) }}</span> <span class="price-new" x-text="format(shownSpecial)">{{ App\Support\Price::format($product->displayPrice()) }}</span>
+                <span class="price-old" x-text="format(tradeIn ? {{ $product->displayPrice() }} : {{ (float) $product->price }})">{{ App\Support\Price::format((float) $product->price) }}</span> <span class="price-new" x-text="format(shownSpecial)">{{ App\Support\Price::format($product->displayPrice()) }}</span>
             @else
+                <span class="price-old" x-show="tradeIn" style="display: none">{{ App\Support\Price::format($product->displayPrice()) }}</span>
                 <span x-text="format(shownPrice)">{{ App\Support\Price::format($product->displayPrice()) }}</span>
             @endif
         </div>
@@ -68,7 +69,6 @@
             @csrf
             @if ($product->canBeOrdered())
                 <button type="submit" class="product-thumb__add-to-cart add_to_cart btn" title="В корзину" :class="{in_cart: $store.cart.has({{ $product->id }})}"><x-cart-button-label :product="$product" /></button>
-                <a href="{{ route('quick-order.create', $product) }}" class="product-thumb__quick-order quick-order btn" title="Быстрый заказ" aria-label="Быстрый заказ" @click.prevent="$store.modal.open($el.href, 'Быстрый заказ')"><i class="far fa-paper-plane"></i><span>Быстрый заказ</span></a>
             @else
                 <x-delivery-inquiry :product="$product" />
             @endif

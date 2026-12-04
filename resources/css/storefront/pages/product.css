@@ -17,7 +17,13 @@
 .product-page__trade-in input {flex-shrink: 0; width: 22px; height: 22px; margin: 0; accent-color: #333; cursor: pointer}
 .product-page .product-page__cart {display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 20px}
 .product-page .product-page__add-to-cart {width: 100%; margin: 0}
-.product-page .product-page__add-to-cart:hover {border-color: #505050; background: #505050; color: #fff}
+.product-page .product-page__add-to-cart.in_cart,
+.product-page .product-page__add-to-cart:focus,
+.product-page .product-page__add-to-cart:active,
+.product-page .product-page__add-to-cart.in_cart:focus,
+.product-page .product-page__add-to-cart.in_cart:active {border-color: #333; background: #333; color: #fff}
+.product-page .product-page__add-to-cart:hover,
+.product-page .product-page__add-to-cart.in_cart:hover {border-color: #505050; background: #505050; color: #fff}
 .product-page .product-page__add-to-cart:focus-visible {outline: 2px solid #333; outline-offset: 3px}
 .product-data__item--manufacturer {gap: 6px}
 .product-data__item--manufacturer .product-data__item-div {width: auto; min-width: 0}

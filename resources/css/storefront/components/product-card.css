@@ -68,11 +68,6 @@
 .product-thumb__cart .delivery-inquiry:hover,
 .product-thumb__cart .delivery-inquiry:focus-visible {border-color: currentColor; background: #f5f5f5}
 
-@media (min-width: 768px) {
-    /* Две строки штатных кнопок: 32 + 15 + 32. */
-    :is(.grid-view, .uni-module) .product-thumb__cart:has(.delivery-inquiry) {min-height: 79px; align-content: flex-start; align-items: flex-start}
-}
-
 @media (max-width: 1180px) {
     :is(.grid-view, .uni-module) .product-thumb__attribute {
         display: flex !important;
@@ -101,34 +96,16 @@
     }
 }
 
-.product-trade-in {position: relative; display: inline-block; max-width: 100%; margin: 0; cursor: pointer}
-.product-trade-in input {position: absolute; width: 1px; height: 1px; opacity: 0}
-.product-trade-in__button {
-    display: inline-flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 2px 4px;
-    max-width: 100%;
-    min-height: 36px;
-    padding: 4px 10px;
-    border: 1px solid #c82a00;
-    border-radius: 7px;
-    background: #fff;
-    color: #333;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 16px;
-}
-.product-trade-in__price {color: #c82a00; font-weight: 700}
-.product-trade-in input:checked + .product-trade-in__button {color: #fff; background: #c82a00}
-.product-trade-in input:checked + .product-trade-in__button .product-trade-in__price {color: inherit}
-.product-trade-in input:focus-visible + .product-trade-in__button {outline: var(--store-focus-ring); outline-offset: var(--store-focus-offset)}
-@media (max-width: 767px) {
-    :is(.grid-view, .uni-module) .product-trade-in__button {gap: 4px; flex-wrap: nowrap; padding: 5px 10px; white-space: nowrap}
-    :is(.grid-view, .uni-module) .product-trade-in__button i {display: none}
-}
+.product-trade-in {display: flex; align-items: center; gap: 8px; max-width: 100%; margin: 0; color: #333; font-size: 12px; font-weight: 400; line-height: 1.4; cursor: pointer}
+.product-trade-in input {flex-shrink: 0; width: 22px; height: 22px; margin: 0; accent-color: #333; cursor: pointer}
+.product-thumb__cart .product-thumb__add-to-cart.in_cart,
+.product-thumb__cart .product-thumb__add-to-cart:focus,
+.product-thumb__cart .product-thumb__add-to-cart:active,
+.product-thumb__cart .product-thumb__add-to-cart.in_cart:focus,
+.product-thumb__cart .product-thumb__add-to-cart.in_cart:active {background: #333; color: #fff}
+.product-thumb__cart .product-thumb__add-to-cart:hover,
+.product-thumb__cart .product-thumb__add-to-cart.in_cart:hover {background: #505050; color: #fff}
 @media (max-width: 360px) {
-    :is(.grid-view, .uni-module) .product-trade-in__button {column-gap: 2px}
     :is(.grid-view, .uni-module) .product-thumb__price {min-height: 44px}
 }
 .product-thumb__cart button:is(.product-thumb__wishlist, .product-thumb__compare) {
