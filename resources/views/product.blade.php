@@ -224,6 +224,7 @@
                             @if ($specifications->isNotEmpty())
                                 <li :class="{active: tab === 'specification'}"><a href="#tab-specification" @click.prevent="tab = 'specification'">Характеристики</a></li>
                             @endif
+                            <li :class="{active: tab === 'pickup'}"><a href="#tab-pickup" @click.prevent="tab = 'pickup'">Самовывоз и доставка</a></li>
                             <li :class="{active: tab === 'question'}"><a href="#tab-question" class="tab-question" @click.prevent="tab = 'question'">Вопрос-ответ</a></li>
                         </ul>
                         <div class="tab-content">
@@ -252,6 +253,27 @@
                                 <div class="question-info">
                                     <p>Есть вопрос о товаре? Напишите — мы перезвоним и ответим.</p>
                                     <a href="{{ route('product-question.create', $product) }}" class="btn btn-sm btn-primary" @click.prevent="$store.modal.open($el.href, 'Задать вопрос')">Задать вопрос</a>
+                                </div>
+                            </div>
+                            <div class="tab-pane" :class="{active: tab === 'pickup'}" id="tab-pickup">
+                                <div class="product-delivery">
+                                    @include('home.contacts', ['location' => 'product_pickup', 'showMap' => false, 'title' => 'Самовывоз'])
+                                    <section class="product-delivery__details" aria-labelledby="product-delivery-title">
+                                        <h2 id="product-delivery-title">Доставка по Уфе</h2>
+                                        @if ($product->is_pickup_only)
+                                            <p>Этот товар доступен только самовывозом из магазина.</p>
+                                        @else
+                                            <ul>
+                                                <li>Бесплатно в большинстве районов Уфы; стоимость зависит от адреса.</li>
+                                                <li>Время доставки согласуем при подтверждении заказа.</li>
+                                                <li>Оплата курьеру при получении: наличными или по QR-коду.</li>
+                                                @if ($product->canBeOrdered() && $product->hasTradeIn())
+                                                    <li>Старый аккумулятор можно сдать курьеру по программе трейд-ин.</li>
+                                                @endif
+                                            </ul>
+                                            <a href="{{ route('page.show', ['page' => 'dostavka-i-oplata']) }}">Подробнее о доставке и оплате</a>
+                                        @endif
+                                    </section>
                                 </div>
                             </div>
                         </div>
