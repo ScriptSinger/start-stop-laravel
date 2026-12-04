@@ -94,6 +94,10 @@ header .header-action > [class$="__total-items"] {top: 2px; bottom: auto; right:
 .fly-block__scrollup {background: var(--btn-primary-bg); box-shadow: 0 2px 8px rgba(0 0 0 / .3)}
 .fly-block__scrollup:hover {background: var(--btn-primary-bg-hover)}
 .fly-block__scrollup {border:0}
+@media (min-width: 992px) {
+    .fly-block--above-chat {bottom: 160px}
+    .fly-block--above-chat .fly-block__scrollup {width: 65px; height: 65px; margin: 0; font-size: var(--store-icon-size)}
+}
 .footer__column-toggle {width:100%; border:0; padding:0; background:transparent; text-align:left}
 .footer__column-toggle[aria-expanded="true"] .fa-chevron-down {transform:rotate(180deg)}
 .uni-alert {
@@ -116,6 +120,20 @@ header .header-action > [class$="__total-items"] {top: 2px; bottom: auto; right:
 .uni-alert .uni-alert__close {display: flex; flex: 0 0 36px; align-items: center; justify-content: center; width: 36px; height: 36px; margin: -8px -8px -8px 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #555; font-size: 16px}
 .uni-alert .uni-alert__close:hover {background: #f2f2f2; color: #222}
 .uni-alert .uni-alert__close:focus-visible {outline: 2px solid #333 !important; outline-offset: 2px}
+@media (max-width: 991px) {
+    .snackbar-stack {position: fixed; top: auto; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); left: 12px; width: auto; max-width: 420px; margin: 0 auto; padding: 0; border: 0; background: transparent; overflow: visible}
+    .snackbar-stack:popover-open {display: grid; gap: 8px}
+    .uni-alert.uni-alert--snackbar {position: static; width: 100%; max-width: none; margin: 0; padding: 10px 12px 10px 16px; align-items: center; gap: 8px; border: 0; border-radius: 8px; background: #333; color: #fff; font-size: 13px; line-height: 1.4; animation: snackbar-enter 200ms ease-out}
+    .uni-alert--snackbar .uni-alert__action {flex: 0 0 auto; padding: 6px 8px; border-radius: 4px; color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap}
+    .uni-alert--snackbar .uni-alert__action:hover {background: #505050; color: #fff; text-decoration: none}
+    .uni-alert--snackbar .uni-alert__action:focus-visible {outline: 2px solid #fff; outline-offset: 3px}
+    .uni-alert.uni-alert--snackbar .uni-alert__close {flex-basis: 36px; margin: 0 -4px 0 0; color: #d1d5db}
+    .uni-alert.uni-alert--snackbar .uni-alert__close:hover {background: #555; color: #fff}
+    .uni-alert.uni-alert--snackbar .uni-alert__close:focus-visible {outline-color: #fff !important}
+}
+@keyframes snackbar-enter {from {opacity: 0; transform: translateY(10px)} to {opacity: 1; transform: translateY(0)}}
+@media (min-width: 992px) {.snackbar-stack {display: none}}
+@media (prefers-reduced-motion: reduce) {.uni-alert.uni-alert--snackbar {animation: none}}
 
 /* Карта API требует собственной высоты контейнера. */
 [data-yandex-map] {height: 400px; background: #eee; border-radius: 15px; overflow: hidden}
@@ -149,6 +167,7 @@ header .header-action > [class$="__total-items"] {top: 2px; bottom: auto; right:
 /* Нижняя навигация на телефонах и планшетах. */
 .mobile-navigation {display: none}
 @media (max-width: 991px) {
+    html.jivo-chat-minimized jdiv {visibility: hidden !important}
     body {padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px))}
     .mobile-navigation {position: fixed; z-index: 1040; left: 0; right: 0; bottom: 0; display: flex; padding: 0 4px env(safe-area-inset-bottom, 0px); background: #fff; border-top: 1px solid #ddd; box-shadow: 0 -2px 10px rgba(0,0,0,.08)}
     .mobile-navigation__item {flex: 1 1 0; min-width: 0; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; color: #333; font-size: 11px; line-height: 14px; text-decoration: none}

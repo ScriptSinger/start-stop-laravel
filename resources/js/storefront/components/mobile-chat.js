@@ -1,0 +1,103 @@
+import Alpine from 'alpinejs';
+
+const WELCOME_DELAY_MS = 30000;
+const MOBILE_PRELOAD_DELAY_MS = 5000;
+
+export default () => ({
+    loading: false,
+    unread: 0,
+    ready: false,
+    pending: null,
+    welcomeTimer: null,
+    requested: false,
+
+    init() {
+        document.documentElement.classList.add('jivo-chat-minimized');
+        let startedAt = Date.now();
+        let welcomeSeen = false;
+        try {
+            welcomeSeen = sessionStorage.getItem('jivo-welcome-seen') === '1';
+            startedAt = Number(sessionStorage.getItem('jivo-welcome-started')) || startedAt;
+            sessionStorage.setItem('jivo-welcome-started', String(startedAt));
+        } catch {
+            // При недоступном хранилище таймер действует только на текущей странице.
+        }
+        if (!welcomeSeen) {
+            this.welcomeTimer = setTimeout(() => { this.unread = Math.max(this.unread, 1); }, Math.max(0, WELCOME_DELAY_MS - (Date.now() - startedAt)));
+        }
+
+        window.jivo_onOpen = () => {
+            if (window.matchMedia('(max-width: 991px)').matches && !this.requested) {
+                window.jivo_api?.close();
+                return;
+            }
+            document.documentElement.classList.remove('jivo-chat-minimized');
+            clearTimeout(this.welcomeTimer);
+            this.unread = 0;
+            try {
+                sessionStorage.setItem('jivo-welcome-seen', '1');
+            } catch {
+                // Состояние остаётся в памяти текущей страницы.
+            }
+        };
+        window.jivo_onClose = () => {
+            this.requested = false;
+            document.documentElement.classList.add('jivo-chat-minimized');
+        };
+        window.jivo_onMessageReceived = () => {
+            this.unread = window.jivo_api?.getUnreadMessagesCount?.() ?? this.unread + 1;
+        };
+        if (window.matchMedia('(min-width: 992px)').matches) {
+            this.load().catch(() => {});
+        } else {
+            setTimeout(() => this.load().catch(() => {}), MOBILE_PRELOAD_DELAY_MS);
+        }
+    },
+
+    load() {
+        if (this.ready) return Promise.resolve();
+        if (this.pending) return this.pending;
+
+        this.pending = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            const fail = () => {
+                clearTimeout(timer);
+                script.remove();
+                reject(new Error('Chat failed to load'));
+            };
+            const timer = setTimeout(fail, 15000);
+            window.jivo_onLoadCallback = () => {
+                clearTimeout(timer);
+                this.ready = true;
+                this.unread = window.jivo_api?.getUnreadMessagesCount?.() ?? 0;
+                resolve();
+            };
+            script.src = `https://code.jivo.ru/widget/${encodeURIComponent(this.$el.dataset.widgetId)}`;
+            script.async = true;
+            script.onerror = fail;
+            document.body.appendChild(script);
+        }).catch((error) => {
+            this.pending = null;
+            throw error;
+        });
+        return this.pending;
+    },
+
+    async open() {
+        if (this.loading) return;
+        this.loading = true;
+        try {
+            await this.load();
+            this.requested = true;
+            document.documentElement.classList.remove('jivo-chat-minimized');
+            const result = window.jivo_api.open({start: 'menu'});
+            if (result?.result === 'fail') throw new Error('Chat could not open');
+        } catch {
+            this.requested = false;
+            document.documentElement.classList.add('jivo-chat-minimized');
+            Alpine.store('alerts').show('danger', 'Не удалось открыть чат. Пожалуйста, позвоните нам.');
+        } finally {
+            this.loading = false;
+        }
+    },
+});

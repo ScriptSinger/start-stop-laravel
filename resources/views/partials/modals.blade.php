@@ -27,9 +27,23 @@
 </dialog>
 
 <template x-if="$store.alerts.current">
-    <div class="uni-alert" popover="manual" x-init="$el.showPopover()" :class="'alert-' + $store.alerts.current.type" role="alert">
+    <div class="uni-alert" popover="manual" x-init="$el.showPopover()" :class="'alert-' + $store.alerts.current.type" :role="$store.alerts.current.type === 'danger' ? 'alert' : 'status'">
         <i class="uni-alert__icon fa" :class="$store.alerts.current.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'" aria-hidden="true"></i>
         <div class="uni-alert__message" x-text="$store.alerts.current.message"></div>
         <button type="button" class="uni-alert__close" aria-label="Закрыть уведомление" @click="$store.alerts.hide()"><i class="fas fa-times" aria-hidden="true"></i></button>
+    </div>
+</template>
+
+<template x-if="$store.alerts.snackbars.wishlist || $store.alerts.snackbars.compare">
+    <div class="snackbar-stack" popover="manual" x-init="$el.showPopover()">
+        @foreach (['compare', 'wishlist'] as $list)
+            <template x-if="$store.alerts.snackbars.{{ $list }}">
+                <div class="uni-alert uni-alert--snackbar" role="status">
+                    <div class="uni-alert__message" x-text="$store.alerts.snackbars.{{ $list }}.message"></div>
+                    <a class="uni-alert__action" :href="$store.alerts.snackbars.{{ $list }}.href">Открыть</a>
+                    <button type="button" class="uni-alert__close" aria-label="Закрыть уведомление" @click="$store.alerts.hideSnackbar('{{ $list }}')"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </div>
+            </template>
+        @endforeach
     </div>
 </template>

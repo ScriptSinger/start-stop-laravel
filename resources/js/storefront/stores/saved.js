@@ -6,10 +6,13 @@
 import Alpine from 'alpinejs';
 import { postJson } from '../utils';
 
+let savedQueue = Promise.resolve();
+
 export default {
     wishlist: 0,
     compare: 0,
     ids: {wishlist: [], compare: []},
+    pending: {},
 
     init() {
         const data = document.querySelector('[data-saved-counts]')?.dataset ?? {};
@@ -26,16 +29,38 @@ export default {
         return this.ids[list].includes(productId);
     },
 
+    isPending(list, productId) {
+        return Boolean(this.pending[`${list}:${productId}`]);
+    },
+
     async toggle(list, productId, button) {
+        const key = `${list}:${productId}`;
+        if (this.pending[key]) return;
+        this.pending[key] = true;
+
+        const operation = savedQueue.then(async () => {
+            const removing = this.has(list, productId);
+            const body = removing ? {_method: 'DELETE'} : {};
+            return postJson(button.getAttribute('formaction'), body);
+        });
+        savedQueue = operation.catch(() => {});
+
         try {
-            const body = this.has(list, productId) ? {_method: 'DELETE'} : {};
-            const json = await postJson(button.getAttribute('formaction'), body);
+            const json = await operation;
 
             this[list] = json.count;
             this.ids[list] = json.ids;
-            Alpine.store('alerts').show('success', json.message);
+            if (window.matchMedia('(max-width: 991px)').matches) {
+                const message = `${list === 'compare' ? 'В сравнении' : 'В избранном'}: ${json.count}`;
+                const data = document.querySelector('[data-saved-counts]')?.dataset ?? {};
+                Alpine.store('alerts').showSnackbar(list, message, list === 'compare' ? data.compareUrl : data.wishlistUrl);
+            } else {
+                Alpine.store('alerts').show('success', json.message);
+            }
         } catch {
             Alpine.store('alerts').show('danger', 'Не получилось. Попробуйте ещё раз.');
+        } finally {
+            delete this.pending[key];
         }
     },
 };

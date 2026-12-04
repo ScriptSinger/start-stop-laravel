@@ -15,15 +15,18 @@
                 @if ($products->isEmpty())
                     <div class="div-text-empty">В избранном пока нет товаров.</div>
                 @else
-                    <div class="products-block row row-flex">
+                    <div class="div-text-empty" x-show="$store.saved.wishlist === 0" x-cloak>В избранном пока нет товаров.</div>
+                    <div class="products-block wishlist-products row row-flex">
                         @foreach ($products as $product)
-                            <div class="product-layout product-grid grid-view col-sm-6 col-md-4 col-lg-3 col-xxl-5">
+                            <div class="product-layout product-grid grid-view col-sm-6 col-md-4 col-lg-3 col-xxl-5" x-show="$store.saved.has('wishlist', {{ $product->id }})">
                                 @include('partials.product-card', ['product' => $product])
-                                <form method="post" action="{{ route('wishlist.destroy', $product) }}" class="wishlist__remove text-center">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-link btn-sm"><i class="far fa-trash-alt"></i> Удалить из избранного</button>
-                                </form>
+                                <noscript>
+                                    <form method="post" action="{{ route('wishlist.destroy', $product) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-link btn-sm">Удалить из избранного</button>
+                                    </form>
+                                </noscript>
                             </div>
                         @endforeach
                     </div>

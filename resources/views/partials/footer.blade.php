@@ -65,7 +65,7 @@
 </footer>
 {{-- Кнопка «наверх» (fly-block темы; закладки, сравнение и контакты в нём
      на старом сайте были выключены). --}}
-<div class="fly-block">
+<div @class(['fly-block', 'fly-block--above-chat' => config('shop.jivo_widget_id')])>
     <button type="button" class="fly-block__item fly-block__scrollup" aria-label="Наверх" title="Наверх" x-data="{visible: false}" :class="{visible}" :tabindex="visible ? 0 : -1" @scroll.window.throttle.50ms="visible = window.scrollY > 190" @click="window.scrollTo({top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})">
         <i class="fa fa-chevron-up fly-block__scrollup-icon" aria-hidden="true"></i>
     </button>

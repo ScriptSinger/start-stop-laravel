@@ -2,14 +2,11 @@
     <button type="button" class="mobile-navigation__item" aria-label="Открыть каталог" onclick="document.querySelector('header .menu-open')?.click()">
         <i class="fas fa-bars" aria-hidden="true"></i><span>Каталог</span>
     </button>
-    @if (Route::has('wishlist.index'))
-        <a class="mobile-navigation__item {{ request()->routeIs('wishlist.*') ? 'is-active' : '' }}" href="{{ route('wishlist.index') }}" @if (request()->routeIs('wishlist.*')) aria-current="page" @endif>
-            <span class="mobile-navigation__icon"><i class="far fa-heart" aria-hidden="true"></i><span class="mobile-navigation__count" x-show="$store.saved.wishlist > 0" x-cloak x-text="$store.saved.wishlist"></span></span><span>Избранное</span>
-        </a>
+    @if (config('shop.jivo_widget_id'))
+        <button type="button" class="mobile-navigation__item" x-data="mobileChat" data-widget-id="{{ config('shop.jivo_widget_id') }}" @click="open()" :disabled="loading" :aria-busy="loading" aria-label="Открыть чат с магазином" :aria-label="unread > 0 ? `Открыть чат с магазином, непрочитанных сообщений: ${unread}` : 'Открыть чат с магазином'">
+            <span class="mobile-navigation__icon"><i class="fas fa-comments" aria-hidden="true"></i><span class="mobile-navigation__count" x-show="unread > 0" x-cloak x-text="unread"></span></span><span x-text="loading ? 'Загрузка…' : 'Консультант'">Консультант</span>
+        </button>
     @endif
-    <a class="mobile-navigation__item {{ request()->routeIs('compare.*') ? 'is-active' : '' }}" href="{{ route('compare.index') }}" @if (request()->routeIs('compare.*')) aria-current="page" @endif>
-        <span class="mobile-navigation__icon"><i class="fas fa-align-right site-icon--compare" aria-hidden="true"></i><span class="mobile-navigation__count" x-show="$store.saved.compare > 0" x-cloak x-text="$store.saved.compare"></span></span><span>Сравнение</span>
-    </a>
     <a class="mobile-navigation__item {{ request()->routeIs('cart.*', 'checkout.*') ? 'is-active' : '' }}" href="{{ route('cart.index') }}" @if (request()->routeIs('cart.*', 'checkout.*')) aria-current="page" @endif>
         <span class="mobile-navigation__icon"><i class="fa fa-shopping-cart" aria-hidden="true"></i><span class="mobile-navigation__count" x-show="$store.cart.count > 0" x-cloak x-text="$store.cart.count"></span></span><span>Корзина</span>
     </a>

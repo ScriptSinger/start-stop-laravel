@@ -65,7 +65,8 @@
 
 .compare-page_empty {margin: 0}
 
-.wishlist__remove {margin: -10px 0 20px}
+.wishlist-products .product-layout {flex-direction: column; min-width: 0}
+.wishlist-products .product-thumb {flex: 1 1 auto; width: 100%}
 
 /* «Показать еще» — как в showmore-ajaxpagination.js темы. */
 .show-more {margin: 15px 0 30px; text-align: center}
