@@ -64,10 +64,6 @@ return [
     // (на старом сайте эти модули стояли только в макете «О компании»).
     'pages_with_contacts' => ['about_us'],
 
-    // Онлайн-чат JivoSite — тот же виджет, что на старом сайте. Пусто —
-    // чат не подключается (JIVO_WIDGET_ID= в .env).
-    'jivo_widget_id' => env('JIVO_WIDGET_ID', 'mtH7h7GTez'),
-
     // Счётчик Яндекс.Метрики. Вне production не подключается, чтобы локальные
     // и тестовые заходы не попадали в статистику (METRIKA_COUNTER_ID= отключает).
     'metrika_counter_id' => env('APP_ENV') === 'production'

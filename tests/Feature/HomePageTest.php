@@ -47,13 +47,10 @@ class HomePageTest extends TestCase
         $this->assertMatchesRegularExpression('#second\.png"[^>]*loading="lazy"#', $html);
     }
 
-    public function test_jivo_chat_widget_is_configurable(): void
+    public function test_jivo_chat_widget_is_not_loaded(): void
     {
         config(['shop.jivo_widget_id' => 'abc123']);
-        $this->get('/')->assertSee('<meta name="jivo-widget" content="abc123" />', false);
-
-        config(['shop.jivo_widget_id' => null]);
-        $this->get('/')->assertDontSee('jivo-widget');
+        $this->get('/')->assertDontSee('jivo-widget')->assertDontSee('code.jivo.ru');
     }
 
     public function test_metrika_counter_is_configurable(): void
