@@ -217,7 +217,8 @@
                                 <button type="button" class="product-sections__toggle" id="toggle-{{ $key }}" aria-controls="tab-{{ $key }}" :aria-expanded="tab === '{{ $key }}'" @click="toggle('{{ $key }}', $el)">
                                     {{ $label }} <i class="fas fa-chevron-down" aria-hidden="true"></i>
                                 </button>
-                                <div class="tab-pane" id="tab-{{ $key }}" :class="{active: tab === '{{ $key }}'}" :role="mobile ? 'region' : 'tabpanel'" :aria-labelledby="(mobile ? 'toggle-' : 'label-') + '{{ $key }}'">
+                                <div class="tab-pane" id="tab-{{ $key }}" :class="{active: tab === '{{ $key }}'}" :inert="tab !== '{{ $key }}'" :role="mobile ? 'region' : 'tabpanel'" :aria-labelledby="(mobile ? 'toggle-' : 'label-') + '{{ $key }}'">
+                                    <div class="product-sections__panel-clip"><div class="product-sections__panel-content">
                                     @if ($key === 'description')
                                         {!! $product->description !!}
                                     @elseif ($key === 'pickup')
@@ -265,6 +266,7 @@
                                             <a href="{{ route('product-question.create', $product) }}" class="btn btn-sm btn-primary" @click.prevent="$store.modal.open($el.href, 'Задать вопрос')">Задать вопрос</a>
                                         </div>
                                     @endif
+                                    </div></div>
                                 </div>
                             @endforeach
                         </div>
