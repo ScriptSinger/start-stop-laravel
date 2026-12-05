@@ -48,6 +48,7 @@ Alpine.store('search', search);
 Alpine.data('productSections', (keys) => ({
     tab: keys[0],
     mobile: false,
+    transitionCleanup: null,
     init() {
         const query = window.matchMedia('(max-width: 767px)');
         const sync = () => {
@@ -58,6 +59,8 @@ Alpine.data('productSections', (keys) => ({
         query.addEventListener('change', sync);
     },
     toggle(key, button) {
+        this.transitionCleanup?.();
+        const previous = this.tab;
         const opening = this.tab !== key;
         this.tab = opening ? key : null;
 
@@ -65,15 +68,35 @@ Alpine.data('productSections', (keys) => ({
 
         this.$nextTick(() => {
             if (this.tab !== key) return;
-            const bounds = button.getBoundingClientRect();
-            const navigation = document.querySelector('.mobile-navigation');
-            const navigationBounds = navigation?.getBoundingClientRect();
-            const visibleBottom = navigationBounds && navigationBounds.height > 0
-                ? Math.min(window.innerHeight, navigationBounds.top)
-                : window.innerHeight;
-            if (bounds.top < 0 || bounds.bottom > visibleBottom) {
-                button.scrollIntoView({block: 'start', behavior: 'instant'});
-            }
+            const ensureVisible = () => {
+                if (this.tab !== key) return;
+                const bounds = button.getBoundingClientRect();
+                const navigationBounds = document.querySelector('.mobile-navigation')?.getBoundingClientRect();
+                const visibleBottom = navigationBounds && navigationBounds.height > 0
+                    ? Math.min(window.innerHeight, navigationBounds.top)
+                    : window.innerHeight;
+                if (bounds.top < 0 || bounds.bottom > visibleBottom) {
+                    button.scrollIntoView({block: 'start', behavior: 'instant'});
+                }
+            };
+
+            ensureVisible();
+            const panel = previous ? document.getElementById(`tab-${previous}`) : null;
+            if (!panel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            const finish = (event) => {
+                if (event && (event.target !== panel || event.propertyName !== 'grid-template-rows')) return;
+                cleanup();
+                ensureVisible();
+            };
+            const timer = setTimeout(finish, 400);
+            const cleanup = () => {
+                clearTimeout(timer);
+                panel.removeEventListener('transitionend', finish);
+                this.transitionCleanup = null;
+            };
+            this.transitionCleanup = cleanup;
+            panel.addEventListener('transitionend', finish);
         });
     },
     navigate(event) {

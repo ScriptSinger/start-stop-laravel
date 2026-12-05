@@ -17,7 +17,7 @@ async (page) => {
         button.focus({preventScroll: true});
     });
     await target.press('Enter');
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(500);
 
     const result = await target.evaluate((button) => {
         const bounds = button.getBoundingClientRect();
@@ -30,5 +30,22 @@ async (page) => {
         };
     });
     if (!Object.values(result).every(Boolean)) throw new Error(`Аккордеон: ${JSON.stringify(result)}`);
-    return result;
+
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.setViewportSize({width: 320, height: 667});
+    await page.goto(products[0], {waitUntil: 'domcontentloaded'});
+    const reducedTarget = page.locator('#toggle-description').or(page.locator('#toggle-warranty')).first();
+    await reducedTarget.scrollIntoViewIfNeeded();
+    await reducedTarget.click();
+    await page.waitForTimeout(100);
+    const reduced = await reducedTarget.evaluate((button) => {
+        const bounds = button.getBoundingClientRect();
+        const navigation = document.querySelector('.mobile-navigation')?.getBoundingClientRect();
+        return button.getAttribute('aria-expanded') === 'true'
+            && bounds.top >= -1
+            && bounds.bottom <= (navigation?.height ? navigation.top : innerHeight) + 1;
+    });
+    await page.emulateMedia({reducedMotion: 'no-preference'});
+    if (!reduced) throw new Error('Аккордеон ушёл за экран при отключённой анимации');
+    return {...result, reducedMotionVisible: reduced};
 }
