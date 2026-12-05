@@ -1,5 +1,5 @@
 <nav class="mobile-navigation" aria-label="Основная навигация">
-    <button type="button" class="mobile-navigation__item" aria-label="Открыть меню и каталог" onclick="document.querySelector('header .menu-open')?.click()">
+    <button type="button" class="mobile-navigation__item" data-mobile-menu-open aria-label="Открыть меню и каталог" aria-controls="mobile-catalog-menu" aria-expanded="false">
         <i class="fas fa-bars" aria-hidden="true"></i><span>Меню</span>
     </button>
     @if (config('shop.jivo_widget_id'))

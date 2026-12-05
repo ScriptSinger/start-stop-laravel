@@ -197,16 +197,54 @@ export function uniMenuMobileToggle() {
 		if (!toggle) return;
 
 		toggle.classList.toggle('open');
+		if (toggle.hasAttribute('aria-expanded')) toggle.setAttribute('aria-expanded', String(toggle.classList.contains('open')));
 		toggle.nextElementSibling?.classList.toggle('in');
 	});
 
-	document.querySelectorAll('.menu-open, .menu-close').forEach((button) => {
-		button.addEventListener('click', () => {
-			document.body.classList.toggle('scroll-disabled');
-			document.querySelectorAll('.menu-wrapper').forEach((wrapper) => wrapper.classList.toggle('show'));
+	const panel = document.getElementById('mobile-catalog-menu');
+	if (!panel) return;
+	const query = window.matchMedia('(max-width: 991px)');
+	const openers = document.querySelectorAll('[data-mobile-menu-open], header .menu-open');
+	const closeButton = panel.querySelector('.menu-close');
+	let opener = null;
+	const setOpen = (open, restoreFocus = false) => {
+		panel.classList.toggle('show', open);
+		panel.inert = query.matches && !open;
+		document.body.classList.toggle('scroll-disabled', open);
+		openers.forEach((button) => button.setAttribute('aria-expanded', String(open)));
+		if (open) {
+			panel.setAttribute('role', 'dialog');
+			panel.setAttribute('aria-modal', 'true');
+			panel.setAttribute('aria-label', 'Меню и каталог');
 			document.querySelectorAll('.fly-menu__block').forEach((block) => block.classList.remove('show'));
-		});
+			closeButton?.focus();
+		} else {
+			panel.removeAttribute('role');
+			panel.removeAttribute('aria-modal');
+			panel.removeAttribute('aria-label');
+			if (restoreFocus && opener?.isConnected && opener.getClientRects().length) opener.focus();
+		}
+	};
+	openers.forEach((button) => button.addEventListener('click', () => {
+		if (!query.matches) return;
+		opener = button;
+		setOpen(true);
+	}));
+	closeButton?.addEventListener('click', () => setOpen(false, true));
+	panel.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			setOpen(false, true);
+		} else if (event.key === 'Tab') {
+			const links = [...panel.querySelectorAll('a[href], button:not([disabled])')].filter((element) => element.getClientRects().length);
+			if (!links.length) return;
+			const first = links[0], last = links[links.length - 1];
+			if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+			else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+		}
 	});
+	query.addEventListener('change', () => setOpen(false));
+	setOpen(false);
 }
 
 export function uniMenuDropdownHeight() {

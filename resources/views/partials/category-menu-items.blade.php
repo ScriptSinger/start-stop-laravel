@@ -10,7 +10,7 @@
             {{ $menuCategory->name }}
         </a>
         @if ($children !== [])
-            <span class="menu__pm menu__level-1-pm visible-xs visible-sm"><i class="fa fa-plus"></i><i class="fa fa-minus"></i></span>
+            <button type="button" class="menu__pm menu__level-1-pm visible-xs visible-sm" aria-expanded="false" aria-label="Разделы: {{ $menuCategory->name }}"><i class="fa fa-plus" aria-hidden="true"></i><i class="fa fa-minus" aria-hidden="true"></i></button>
             <div class="menu__level-2 {{ count($children) > 12 ? 'column-3' : 'column-1' }}">
                 @foreach ($children as $child)
                     <div class="menu__level-2-ul {{ count($children) > 12 ? 'col-md-4' : 'col-md-12' }}">

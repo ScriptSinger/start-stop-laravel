@@ -18,6 +18,10 @@
 /* Мобильное меню: подразделы свёрнуты, пока не нажат «+» (класс .in ставит theme/menu.js).
    Раньше это делали стили Bootstrap-collapse. */
 @media (max-width: 991px) {
+    .menu-close, .menu-open, .menu__pm {border: 0}
+    .menu-close {display: flex !important; align-items: center; justify-content: center; width: 44px; height: 100%; margin: 0 -12px 0 0; padding: 0; color: inherit; background: rgba(0, 0, 0, .05)}
+    .menu__pm {padding: 0; background: transparent}
+    .menu-close:focus-visible, .menu__pm:focus-visible {outline: 2px solid currentColor; outline-offset: -3px}
     .menu .menu__level-2:not(.in) {display: none}
 }
 
