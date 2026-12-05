@@ -48,55 +48,57 @@ Alpine.store('search', search);
 Alpine.data('productSections', (keys, initial = keys[0]) => ({
     tab: initial,
     mobile: false,
-    transitionCleanup: null,
+    transitionVersion: 0,
+    mediaQuery: null,
+    mediaQueryListener: null,
     init() {
         const query = window.matchMedia('(max-width: 767px)');
         const sync = () => {
+            this.transitionVersion++;
             this.mobile = query.matches;
             if (!this.mobile && !this.tab) this.tab = initial;
         };
+        this.mediaQuery = query;
+        this.mediaQueryListener = sync;
         sync();
         query.addEventListener('change', sync);
     },
+    destroy() {
+        this.transitionVersion++;
+        this.mediaQuery?.removeEventListener('change', this.mediaQueryListener);
+    },
     toggle(key, button) {
-        this.transitionCleanup?.();
+        const version = ++this.transitionVersion;
+        const container = button.closest('.product-sections');
         const previous = this.tab;
         const opening = this.tab !== key;
         this.tab = opening ? key : null;
 
         if (!opening) return;
 
-        this.$nextTick(() => {
-            if (this.tab !== key) return;
+        this.$nextTick(async () => {
+            if (this.tab !== key || version !== this.transitionVersion) return;
+            const panel = previous ? container?.querySelector(`[data-section-panel="${CSS.escape(previous)}"]`) : null;
+            if (panel) {
+                panel.getBoundingClientRect();
+                await new Promise((resolve) => requestAnimationFrame(resolve));
+                await new Promise((resolve) => requestAnimationFrame(resolve));
+                await Promise.allSettled(panel.getAnimations().map((animation) => animation.finished));
+            }
+            if (this.tab !== key || version !== this.transitionVersion || !this.mobile) return;
             const ensureVisible = () => {
-                if (this.tab !== key) return;
                 const bounds = button.getBoundingClientRect();
-                const navigationBounds = document.querySelector('.mobile-navigation')?.getBoundingClientRect();
-                const visibleBottom = navigationBounds && navigationBounds.height > 0
-                    ? Math.min(window.innerHeight, navigationBounds.top)
-                    : window.innerHeight;
+                const bottomInset = parseFloat(getComputedStyle(container).scrollPaddingBottom) || 0;
+                const visibleBottom = window.innerHeight - bottomInset;
                 if (bounds.top < 0 || bounds.bottom > visibleBottom) {
-                    button.scrollIntoView({block: 'start', behavior: 'instant'});
+                    window.scrollBy({
+                        top: bounds.top - 16,
+                        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                    });
                 }
             };
 
             ensureVisible();
-            const panel = previous ? document.getElementById(`tab-${previous}`) : null;
-            if (!panel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-            const finish = (event) => {
-                if (event && (event.target !== panel || event.propertyName !== 'grid-template-rows')) return;
-                cleanup();
-                ensureVisible();
-            };
-            const timer = setTimeout(finish, 400);
-            const cleanup = () => {
-                clearTimeout(timer);
-                panel.removeEventListener('transitionend', finish);
-                this.transitionCleanup = null;
-            };
-            this.transitionCleanup = cleanup;
-            panel.addEventListener('transitionend', finish);
         });
     },
     navigate(event) {
@@ -110,7 +112,7 @@ Alpine.data('productSections', (keys, initial = keys[0]) => ({
         if (next === undefined) return;
         event.preventDefault();
         this.tab = keys[next];
-        document.getElementById('label-' + this.tab).focus();
+        event.currentTarget.closest('.product-sections')?.querySelector(`[data-section-tab="${CSS.escape(this.tab)}"]`)?.focus();
     },
 }));
 

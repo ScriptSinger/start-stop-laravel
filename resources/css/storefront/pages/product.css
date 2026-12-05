@@ -112,6 +112,7 @@
 .product-delivery__trade {display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; color: #111827; font-weight: 600}
 .product-delivery__trade i {color: #c82a00}
 @media (max-width: 767px) {
+    .product-sections {scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px))}
     .product-sections .product-page-tabs {display: none}
     .product-sections .tab-content {border-radius: 8px; overflow: clip}
     .product-sections .product-sections__toggle {display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; border: 0; border-top: 1px solid var(--section-line); background: #ececec; text-align: left}

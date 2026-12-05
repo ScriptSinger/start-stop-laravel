@@ -196,7 +196,7 @@
                         <ul class="product-page-tabs site-nav-tabs nav nav-tabs" role="tablist" aria-label="Информация о товаре" @keydown="navigate($event)">
                             @foreach ($sections as $key => $label)
                                 <li role="presentation" :class="{active: tab === '{{ $key }}'}">
-                                    <a id="label-{{ $key }}" href="#tab-{{ $key }}" role="tab" aria-controls="tab-{{ $key }}" :aria-selected="tab === '{{ $key }}'" :tabindex="tab === '{{ $key }}' ? 0 : -1" @click.prevent="tab = '{{ $key }}'">{{ $label }}</a>
+                                    <a id="label-{{ $key }}" data-section-tab="{{ $key }}" href="#tab-{{ $key }}" role="tab" aria-controls="tab-{{ $key }}" :aria-selected="tab === '{{ $key }}'" :tabindex="tab === '{{ $key }}' ? 0 : -1" @click.prevent="tab = '{{ $key }}'">{{ $label }}</a>
                                 </li>
                             @endforeach
                         </ul>
@@ -205,7 +205,7 @@
                                 <button type="button" class="product-sections__toggle" id="toggle-{{ $key }}" aria-controls="tab-{{ $key }}" :aria-expanded="tab === '{{ $key }}'" @click="toggle('{{ $key }}', $el)">
                                     {{ $label }} <i class="fas fa-chevron-down" aria-hidden="true"></i>
                                 </button>
-                                <div class="tab-pane" id="tab-{{ $key }}" :class="{active: tab === '{{ $key }}'}" :inert="tab !== '{{ $key }}'" :role="mobile ? 'region' : 'tabpanel'" :aria-labelledby="(mobile ? 'toggle-' : 'label-') + '{{ $key }}'">
+                                <div class="tab-pane" id="tab-{{ $key }}" data-section-panel="{{ $key }}" :class="{active: tab === '{{ $key }}'}" :inert="tab !== '{{ $key }}'" :role="mobile ? 'region' : 'tabpanel'" :aria-labelledby="(mobile ? 'toggle-' : 'label-') + '{{ $key }}'">
                                     <div class="product-sections__panel-clip"><div class="product-sections__panel-content">
                                     @if ($key === 'description')
                                         {!! $product->description !!}

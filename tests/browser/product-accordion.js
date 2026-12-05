@@ -8,7 +8,7 @@ async (page) => {
 
     await page.goto(products[0], {waitUntil: 'domcontentloaded'});
     const pickup = page.locator('#toggle-pickup');
-    const target = page.locator('#toggle-description').or(page.locator('#toggle-warranty')).first();
+    const target = page.locator('#toggle-question');
     await pickup.waitFor({state: 'visible'});
     await target.waitFor({state: 'attached'});
     if (await pickup.getAttribute('aria-expanded') !== 'true') await pickup.click();
@@ -17,7 +17,7 @@ async (page) => {
         button.focus({preventScroll: true});
     });
     await target.press('Enter');
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1200);
 
     const result = await target.evaluate((button) => {
         const bounds = button.getBoundingClientRect();
@@ -30,6 +30,19 @@ async (page) => {
         };
     });
     if (!Object.values(result).every(Boolean)) throw new Error(`Аккордеон: ${JSON.stringify(result)}`);
+
+    await page.evaluate(() => {
+        document.querySelector('#toggle-pickup').click();
+        document.querySelector('#toggle-warranty').click();
+        document.querySelector('#toggle-question').click();
+    });
+    await page.waitForTimeout(600);
+    if (await target.getAttribute('aria-expanded') !== 'true') throw new Error('Быстрое переключение изменило последний выбранный раздел');
+    await pickup.click();
+    await target.evaluate((button) => button.click());
+    await page.setViewportSize({width: 1024, height: 768});
+    await page.waitForTimeout(500);
+    if (await page.locator('#label-question').getAttribute('aria-selected') !== 'true') throw new Error('Выбранный раздел потерян при смене размера');
 
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.setViewportSize({width: 320, height: 667});
