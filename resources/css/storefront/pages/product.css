@@ -37,7 +37,8 @@
 .product-delivery .home-contacts, .product-delivery__details {border: 1px solid #e5e7eb; border-radius: 12px; background: #f9fafb}
 .product-delivery .home-contacts {display: block; margin: 0}
 .product-delivery__details {padding: 36px 40px}
-.product-delivery__details h2 {margin: 0 0 20px; font-size: 26px; font-weight: 700}
+.product-delivery__details h2 {margin: 0 0 20px; font-size: 26px; font-weight: 700; line-height: 1.25}
+.product-delivery .home-contacts__route-label {font-size: 14px}
 .product-delivery__steps {display: grid; gap: 0; margin: 0 0 22px; padding: 0; list-style: none}
 .product-delivery__steps li {position: relative; display: flex; gap: 14px; padding: 0 0 20px; line-height: 1.45}
 .product-delivery__steps li:not(:last-child)::before {position: absolute; top: 38px; bottom: 0; left: 18px; width: 1px; background: #d1d5db; content: ''}
