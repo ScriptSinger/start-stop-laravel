@@ -73,6 +73,7 @@ export default () => ({
     markWelcomeSeen() {
         this.welcomeSeen = true;
         this.unread = 0;
+        document.documentElement.classList.remove('jivo-chat-reminder');
         try {
             sessionStorage.setItem('jivo-welcome-seen', '1');
         } catch {
@@ -84,6 +85,7 @@ export default () => ({
         if (!this.ready) return;
         const count = window.jivo_api?.getUnreadMessagesCount?.();
         if (typeof count === 'number' && Number.isFinite(count)) this.unread = Math.max(0, count);
+        document.documentElement.classList.toggle('jivo-chat-reminder', !this.welcomeSeen && this.unread === 0);
     },
 
     load() {

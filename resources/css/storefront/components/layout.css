@@ -168,6 +168,12 @@ header .header-action__icon > [class$="__total-items"] {top: -5px; right: -7px; 
 
 /* Нижняя навигация на телефонах и планшетах. */
 .mobile-navigation {display: none}
+/* Jivo renders its own badge inside the desktop launcher. */
+@media (min-width: 992px) {
+    .__jivoDesktopButton [class*="badge__"] {background: #fff !important; color: #a92800 !important; border: 1px solid #a92800; box-sizing: border-box}
+    .__jivoDesktopButton [class*="badge__"] [class*="text__"] {color: #a92800 !important}
+    html.jivo-chat-reminder .__jivoDesktopButton:not(:has([class*="badge__"][class*="__show__"])) > [class*="button__"]::after {content: '1'; position: absolute; top: -2px; right: 0; z-index: 1; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border: 1px solid #a92800; border-radius: 999px; background: #fff; color: #a92800; font: 600 12px/1 Arial, sans-serif; box-sizing: border-box; pointer-events: none}
+}
 @media (max-width: 991px) {
     /* Jivo injects its own launcher; keep this compatibility rule browser-tested. */
     html.jivo-chat-minimized body > jdiv,
