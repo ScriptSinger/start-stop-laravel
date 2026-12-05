@@ -125,11 +125,31 @@
                     <nav id="menu" class="menu menu1">
                         <div class="menu__header">
                             <i class="menu__header-icon fa fa-fw fa-bars hidden-xs hidden-sm"></i>
-                            <span class="menu__header-title">Каталог</span>
+                            <span class="menu__header-title"><span class="hidden-xs hidden-sm">Каталог</span><span class="visible-xs-inline visible-sm-inline">Меню и каталог</span></span>
                             <i class="menu-close menu__header-icon fas fa-times visible-xs visible-sm"></i>
                         </div>
                         <ul class="menu__collapse main-menu__collapse">
                             @include('partials.category-menu-items')
+                            <li class="mobile-site-menu visible-xs visible-sm">
+                                <span class="mobile-site-menu__heading">Разделы сайта</span>
+                                <a href="{{ route('parts') }}" @if (request()->routeIs('parts')) aria-current="page" @endif>Автозапчасти</a>
+                                @foreach ($mainMenu as $item)
+                                    @if ($item->href() === route('contact'))
+                                        <a href="{{ route('business') }}" @if (url()->current() === route('business')) aria-current="page" @endif>Для организаций</a>
+                                    @endif
+                                    @if ($item->href())
+                                        <a href="{{ $item->href() }}" @if (url()->current() === strtok($item->href(), '?')) aria-current="page" @endif>{{ $item->title }}</a>
+                                    @else
+                                        <span class="mobile-site-menu__subheading">{{ $item->title }}</span>
+                                    @endif
+                                    @foreach ($item->children as $child)
+                                        <a href="{{ $child->href() }}">{{ $child->title }}</a>
+                                    @endforeach
+                                @endforeach
+                                @if (! $mainMenu->contains(fn ($item) => $item->href() === route('contact')))
+                                    <a href="{{ route('business') }}" @if (url()->current() === route('business')) aria-current="page" @endif>Для организаций</a>
+                                @endif
+                            </li>
                         </ul>
                     </nav>
                 </div>
@@ -174,38 +194,6 @@
                 </div>
             </div>
             <div id="search2" class="visible-xs visible-sm">@include('partials.search-form')<a class="btn btn-primary header-pick header-pick--mobile" href="{{ route('car-landing.index') }}"><i class="fas fa-car-battery" aria-hidden="true"></i>Подбор по авто</a></div>
-            <div class="business-mobile-nav visible-xs visible-sm">
-                <details class="business-mobile-nav__menu">
-                    <summary><span>Меню</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                    <nav aria-label="Разделы сайта">
-                        @auth
-                            <a href="{{ route('account.orders') }}"><i class="fas fa-clipboard-list" aria-hidden="true"></i>История заказов</a>
-                        @endauth
-                        <span class="business-mobile-nav__heading">Разделы сайта</span>
-                        <a href="{{ route('parts') }}" @class(['is-active' => request()->routeIs('parts')]) @if (request()->routeIs('parts')) aria-current="page" @endif>Автозапчасти</a>
-                        @foreach ($mainMenu as $item)
-                            @if ($item->href() === route('contact'))
-                                <a href="{{ route('business') }}" @class(['is-active' => url()->current() === route('business')])>Для организаций</a>
-                            @endif
-                            @if ($item->href())
-                                <a href="{{ $item->href() }}" @class(['is-active' => url()->current() === strtok($item->href(), '?')])>{{ $item->title }}</a>
-                            @else
-                                <span class="business-mobile-nav__heading">{{ $item->title }}</span>
-                            @endif
-                            @foreach ($item->children as $child)
-                                <a href="{{ $child->href() }}">{{ $child->title }}</a>
-                            @endforeach
-                        @endforeach
-                        @if (! $mainMenu->contains(fn ($item) => $item->href() === route('contact')))
-                            <a href="{{ route('business') }}" @class(['is-active' => url()->current() === route('business')])>Для организаций</a>
-                        @endif
-                        <span class="business-mobile-nav__heading">Информация</span>
-                        @foreach ($topLinks as $link)
-                            <a href="{{ $link->href() }}">{{ $link->title }}</a>
-                        @endforeach
-                    </nav>
-                </details>
-            </div>
         </div>
     </div>
 </header>

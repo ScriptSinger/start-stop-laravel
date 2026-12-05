@@ -37,22 +37,13 @@
 .header-phones__social .fa-telegram-plane {color: #229ed9}
 .header-phones__social .fa-whatsapp {color: #25a855}
 
-/* Быстрый переход для организаций рядом с мобильным поиском. */
-.business-mobile-nav {clear: both; padding: 0 10px; margin-top: 10px}
-.business-mobile-nav a {display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 15px; background: var(--menu-right-bg); font-size: 14px; font-weight: 600}
-.business-mobile-nav {position: relative}
-.business-mobile-nav__menu {position: relative; z-index: 99}
-.business-mobile-nav__menu summary {display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0 15px; border: 0; cursor: pointer; font-weight: 600; background: var(--menu-right-bg); pointer-events: auto; list-style: none}
-.business-mobile-nav__menu summary::-webkit-details-marker {display: none}
-.business-mobile-nav__menu summary:focus-visible {outline: 2px solid var(--btn-primary-bg); outline-offset: -2px}
-.business-mobile-nav__menu[open] summary {color: var(--a-c-hover)}
-.business-mobile-nav__menu summary i {font-size: 12px; transition: transform .15s}
-.business-mobile-nav__menu[open] summary i {transform: rotate(180deg)}
-.business-mobile-nav__menu nav {position: absolute; top: 100%; left: 0; right: 0; max-height: 60vh; overflow-y: auto; background: #fff; border: 1px solid #ddd; box-shadow: 0 6px 12px rgba(0, 0, 0, .15); pointer-events: auto}
-.business-mobile-nav__menu nav a {padding-left: 14px; padding-right: 14px; background: #fff; border-bottom: 1px solid #eee}
-.business-mobile-nav__heading {display: block; padding: 12px 14px 4px; color: #777; font-size: 13px}
-.business-mobile-nav a:hover {color: var(--a-c-hover)}
-.business-mobile-nav a:focus-visible {outline: 2px solid var(--btn-primary-bg); outline-offset: 2px}
+@media (max-width: 991px) {
+    .mobile-site-menu {margin-top: 12px; padding-top: 8px; border-top: 1px solid #ddd; list-style: none}
+    .mobile-site-menu__heading, .mobile-site-menu__subheading {display: block; padding: 12px 15px 6px; color: #777; font-size: 13px; font-weight: 600}
+    .mobile-site-menu a {display: flex; align-items: center; min-height: 46px; padding: 0 15px; color: var(--menu-main-level-1-c); font-weight: 500}
+    .mobile-site-menu a[aria-current="page"] {color: var(--btn-primary-bg); font-weight: 700}
+    .mobile-site-menu a:focus-visible {outline: 2px solid var(--btn-primary-bg); outline-offset: -3px}
+}
 
 /* Всплывающее уведомление: одно за раз, под шапкой браузера. */
 /* popover: в верхнем слое, поэтому уведомление видно и над открытым <dialog>. */

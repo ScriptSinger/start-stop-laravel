@@ -1,6 +1,6 @@
 <nav class="mobile-navigation" aria-label="Основная навигация">
-    <button type="button" class="mobile-navigation__item" aria-label="Открыть каталог" onclick="document.querySelector('header .menu-open')?.click()">
-        <i class="fas fa-bars" aria-hidden="true"></i><span>Каталог</span>
+    <button type="button" class="mobile-navigation__item" aria-label="Открыть меню и каталог" onclick="document.querySelector('header .menu-open')?.click()">
+        <i class="fas fa-bars" aria-hidden="true"></i><span>Меню</span>
     </button>
     @if (config('shop.jivo_widget_id'))
         <button type="button" class="mobile-navigation__item" x-data="mobileChat" data-widget-id="{{ config('shop.jivo_widget_id') }}" @click="open()" :disabled="loading" :aria-busy="loading" aria-label="Открыть чат с магазином" :aria-label="unread > 0 ? `Открыть чат с магазином, непрочитанных сообщений: ${unread}` : (badgeCount ? 'Консультант: можно задать вопрос' : 'Открыть чат с магазином')">
