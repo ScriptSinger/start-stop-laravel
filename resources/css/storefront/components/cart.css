@@ -125,6 +125,10 @@
 .pickup-facts__item:last-child {border-bottom: 0}
 .pickup-facts__icon {flex: none; width: 36px; height: 36px; margin: 0; font-size: 16px; line-height: 36px; text-align: center; color: #c82a00; background: #fbeeea; border-radius: 50%}
 .pickup-facts__title {margin: 0 0 2px; font-weight: 600}
-.pickup-route, .pickup-route.btn {display: flex; align-items: center; justify-content: center; height: var(--store-control-height, 40px); margin-bottom: 16px; padding: 0 16px; color: #c82a00; font-weight: 600; text-decoration: none; border: 1px solid #c82a00; border-radius: 6px; background: #fff; box-shadow: none}
-.pickup-route:hover, .pickup-route:focus, .pickup-route.btn:hover, .pickup-route.btn:focus {color: #fff; background: #c82a00; border-color: #c82a00}
-.pickup-route i {margin-right: 6px}
+.pickup-route {margin-bottom: 16px}
+.pickup-route__heading {margin: 0; font-weight: 600}
+.pickup-route .map-routes {display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); max-width: 348px}
+.pickup-route .map-routes a {min-width: 0; min-height: 44px; justify-content: center; padding: 8px; border-color: #d1d5db; color: #111827; white-space: nowrap}
+.pickup-route .map-routes a:hover {border-color: #c82a00; background: #f3f4f6; color: #111827}
+.pickup-route .map-routes a i {display: none}
+.pickup-route .map-routes__icon {padding: 0; background: transparent}
