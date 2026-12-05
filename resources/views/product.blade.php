@@ -211,7 +211,7 @@
                                         {!! $product->description !!}
                                     @elseif ($key === 'pickup')
                                         <div @class(['product-delivery', 'product-delivery--pickup-only' => $product->is_pickup_only])>
-                                            @include('home.contacts', ['location' => 'product_pickup', 'showMap' => false, 'showEyebrow' => false, 'showCallback' => false, 'pickupOnly' => $product->is_pickup_only, 'light' => true, 'title' => 'Самовывоз'])
+                                            @include('home.contacts', ['location' => 'product_pickup', 'showMap' => false, 'showEyebrow' => false, 'showCallback' => false, 'hideClosedStatus' => true, 'pickupOnly' => $product->is_pickup_only, 'light' => true, 'title' => 'Самовывоз'])
                                             @if (! $product->is_pickup_only)
                                             <section class="product-delivery__details" aria-labelledby="product-delivery-title">
                                                 <h2 id="product-delivery-title">Доставка по Уфе</h2>

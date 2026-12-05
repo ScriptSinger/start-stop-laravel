@@ -75,11 +75,12 @@
 header .header-action {position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 44px; min-height: 44px; margin: 0; color: var(--header-icon-c); text-decoration: none; border-radius: 6px}
 header .header-action:after, header .header-cart:after {display: none !important}
 header .header-search__input::placeholder {color: #666; opacity: 1}
-header .header-action > i {display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; font-size: 28px; color: inherit}
+header .header-action > i, header .header-action__icon > i {display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; font-size: 28px; color: inherit}
+header .header-action__icon {position: relative; display: block; width: 30px; height: 30px}
 .header-action__label {font-size: 13px; font-weight: 500; line-height: 18px; white-space: nowrap}
 header .header-action:hover {color: var(--a-c-hover); background: rgba(255,255,255,.65)}
 .header-action:focus-visible, .top-menu__account-link:focus-visible {outline: 2px solid var(--btn-primary-bg); outline-offset: 3px}
-header .header-action > [class$="__total-items"] {top: 2px; bottom: auto; right: calc(50% - 25px); min-width: 16px; height: 16px; font-size: 10px; border: 2px solid #fff; box-sizing: content-box}
+header .header-action__icon > [class$="__total-items"] {top: -5px; right: -7px; bottom: auto; min-width: 18px; height: 18px; padding: 0 3px; border: 2px solid #fff; border-radius: 999px; background: var(--btn-primary-bg); color: #fff; font-size: 10px; line-height: 1; box-sizing: border-box}
 .top-menu__account-link {display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 34px; text-decoration: none}
 @media (min-width: 992px) {
     header .header-block__item-account, header .header-block__item-wishlist, header .header-block__item-compare, header .header-block__item-cart {flex: 0 0 auto; padding: 0 4px}

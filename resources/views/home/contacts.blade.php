@@ -13,7 +13,7 @@
         <ul class="home-contacts__list">
             <li><i class="fas fa-map-marker-alt fa-fw" aria-hidden="true"></i><span>{{ config('shop.address') }}</span></li>
             @foreach (config('shop.opening_hours') as $hours)
-                <li><i class="far fa-clock fa-fw" aria-hidden="true"></i><span>{{ $hours['days'] }}: {{ $hours['from'] }}–{{ $hours['to'] }}@if (count(config('shop.opening_hours')) === 1 && ($hours['schema_days'] ?? null) === 'Mo-Su')<span class="home-contacts__hours-status" data-store-hours data-open="{{ $hours['from'] }}" data-close="{{ $hours['to'] }}" data-exceptions="{{ json_encode(config('shop.opening_hours_exceptions', [])) }}" hidden></span>@endif</span></li>
+                <li><i class="far fa-clock fa-fw" aria-hidden="true"></i><span>{{ $hours['days'] }}: {{ $hours['from'] }}–{{ $hours['to'] }}@if (count(config('shop.opening_hours')) === 1 && ($hours['schema_days'] ?? null) === 'Mo-Su')<span class="home-contacts__hours-status" data-store-hours @if ($hideClosedStatus ?? false) data-hide-closed="true" @endif data-open="{{ $hours['from'] }}" data-close="{{ $hours['to'] }}" data-exceptions="{{ json_encode(config('shop.opening_hours_exceptions', [])) }}" hidden></span>@endif</span></li>
             @endforeach
         </ul>
         <p class="home-contacts__route-label">Построить маршрут</p>

@@ -93,12 +93,12 @@
             </div>
             @if ($hasWishlist)
                 <div class="header-block__item header-block__item-wishlist">
-                    <a class="header-wishlist header-action" href="{{ route('wishlist.index') }}" aria-label="Избранное"><i class="header-wishlist__icon far fa-heart" aria-hidden="true"></i><span class="header-wishlist__total-items" x-text="$store.saved.wishlist" x-show="$store.saved.wishlist > 0">{{ $wishlistCount ?? 0 }}</span><span class="header-action__label">Избранное</span></a>
+                    <a class="header-wishlist header-action" href="{{ route('wishlist.index') }}" aria-label="Избранное"><span class="header-action__icon"><i class="header-wishlist__icon far fa-heart" aria-hidden="true"></i><span class="header-wishlist__total-items" x-text="$store.saved.wishlist" x-show="$store.saved.wishlist > 0">{{ $wishlistCount ?? 0 }}</span></span><span class="header-action__label">Избранное</span></a>
                 </div>
             @endif
             @if ($hasCompare)
                 <div class="header-block__item header-block__item-compare">
-                    <a class="header-compare header-action" href="{{ route('compare.index') }}" aria-label="Сравнение"><i class="header-compare__icon site-icon--compare fas fa-align-right" aria-hidden="true"></i><span class="header-compare__total-items" x-text="$store.saved.compare" x-show="$store.saved.compare > 0">{{ $compareCount ?? 0 }}</span><span class="header-action__label">Сравнение</span></a>
+                    <a class="header-compare header-action" href="{{ route('compare.index') }}" aria-label="Сравнение"><span class="header-action__icon"><i class="header-compare__icon site-icon--compare fas fa-align-right" aria-hidden="true"></i><span class="header-compare__total-items" x-text="$store.saved.compare" x-show="$store.saved.compare > 0">{{ $compareCount ?? 0 }}</span></span><span class="header-action__label">Сравнение</span></a>
                 </div>
             @endif
 
@@ -106,8 +106,8 @@
                 <div id="cart" class="header-cart" title="Корзина">
                     {{-- Без JavaScript — ссылка на корзину, с ним — окно с мини-корзиной. --}}
                     <a class="header-cart__btn header-action dropdown-toggle" href="{{ route('cart.index') }}" aria-label="Корзина" @click.prevent="$store.cart.open()">
-                        <i class="header-cart__icon fa fa-shopping-cart" aria-hidden="true"></i>
-                        <span id="cart-total" class="header-cart__total-items" x-text="$store.cart.count" x-show="$store.cart.count > 0">{{ $cartCount }}</span>
+                        <span class="header-action__icon"><i class="header-cart__icon fa fa-shopping-cart" aria-hidden="true"></i>
+                        <span id="cart-total" class="header-cart__total-items" x-text="$store.cart.count" x-show="$store.cart.count > 0">{{ $cartCount }}</span></span>
                         <span class="header-action__label">Корзина</span>
                     </a>
                     <div class="header-cart__dropdown" data-mini-cart-html data-state-url="{{ route('cart.state') }}" data-customer="{{ auth('web')->check() ? '1' : '0' }}" data-count="{{ $cartCount }}" data-products="{{ $cartLines->map(fn ($line) => $line->product->id)->values()->toJson() }}" x-html="$store.cart.html">

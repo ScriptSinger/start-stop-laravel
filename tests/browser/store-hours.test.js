@@ -26,9 +26,14 @@ test('store status respects Ufa time and dated schedule exceptions', (context) =
 
     initStoreHours();
     assert.equal(element.textContent, 'Открыто сейчас');
+    element.dataset.hideClosed = 'true';
     instant = '2026-12-04T15:00:00Z';
     update();
     assert.equal(element.textContent, 'Закрыто сейчас');
+    assert.equal(element.hidden, true);
+    instant = '2026-12-04T05:00:00Z';
+    update();
+    assert.equal(element.hidden, false);
 });
 
 test('dated closure and shorter hours override regular hours', (context) => {

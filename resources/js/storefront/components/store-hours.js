@@ -32,7 +32,7 @@ export default function initStoreHours() {
             element.textContent = hours === null ? 'Сегодня закрыто' : (isOpen ? 'Открыто сейчас' : 'Закрыто сейчас');
             if (isException && hours !== null) element.textContent += ` · сегодня ${hours.from}–${hours.to}`;
             element.classList.toggle('is-open', isOpen);
-            element.hidden = false;
+            element.hidden = !isOpen && element.dataset.hideClosed === 'true';
         };
 
         update();
