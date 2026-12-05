@@ -187,12 +187,12 @@
 
                     <div class="product-page__tabs-gap hidden-xs hidden-sm"></div>
                     @php($sections = array_filter([
-                            'pickup' => 'Доставка и самовывоз',
                             'description' => $product->hasDescription() ? 'Описание' : null,
+                            'pickup' => 'Доставка и самовывоз',
                             'warranty' => 'Гарантия',
                             'question' => 'Вопрос о товаре',
                     ]))
-                    <div class="product-sections" x-data="productSections(@js(array_keys($sections)))">
+                    <div class="product-sections" x-data="productSections(@js(array_keys($sections)), 'pickup')">
                         <ul class="product-page-tabs site-nav-tabs nav nav-tabs" role="tablist" aria-label="Информация о товаре" @keydown="navigate($event)">
                             @foreach ($sections as $key => $label)
                                 <li role="presentation" :class="{active: tab === '{{ $key }}'}">
@@ -210,13 +210,11 @@
                                     @if ($key === 'description')
                                         {!! $product->description !!}
                                     @elseif ($key === 'pickup')
-                                        <div class="product-delivery">
-                                            @include('home.contacts', ['location' => 'product_pickup', 'showMap' => false, 'showEyebrow' => false, 'light' => true, 'title' => 'Самовывоз'])
+                                        <div @class(['product-delivery', 'product-delivery--pickup-only' => $product->is_pickup_only])>
+                                            @include('home.contacts', ['location' => 'product_pickup', 'showMap' => false, 'showEyebrow' => false, 'showCallback' => false, 'pickupOnly' => $product->is_pickup_only, 'light' => true, 'title' => 'Самовывоз'])
+                                            @if (! $product->is_pickup_only)
                                             <section class="product-delivery__details" aria-labelledby="product-delivery-title">
                                                 <h2 id="product-delivery-title">Доставка по Уфе</h2>
-                                                @if ($product->is_pickup_only)
-                                                    <p>Этот товар доступен только самовывозом из магазина.</p>
-                                                @else
                                                     <ol class="product-delivery__steps">
                                                         <li><span class="product-delivery__step-icon"><i class="far fa-clock" aria-hidden="true"></i></span><div><strong>Согласуем время</strong><p>Менеджер свяжется с вами при подтверждении заказа.</p></div></li>
                                                         <li><span class="product-delivery__step-icon"><i class="fas fa-shipping-fast" aria-hidden="true"></i></span><div><strong>Привезём по адресу</strong><p>Бесплатно в большинстве районов Уфы; стоимость зависит от адреса.</p></div></li>
@@ -228,8 +226,8 @@
                                                         @endif
                                                         <a href="{{ route('page.show', ['page' => 'dostavka-i-oplata']) }}">Подробнее о доставке и оплате</a>
                                                     </div>
-                                                @endif
                                             </section>
+                                            @endif
                                         </div>
                                     @elseif ($key === 'warranty')
                                         <div class="product-banner product-warranty row row-flex">

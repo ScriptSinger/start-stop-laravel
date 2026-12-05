@@ -45,15 +45,15 @@ Alpine.store('modal', modal);
 Alpine.store('garage', garage);
 Alpine.store('search', search);
 
-Alpine.data('productSections', (keys) => ({
-    tab: keys[0],
+Alpine.data('productSections', (keys, initial = keys[0]) => ({
+    tab: initial,
     mobile: false,
     transitionCleanup: null,
     init() {
         const query = window.matchMedia('(max-width: 767px)');
         const sync = () => {
             this.mobile = query.matches;
-            if (!this.mobile && !this.tab) this.tab = keys[0];
+            if (!this.mobile && !this.tab) this.tab = initial;
         };
         sync();
         query.addEventListener('change', sync);

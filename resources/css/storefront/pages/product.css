@@ -33,6 +33,7 @@
     .product-page .product-page__add-to-cart {max-width: 320px}
 }
 .product-delivery {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px}
+.product-delivery--pickup-only {grid-template-columns: minmax(0, 1fr)}
 .product-delivery .home-contacts, .product-delivery__details {border: 1px solid #e5e7eb; border-radius: 12px; background: #f9fafb}
 .product-delivery .home-contacts {display: block; margin: 0}
 .product-delivery__details {padding: 36px 40px}
@@ -120,7 +121,7 @@
     .product-sections .tab-content > .tab-pane.active {grid-template-rows: 1fr; visibility: visible}
     .product-sections__panel-clip {min-height: 0; overflow: hidden}
     .product-sections__panel-content {padding: 16px 12px}
-    .product-warranty .product-banner__item {height: auto; min-height: 0; padding: 10px 12px; margin-bottom: 8px}
+    .product-warranty .product-banner__item {height: auto; min-height: 0; padding: 8px 0; margin-bottom: 8px; border: 0; border-radius: 0; background: transparent}
     .product-warranty .product-banner__text {hyphens: none}
 }
 @media (prefers-reduced-motion: reduce) {
