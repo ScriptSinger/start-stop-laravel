@@ -29,7 +29,7 @@ async (page) => {
             badge: document.querySelector('[data-widget-id] .mobile-navigation__count').textContent,
             launcher: getComputedStyle(document.querySelector('.__jivoDesktopButton')).visibility,
         }));
-        if (initial.badge !== '0' || initial.launcher !== 'hidden') throw new Error(`Начальное состояние: ${JSON.stringify(initial)}`);
+        if (initial.badge !== '1' || initial.launcher !== 'hidden') throw new Error(`Начальное состояние: ${JSON.stringify(initial)}`);
 
         await page.evaluate(() => { window.jivo_onOpen(); });
         if (await page.evaluate(() => window.__chatTest.closes) !== 1) throw new Error('Автоматическое открытие не заблокировано');

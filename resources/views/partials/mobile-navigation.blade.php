@@ -3,8 +3,8 @@
         <i class="fas fa-bars" aria-hidden="true"></i><span>Каталог</span>
     </button>
     @if (config('shop.jivo_widget_id'))
-        <button type="button" class="mobile-navigation__item" x-data="mobileChat" data-widget-id="{{ config('shop.jivo_widget_id') }}" @click="open()" :disabled="loading" :aria-busy="loading" aria-label="Открыть чат с магазином" :aria-label="unread > 0 ? `Открыть чат с магазином, непрочитанных сообщений: ${unread}` : 'Открыть чат с магазином'">
-            <span class="mobile-navigation__icon"><i class="fas fa-comments" aria-hidden="true"></i><span class="mobile-navigation__count" x-show="unread > 0" x-cloak x-text="unread"></span></span><span x-text="loading ? 'Загрузка…' : 'Консультант'">Консультант</span>
+        <button type="button" class="mobile-navigation__item" x-data="mobileChat" data-widget-id="{{ config('shop.jivo_widget_id') }}" @click="open()" :disabled="loading" :aria-busy="loading" aria-label="Открыть чат с магазином" :aria-label="unread > 0 ? `Открыть чат с магазином, непрочитанных сообщений: ${unread}` : (badgeCount ? 'Консультант: можно задать вопрос' : 'Открыть чат с магазином')">
+            <span class="mobile-navigation__icon"><i class="fas fa-comments" aria-hidden="true"></i><span class="mobile-navigation__count" x-show="badgeCount > 0" x-cloak x-text="badgeCount" aria-hidden="true"></span></span><span x-text="loading ? 'Загрузка…' : 'Консультант'">Консультант</span>
         </button>
     @endif
     <a class="mobile-navigation__item {{ request()->routeIs('cart.*', 'checkout.*') ? 'is-active' : '' }}" href="{{ route('cart.index') }}" @if (request()->routeIs('cart.*', 'checkout.*')) aria-current="page" @endif>

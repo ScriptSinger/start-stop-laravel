@@ -1,6 +1,5 @@
 import Alpine from 'alpinejs';
 
-const WELCOME_DELAY_MS = 30000;
 const MOBILE_PRELOAD_DELAY_MS = 5000;
 
 export default () => ({
@@ -8,26 +7,19 @@ export default () => ({
     unread: 0,
     ready: false,
     pending: null,
-    welcomeTimer: null,
     welcomeSeen: false,
-    welcomeEligible: false,
     requested: false,
+
+    get badgeCount() {
+        return this.unread || (this.ready && !this.welcomeSeen ? 1 : 0);
+    },
 
     init() {
         document.documentElement.classList.add('jivo-chat-minimized');
-        let startedAt = Date.now();
         try {
             this.welcomeSeen = sessionStorage.getItem('jivo-welcome-seen') === '1';
-            startedAt = Number(sessionStorage.getItem('jivo-welcome-started')) || startedAt;
-            sessionStorage.setItem('jivo-welcome-started', String(startedAt));
         } catch {
-            // При недоступном хранилище таймер действует только на текущей странице.
-        }
-        if (!this.welcomeSeen) {
-            this.welcomeTimer = setTimeout(() => {
-                this.welcomeEligible = true;
-                this.syncUnread();
-            }, Math.max(0, WELCOME_DELAY_MS - (Date.now() - startedAt)));
+            // Состояние остаётся в памяти текущей страницы.
         }
 
         window.jivo_onOpen = () => {
@@ -79,7 +71,6 @@ export default () => ({
     },
 
     markWelcomeSeen() {
-        clearTimeout(this.welcomeTimer);
         this.welcomeSeen = true;
         this.unread = 0;
         try {
@@ -90,7 +81,7 @@ export default () => ({
     },
 
     syncUnread() {
-        if (!this.ready || (!this.welcomeSeen && !this.welcomeEligible)) return;
+        if (!this.ready) return;
         const count = window.jivo_api?.getUnreadMessagesCount?.();
         if (typeof count === 'number' && Number.isFinite(count)) this.unread = Math.max(0, count);
     },
