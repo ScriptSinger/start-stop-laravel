@@ -92,7 +92,9 @@ class ProductSeo
 
         $intro = $product->isVisibleOnStorefront() ? "{$heading} — купить в Уфе за {$price} ₽." : "{$heading}. Цена временно недоступна.";
 
-        return trim($intro.' '.($specifications === '' ? '' : "{$specifications}. ").'Доставка по городу, гарантия, трейд-ин старого аккумулятора.');
+        $fulfillment = $product->is_pickup_only ? 'Только самовывоз в Уфе' : 'Доставка по городу';
+
+        return trim($intro.' '.($specifications === '' ? '' : "{$specifications}. ").$fulfillment.', гарантия, трейд-ин старого аккумулятора.');
     }
 
     /**
