@@ -132,7 +132,7 @@ export default () => ({
             this.requested = true;
             document.documentElement.classList.add('jivo-chat-open');
             document.documentElement.classList.remove('jivo-chat-minimized');
-            const result = window.jivo_api.open({start: 'menu'});
+            const result = window.jivo_api.open({start: 'chat'});
             if (result?.result === 'fail') throw new Error('Chat could not open');
             this.markWelcomeSeen();
         } catch {

@@ -44,7 +44,7 @@ async (page) => {
             badge: document.querySelector('[data-widget-id] .mobile-navigation__count').textContent,
             snackbar: getComputedStyle(document.querySelector('.snackbar-stack')).visibility,
         }));
-        if (opened.start !== 'menu' || opened.window !== 'visible' || opened.badge !== '0' || opened.snackbar !== 'hidden') throw new Error(`Открытие: ${JSON.stringify(opened)}`);
+        if (opened.start !== 'chat' || opened.window !== 'visible' || opened.badge !== '0' || opened.snackbar !== 'hidden') throw new Error(`Открытие: ${JSON.stringify(opened)}`);
 
         await page.evaluate(() => { window.jivo_api.close(); });
         if (await page.locator('.__jivoDesktopButton').evaluate((element) => getComputedStyle(element).visibility) !== 'hidden') throw new Error('Ярлык не скрылся');

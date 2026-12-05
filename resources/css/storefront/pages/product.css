@@ -78,7 +78,8 @@
     padding: 0;
     background: #ececec;
     border: 1px solid var(--section-line);
-    border-radius: 0;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
 }
 .product-sections .product-page-tabs li {height: auto; padding: 0; border-right: 1px solid #d8d8d8}
 .product-sections .product-page-tabs li a,
