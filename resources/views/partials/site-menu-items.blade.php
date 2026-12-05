@@ -16,12 +16,12 @@
     @php($isCurrent = $item['href'] !== null && url()->current() === strtok($item['href'], '?'))
     @if ($mobile)
         @if ($item['href'])
-            <a href="{{ $item['href'] }}" @if ($isCurrent) aria-current="page" @endif>{{ $item['title'] }}</a>
+            <a href="{{ $item['href'] }}" @if ($isCurrent) aria-current="page" @endif><span class="mobile-site-menu__icon" aria-hidden="true">@if ($item['icon'])<i class="{{ $item['icon'] }}"></i>@endif</span>{{ $item['title'] }}</a>
         @else
             <span class="mobile-site-menu__subheading">{{ $item['title'] }}</span>
         @endif
         @foreach ($item['children'] as $child)
-            <a href="{{ $child->href() }}">{{ $child->title }}</a>
+            <a href="{{ $child->href() }}"><span class="mobile-site-menu__icon" aria-hidden="true"></span>{{ $child->title }}</a>
         @endforeach
     @else
         <li @class(['menu__level-1-li', 'has-children' => count($item['children']) > 0, 'is-active' => $isCurrent])>

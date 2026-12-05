@@ -7,7 +7,11 @@
             @elseif ($menuCategory->icon)
                 <img src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($menuCategory->icon) }}" alt="{{ $menuCategory->name }}" class="menu__level-1-img" loading="lazy" />
             @endif
-            {{ $menuCategory->name }}
+            @if ($mobileLabel = config('shop.mobile_category_labels.'.$menuCategory->slug))
+                <span class="visible-xs-inline visible-sm-inline">{{ $mobileLabel }}</span><span class="hidden-xs hidden-sm">{{ $menuCategory->name }}</span>
+            @else
+                {{ $menuCategory->name }}
+            @endif
         </a>
         @if ($children !== [])
             <button type="button" class="menu__pm menu__level-1-pm visible-xs visible-sm" aria-expanded="false" aria-label="Разделы: {{ $menuCategory->name }}"><i class="fa fa-plus" aria-hidden="true"></i><i class="fa fa-minus" aria-hidden="true"></i></button>

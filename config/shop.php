@@ -17,6 +17,9 @@ return [
     // Исключения по датам Уфы: 'YYYY-MM-DD' => null (закрыто) или ['from' => '10:00', 'to' => '18:00'].
     'opening_hours_exceptions' => [],
     'email' => 'mail@start-stop.su',
+    'mobile_category_labels' => [
+        'avtokhimiya-i-tekhnicheskie-zhidkosti' => 'Автохимия и жидкости',
+    ],
     // Путь на диске public (как у фото товаров).
     'logo' => 'catalog/startstoplogofullmini.png',
     'socials' => [

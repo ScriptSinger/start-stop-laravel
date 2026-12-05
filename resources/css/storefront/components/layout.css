@@ -44,7 +44,8 @@
 @media (max-width: 991px) {
     .mobile-site-menu {margin-top: 12px; padding-top: 8px; border-top: 1px solid #ddd; list-style: none}
     .mobile-site-menu__heading, .mobile-site-menu__subheading {display: block; padding: 12px 15px 6px; color: #777; font-size: 13px; font-weight: 600}
-    .mobile-site-menu a {display: flex; align-items: center; min-height: 46px; padding: 0 15px; color: var(--menu-main-level-1-c); font-weight: 500}
+    .mobile-site-menu a {display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 15px; color: var(--menu-main-level-1-c); font-weight: 500}
+    .mobile-site-menu__icon {flex: 0 0 16px; width: 16px; text-align: center}
     .mobile-site-menu a[aria-current="page"] {color: var(--btn-primary-bg); font-weight: 700}
     .mobile-site-menu a:focus-visible {outline: 2px solid var(--btn-primary-bg); outline-offset: -3px}
 }
