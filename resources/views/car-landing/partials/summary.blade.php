@@ -37,13 +37,22 @@
                 <div class="car-landing__spec-label">Габариты Д×Ш×В, мм</div>
             </div>
         @endif
-        <div class="car-landing__spec car-landing__spec_accent">
+        @if ($total > 0)
+            <a href="#suitable-batteries" class="car-landing__spec car-landing__spec_accent car-landing__spec_link" @click.prevent="$refs.suitableBatteries.focus({preventScroll: true}); $refs.suitableBatteries.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start'})">
+        @else
+            <div class="car-landing__spec car-landing__spec_accent">
+        @endif
             <i class="car-landing__spec-icon fas fa-tags"></i>
             <div class="car-landing__spec-value">{{ $priceFrom !== null ? 'от '.number_format($priceFrom, 0, '', ' ').' ₽' : $total }}</div>
             <div class="car-landing__spec-label">
                 {{ $total }} <x-plural :count="$total" forms="вариант|варианта|вариантов" />{{ $inStockCount > 0 ? ', '.$inStockCount.' в наличии' : '' }}
             </div>
-        </div>
+            @if ($total > 0)
+                <span class="car-landing__spec-action">Все варианты <i class="fas fa-arrow-down" aria-hidden="true"></i></span>
+            </a>
+            @else
+            </div>
+            @endif
     </div>
 
     <p class="car-landing__text">

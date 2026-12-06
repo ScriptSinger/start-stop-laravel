@@ -46,7 +46,7 @@
         @include('car-landing.partials.summary')
         @include('partials.battery-wizard-modal')
 
-        <div class="uni-wrapper">
+        <div id="suitable-batteries" x-ref="suitableBatteries" class="uni-wrapper car-landing__products" tabindex="-1" aria-label="Подходящие аккумуляторы">
             @include('partials.catalog-sorts')
 
             @include('partials.product-grid', ['columnClass' => 'col-xs-6 col-sm-4 col-md-3 col-lg-3 col-xxl-4'])
