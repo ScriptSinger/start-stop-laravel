@@ -45,7 +45,7 @@
                 @if ($lines->isNotEmpty())
                     <div class="unicheckout__wrapper row" data-checkout-wrapper>
                         <div class="unicheckout__forms col-sm-12 col-md-9 col-lg-9 col-xxl-15">
-                            <p style="display: none" role="status" data-cart-progress>Обновляем корзину…</p>
+                            <p class="checkout-cart-progress" style="display: none" role="status" data-cart-progress>Обновляем корзину…</p>
                             <div data-pickup-only="{{ $isPickupOnly ? '1' : '0' }}">
                                 @if ($errors->any())
                                     <div class="alert alert-danger">
@@ -67,6 +67,7 @@
                                   x-data="checkout({delivery: @js($selectedDelivery->value), payment: @js($selectedPayment), pickup: @js(DeliveryMethod::Pickup->value), pickupOnly: @js($isPickupOnly), cardOnlyPayments: @js(collect(PaymentMethod::cases())->reject->isAllowedFor(DeliveryMethod::City)->map->value->values())})" @cart-updated.window="updateAvailability($event.detail)"
                                   @input="clearWarning" @change="clearWarning">
                                 @csrf
+                                <input type="hidden" name="promo_snapshot" value="{{ $promoSnapshot }}" data-promo-snapshot>
                                 <div class="unicheckout__user">
                                     <div class="heading">Контактные данные</div>
                                     <div class="user_data checkout-customer">
@@ -182,11 +183,35 @@
                                         <div class="unicheckout-sticky__total-title">Итого</div>
                                         <div class="unicheckout-sticky__total-text" data-checkout-total>{{ App\Support\Price::format($total) }}</div>
                                     </div>
+                                    <div class="unicheckout-sticky__total-item checkout-savings" data-checkout-savings-row @if ($savings <= 0) hidden @endif>
+                                        <div class="unicheckout-sticky__total-title">Ваша выгода</div>
+                                        <div class="unicheckout-sticky__total-text" data-checkout-savings>− {{ App\Support\Price::format($savings) }}</div>
+                                    </div>
                                     <div class="unicheckout-sticky__total-item total">
                                         <div class="unicheckout-sticky__total-title">Всего</div>
                                         <div class="unicheckout-sticky__total-text" data-checkout-total>{{ App\Support\Price::format($total) }}</div>
                                     </div>
                                 </div>
+                                <details class="checkout-promo" @if (session('storefront_promo') || session('promo_status') || $errors->has('promo')) open @endif>
+                                    <summary>Применить промокод <span class="checkout-promo__chevron" aria-hidden="true"></span></summary>
+                                    <form method="post" action="{{ route('cart.promo') }}" class="checkout-promo__form" x-data="ajaxForm({always: true, applied: @js((bool) session('storefront_promo'))})" @submit="submit">
+                                        @csrf
+                                        <label for="checkout-promo-code" class="sr-only">Введите промокод</label>
+                                        <div class="checkout-promo__input-wrap">
+                                            <input id="checkout-promo-code" name="promo" class="form-control" type="text" maxlength="100" required placeholder="Введите промокод" value="{{ old('promo', session('storefront_promo')) }}" :readonly="applied">
+                                            <button class="checkout-promo__remove" type="submit" formaction="{{ route('cart.promo.remove') }}" formnovalidate x-show="applied" x-cloak @click.prevent="remove($el.formAction, $el.form)" :disabled="sending" aria-label="Убрать промокод">×</button>
+                                        </div>
+                                        <button class="checkout-promo__submit btn" type="submit" x-show="!applied" :disabled="sending">Применить</button>
+                                    <p class="checkout-promo__error" x-show="error('promo') || error('_form')" x-text="error('promo') || error('_form')" role="alert" x-cloak></p>
+                                    <p class="checkout-promo__message" x-show="message" x-text="message" role="status" x-cloak></p>
+                                    @error('promo') <p class="checkout-promo__error" x-show="!message && !Object.keys(errors).length" role="alert">{{ $message }}</p> @enderror
+                                    @if (session('promo_status'))
+                                        <p class="checkout-promo__message" x-show="applied && !message && !Object.keys(errors).length" role="status">{{ session('promo_status') }}</p>
+                                    @elseif (session('storefront_promo'))
+                                        <p class="checkout-promo__message" x-show="applied && !message && !Object.keys(errors).length">Промокод применён</p>
+                                    @endif
+                                    </form>
+                                </details>
                                 <div class="unicheckout-sticky__confirm">
                                     <div class="unicheckout-sticky__confirm-agree">
                                         <label class="input @error('agree') text-danger @enderror"><input type="checkbox" name="agree" value="1" form="unicheckout__form" @checked(old('agree')) class="unicheckout-sticky__confirm-input" />Я прочитал(-а) <a href="{{ route('page.show', $agreementPage) }}" target="_blank"><b>Политика безопасности</b></a> и согласен(-на) с условиями</label>

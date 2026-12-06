@@ -2,6 +2,7 @@
     <div class="checkout-cart">
         @foreach ($lines as $line)
             @php($productUrl = route('product.show', $line->product))
+            @php($originalTotal = $line->originalTotal())
             <div class="checkout-cart__item">
                 <div class="checkout-cart__image">
                     <a href="{{ $productUrl }}"><img src="{{ App\Services\Catalog\ProductMedia::url($line->product->image ?: 'no_image.png') }}" alt="{{ $line->product->name }}" title="{{ $line->product->name }}" class="checkout-cart__image-img img-responsive" width="90" height="90" loading="lazy" /></a>
@@ -32,8 +33,17 @@
                             <button type="button" class="qty-switch__btn fa fa-plus" aria-label="Увеличить количество" @click="step(1)"></button>
                         </div>
                     </div>
-                    <div class="checkout-cart__price"><div class="checkout-cart__price-text">Цена за шт</div>{{ App\Support\Price::format($line->unitPrice()) }}</div>
-                    <div class="checkout-cart__total"><div class="checkout-cart__total-text">Всего</div>{{ App\Support\Price::format($line->total()) }}</div>
+                    <div class="checkout-cart__total @if ($line->product->hasTradeIn()) checkout-cart__total--trade-in @endif">
+                        <span class="sr-only">Стоимость позиции</span>
+                        <div class="checkout-cart__current-price">{{ App\Support\Price::format($line->total()) }}</div>
+                        @if ($line->quantity > 1)
+                            <div class="checkout-cart__savings">{{ App\Support\Price::format($line->unitPrice()) }} / шт.</div>
+                        @endif
+                        @if ($originalTotal > $line->total())
+                            <del class="checkout-cart__old-price"><span class="sr-only">Цена до скидки </span>{{ App\Support\Price::format($originalTotal) }}</del>
+                            <div class="checkout-cart__savings">Выгода {{ App\Support\Price::format($originalTotal - $line->total()) }}</div>
+                        @endif
+                    </div>
                 </form>
                 <form method="post" action="{{ route('cart.destroy', $line->product) }}" class="checkout-cart__remove" @submit.prevent="$store.cart.change($el)">
                     @csrf

@@ -48,12 +48,20 @@ class CheckoutController extends Controller
                     ->with('status', 'Цена товара изменилась. Проверьте сумму заказа перед оформлением.');
             }
 
+            $displayedPromo = $request->input('promo_snapshot');
+            if (($displayedPromo !== null || $request->attributes->has('promo_context'))
+                && (! is_string($displayedPromo) || ! hash_equals($cart->promoSnapshot($lines), $displayedPromo))) {
+                return redirect()->route('cart.index')
+                    ->withInput()
+                    ->with('status', 'Условия промокода изменились. Проверьте сумму заказа перед оформлением.');
+            }
+
             if ($lines->isEmpty()) {
                 return redirect()->route('cart.index')
                     ->with('status', 'Корзина пуста — возможно, товары сняли с продажи.');
             }
 
-            $order = $placeOrder->handle($lines, $request->delivery(), $request->payment(), $request->contact(), $request->user(), $request->validated('metrika_client_id'));
+            $order = $placeOrder->handle($lines, $request->delivery(), $request->payment(), $request->contact(), $request->user(), $request->validated('metrika_client_id'), $request->attributes->get('promo_context'), $request->attributes->get('acquisition_context'));
 
             $cart->clear();
             // Не флеш: страница «Спасибо» должна пережить обновление.

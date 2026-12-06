@@ -10,6 +10,7 @@ use App\MoonShine\Resources\Customer\CustomerResource;
 use App\MoonShine\Resources\Order\OrderResource;
 use App\MoonShine\Resources\OrderItem\OrderItemResource;
 use App\MoonShine\Resources\Product\ProductResource;
+use App\Support\Price;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Contracts\UI\FieldContract;
 use MoonShine\Laravel\Fields\Relationships\BelongsTo;
@@ -23,6 +24,7 @@ use MoonShine\UI\Fields\Enum;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Number;
 use MoonShine\UI\Fields\Phone;
+use MoonShine\UI\Fields\Preview;
 use MoonShine\UI\Fields\Text;
 use MoonShine\UI\Fields\Textarea;
 use Throwable;
@@ -49,6 +51,9 @@ class OrderDetailPage extends DetailPage
             Text::make('Оплата', 'payment_method'),
             Textarea::make('Адрес доставки', 'shipping_address'),
             Textarea::make('Комментарий покупателя', 'comment'),
+            Preview::make('Промокод', 'promo_context', fn ($order): string => $order->promo_context ? $order->promo_context['code'].' · '.$order->promo_context['channel'].' · '.$order->promo_context['discount'].' ₽ за аккумулятор' : '—'),
+            Preview::make('Общая скидка по промокоду', 'promo_discount', fn ($order): string => isset($order->promo_context['applied_discount']) ? Price::format($order->promo_context['applied_discount']) : '—'),
+            Preview::make('Рекламные метки', 'acquisition_context', fn ($order): string => http_build_query($order->acquisition_context ?? $order->promo_context['tracking'] ?? []) ?: '—'),
             Money::make('Сумма', 'total'),
             HasMany::make('Позиции', 'items', resource: OrderItemResource::class)
                 ->fields([

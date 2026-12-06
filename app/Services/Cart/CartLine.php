@@ -13,11 +13,22 @@ final readonly class CartLine
         public Product $product,
         public int $quantity,
         public bool $tradeIn,
+        public float $promoAmount = 0,
+        public bool $promoEligible = false,
     ) {}
 
     public function unitPrice(): float
     {
-        return $this->product->priceFor($this->tradeIn);
+        return max(0, $this->product->priceFor($this->tradeIn) - $this->promoDiscount());
+    }
+
+    public function promoDiscount(): float
+    {
+        if ($this->promoAmount <= 0 || ! $this->promoEligible) {
+            return 0;
+        }
+
+        return min($this->promoAmount, $this->product->priceFor($this->tradeIn));
     }
 
     public function tradeInDiscount(): ?float
@@ -30,6 +41,13 @@ final readonly class CartLine
     public function total(): float
     {
         return $this->unitPrice() * $this->quantity;
+    }
+
+    public function originalTotal(): float
+    {
+        $price = $this->product->hasSpecial() ? (float) $this->product->price : $this->product->displayPrice();
+
+        return $price * $this->quantity;
     }
 
     public function availability(): string

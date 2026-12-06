@@ -1,8 +1,35 @@
 /* Корзина и оформление: удаление и трейд-ин — формы вместо onclick темы,
    внешне как в теме. */
 .checkout-cart__remove-btn {padding: 0; border: none; background: none; color: inherit}
+.checkout-cart__item, .checkout-cart__item-wrapper {align-items: flex-start}
 .checkout-cart__trade-in {display: block; margin: 5px 0 0; font-weight: 400; cursor: pointer}
 .checkout-cart__trade-in input {margin: 0 5px 0 0; vertical-align: middle}
+.checkout-cart-progress {position: absolute; top: -22px; right: 15px; margin: 0; color: #777; font-size: 12px}
+.checkout-cart__current-price {font-weight: 700; white-space: nowrap}
+.checkout-cart__total {text-align: right}
+.checkout-cart__total--trade-in {min-height: 6.1em}
+.checkout-cart__old-price {display: inline-block; position: relative; margin-top: 3px; color: #888; font-size: 13px; line-height: 1.4; text-decoration: none; white-space: nowrap}
+.checkout-cart__old-price::after {position: absolute; top: 50%; left: -2px; right: -2px; height: 2px; background: #d32b16; content: ''; transform: rotate(-4deg); pointer-events: none}
+.checkout-cart__savings {margin-top: 3px; color: #777; font-size: 12px; line-height: 1.35; white-space: nowrap}
+.checkout-promo {margin: 16px 0; padding: 16px 0; border-top: 1px solid #e5e5e5; border-bottom: 1px solid #e5e5e5}
+.checkout-promo summary {display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; cursor: pointer; font-weight: 600; list-style: none}
+.checkout-promo summary::-webkit-details-marker {display: none}
+.checkout-promo__chevron {width: 9px; height: 9px; flex: none; margin-right: 3px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s ease}
+.checkout-promo[open] .checkout-promo__chevron {transform: rotate(225deg)}
+.checkout-promo__form {display: grid; gap: 8px; margin-top: 14px}
+.checkout-promo__input-wrap {position: relative}
+.checkout-promo__form input {min-width: 0; width: 100%; height: 44px}
+.checkout-promo__input-wrap input {padding-right: 44px}
+.checkout-promo__remove {position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: #777; font-size: 24px; line-height: 1; cursor: pointer}
+.checkout-promo__remove:hover, .checkout-promo__remove:focus-visible {color: #c82a00}
+.checkout-promo__submit {width: 100%; min-height: 44px; border: 1px solid #c82a00; background: #fff; color: #c82a00; font-weight: 600}
+.checkout-promo__submit:hover, .checkout-promo__submit:focus {border-color: #a02200; background: #fff5f1; color: #a02200}
+.checkout-promo__message, .checkout-promo__error, .checkout-promo__hint {margin: 0; font-size: 12px; line-height: 1.4}
+.checkout-promo__message {color: #008f4c; font-weight: 600}
+.checkout-savings .unicheckout-sticky__total-text {color: #c82a00; font-weight: 600}
+.checkout-savings[hidden] {display: none}
+.checkout-promo__hint {color: #666}
+.checkout-promo__error {color: #b42318}
 .checkout-cart__gap {height: 20px}
 
 .order-summary {margin-bottom: 0}
@@ -37,8 +64,9 @@
     .header-cart__item-wrapper, .checkout-cart__item-wrapper {flex-wrap: wrap; min-width: 0}
     .header-cart__name, .checkout-cart__name {flex: 1 1 100%; min-width: 0; margin-bottom: 10px}
     .header-cart__quantity, .checkout-cart__quantity {flex: 1 1 100%; padding: 0 0 10px}
-    .header-cart__price, .checkout-cart__price {flex: 1 1 50%; padding: 0 8px 0 0}
-    .header-cart__total, .checkout-cart__total {flex: 1 1 50%}
+    .header-cart__price {flex: 1 1 50%; padding: 0 8px 0 0}
+    .header-cart__total {flex: 1 1 50%}
+    .checkout-cart__total {flex: 1 1 100%; text-align: left}
     .checkout-cart__total-text {display: block}
 }
 

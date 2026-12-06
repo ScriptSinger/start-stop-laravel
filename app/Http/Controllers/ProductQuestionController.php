@@ -36,6 +36,8 @@ class ProductQuestionController extends Controller
             'type' => CustomerRequestType::ProductQuestion,
             'product_id' => $product->id,
             ...$request->validated(),
+            'promo_context' => $request->attributes->get('promo_context'),
+            'acquisition_context' => $request->attributes->get('acquisition_context') ?: null,
         ]);
 
         if (filled(config('services.telegram.bot_token')) && filled(config('services.telegram.chat_id'))) {

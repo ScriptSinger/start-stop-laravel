@@ -29,6 +29,7 @@ use App\MoonShine\Resources\MoonShineUserRole\MoonShineUserRoleResource;
 use App\MoonShine\Resources\Order\OrderResource;
 use App\MoonShine\Resources\Page\PageResource;
 use App\MoonShine\Resources\Product\ProductResource;
+use App\MoonShine\Resources\PromoCode\PromoCodeResource;
 use App\MoonShine\Resources\ServiceOffer\ServiceOfferResource;
 use App\MoonShine\Resources\ServicePrice\ServicePriceResource;
 use App\MoonShine\Resources\StoreReview\StoreReviewResource;
@@ -100,6 +101,7 @@ final class MoonShineLayout extends AppLayout
                 MenuItem::make(CarBrandVisibility::class, 'Марки автомобилей')->icon('truck'),
             ])->icon('battery-50'),
             MenuGroup::make('Сайт', [
+                MenuItem::make(PromoCodeResource::class, 'Промокоды')->icon('ticket'),
                 MenuItem::make(PageResource::class, 'Страницы')->icon('document-text'),
                 MenuItem::make(GuideResource::class, 'Гайды')->icon('book-open'),
                 MenuItem::make(MenuItemResource::class, 'Меню сайта')->icon('bars-3'),

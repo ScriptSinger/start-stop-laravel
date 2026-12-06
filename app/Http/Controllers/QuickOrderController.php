@@ -6,6 +6,7 @@ use App\Actions\PlaceOrder;
 use App\Http\Requests\QuickOrderRequest;
 use App\Models\Product;
 use App\Services\Cart\CartLine;
+use App\Services\Cart\PromoEligibility;
 use Artesaos\SEOTools\Facades\SEOTools;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -31,8 +32,10 @@ class QuickOrderController extends Controller
     {
         abort_unless($product->canBeOrdered(), 404);
 
+        $promoAmount = (float) ($request->attributes->get('promo_context')['discount'] ?? 0);
+        $eligibility = app(PromoEligibility::class);
         $order = $placeOrder->handle(
-            collect([new CartLine($product, (int) ($request->validated('quantity') ?? 1), $request->boolean('trade_in'))]),
+            collect([new CartLine($product, (int) ($request->validated('quantity') ?? 1), $request->boolean('trade_in'), $promoAmount, $promoAmount > 0 && $eligibility->includes($product, $eligibility->categoryIds()))]),
             delivery: null,
             payment: null,
             contact: [
@@ -44,6 +47,8 @@ class QuickOrderController extends Controller
             ],
             customer: $request->user(),
             metrikaClientId: $request->validated('metrika_client_id'),
+            promoContext: $request->attributes->get('promo_context'),
+            acquisitionContext: $request->attributes->get('acquisition_context'),
         );
 
         session(['placed_order_id' => $order->id]);

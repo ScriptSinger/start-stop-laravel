@@ -1,3 +1,82 @@
+.promo-link-builder {
+    margin-top: 20px;
+}
+
+.promo-link-builder__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+}
+
+.promo-link-builder__summary::-webkit-details-marker {
+    display: none;
+}
+
+.promo-link-builder__chevron {
+    font-size: 20px;
+    line-height: 1;
+    transition: transform 0.15s ease;
+}
+
+.promo-link-builder[open] .promo-link-builder__chevron {
+    transform: rotate(180deg);
+}
+
+.promo-link-builder__body {
+    padding-top: 16px;
+}
+
+.promo-link-builder__hint {
+    margin: 0 0 16px;
+    color: #666479;
+    font-size: 13px;
+}
+
+.promo-link-builder__fields,
+.promo-link-builder__result {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.promo-link-builder__field {
+    display: grid;
+    flex: 1 1 240px;
+    min-width: 0;
+    gap: 6px;
+}
+
+.promo-link-builder__fields .promo-link-builder__field:nth-child(2) {
+    flex: 0 1 240px;
+}
+
+.promo-link-builder__result {
+    margin-top: 16px;
+}
+
+.promo-link-builder__error {
+    margin: 12px 0 0;
+    color: #b42318;
+}
+
+@media (max-width: 640px) {
+    .promo-link-builder__field,
+    .promo-link-builder__fields .promo-link-builder__field:nth-child(2) {
+        flex-basis: 100%;
+    }
+
+    .promo-link-builder__fields > .btn,
+    .promo-link-builder__result > .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
 /*
  * Админка. Таблицы с отметкой data-resizable: текст не переносится и
  * обрезается многоточием, ширину колонок меняют перетаскиванием границы

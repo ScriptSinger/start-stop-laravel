@@ -34,12 +34,16 @@ class CustomerRequest extends Model
         'comment',
         'admin_comment',
         'is_processed',
+        'promo_context',
+        'acquisition_context',
     ];
 
     protected $casts = [
         'type' => CustomerRequestType::class,
         'is_processed' => 'boolean',
         'telegram_message_id' => 'integer',
+        'promo_context' => 'array',
+        'acquisition_context' => 'array',
     ];
 
     public function product(): BelongsTo

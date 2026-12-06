@@ -70,17 +70,19 @@
             </div>
 
             <div class="header-block__item header-block__item-telephone">
-                <div class="header-phones has-addit" x-data="{open: false}" :class="{open: open}" @click.outside="open = false" @keydown.escape="open = false">
-                    <a class="header-phones__main" href="{{ $phoneHref }}" title="">{{ config('shop.phone') }}</a>
-                    <i class="header-phones__show-phone dropdown-toggle fas fa-chevron-down" role="button" tabindex="0" aria-label="Ещё способы связи" aria-haspopup="true" :aria-expanded="open.toString()" @click="open = !open" @keydown.enter="open = !open"></i>
-                    <ul class="header-phones__ul dropdown-menu dropdown-menu-right">
-                        <li class="header-phones__li">
-                            <a href="{{ route('callback.create') }}" class="header-phones__callback" @click.prevent="$store.modal.open($el.href, 'Заказать звонок')">Заказать звонок</a>
-                        </li>
-                        @foreach (config('shop.socials') as $social)
-                            <li class="header-phones__li"><a class="header-phones__social" href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer">@if ($social['icon'])<i class="{{ $social['icon'] }}" aria-hidden="true"></i>@else<img src="{{ asset('max-logo.svg') }}" alt="" width="18" height="18">@endif {{ $social['name'] }}</a></li>
-                        @endforeach
-                    </ul>
+                <div>
+                    <div class="header-phones has-addit" x-data="{open: false}" :class="{open: open}" @click.outside="open = false" @keydown.escape="open = false">
+                        <a class="header-phones__main" href="{{ $phoneHref }}" title="">{{ config('shop.phone') }}</a>
+                        <i class="header-phones__show-phone dropdown-toggle fas fa-chevron-down" role="button" tabindex="0" aria-label="Ещё способы связи" aria-haspopup="true" :aria-expanded="open.toString()" @click="open = !open" @keydown.enter="open = !open"></i>
+                        <ul class="header-phones__ul dropdown-menu dropdown-menu-right">
+                            <li class="header-phones__li">
+                                <a href="{{ route('callback.create') }}" class="header-phones__callback" @click.prevent="$store.modal.open($el.href, 'Заказать звонок')">Заказать звонок</a>
+                            </li>
+                            @foreach (config('shop.socials') as $social)
+                                <li class="header-phones__li"><a class="header-phones__social" href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer">@if ($social['icon'])<i class="{{ $social['icon'] }}" aria-hidden="true"></i>@else<img src="{{ asset('max-logo.svg') }}" alt="" width="18" height="18">@endif {{ $social['name'] }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </div>
             </div>
 
@@ -118,6 +120,12 @@
         </div>
     </div>
 
+    @if (($promo = session('storefront_promo')) && (request()->attributes->get('show_promo_on_landing') || request()->routeIs('contact', 'cart.index', 'callback.create', 'quick-order.create')))
+        <div class="container header-promo-container">
+            <div class="header-promo">Ваш промокод — <strong>{{ $promo }}</strong>. Сообщите продавцу, чтобы получить скидку.</div>
+        </div>
+    @endif
+
     <div class="container">
         <div class="row">
             <div class="main-menu set-before">
@@ -153,6 +161,7 @@
         </div>
     </div>
 </header>
+
 
 @sectionMissing('no_fly_menu')
     @include('partials.fly-menu')

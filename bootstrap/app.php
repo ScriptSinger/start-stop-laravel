@@ -3,6 +3,7 @@
 use App\Http\Middleware\AccessLogMiddleware;
 use App\Http\Middleware\NoIndex;
 use App\Http\Middleware\RedirectLegacyIndex;
+use App\Http\Middleware\RememberStorefrontPromo;
 use App\Http\Middleware\RequestIdMiddleware;
 use App\Http\Middleware\TrackCustomerActivity;
 use Illuminate\Foundation\Application;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             RequestIdMiddleware::class,
             AccessLogMiddleware::class,
             TrackCustomerActivity::class,
+            RememberStorefrontPromo::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

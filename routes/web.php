@@ -8,6 +8,7 @@ use App\Http\Controllers\BusinessPageController;
 use App\Http\Controllers\CallbackRequestController;
 use App\Http\Controllers\CarLandingController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CartPromoController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CompareController;
@@ -63,6 +64,8 @@ Route::middleware(['auth', 'noindex'])->group(function () {
 });
 
 Route::get('/cart', [CartController::class, 'index'])->middleware('noindex')->name('cart.index')->block();
+Route::post('/cart/promo', [CartPromoController::class, 'store'])->name('cart.promo')->block();
+Route::post('/cart/promo/remove', [CartPromoController::class, 'destroy'])->name('cart.promo.remove')->block();
 Route::get('/cart/state', [CartController::class, 'state'])->middleware('noindex')->name('cart.state')->block();
 Route::post('/cart/{product}', [CartController::class, 'store'])->name('cart.store')->block();
 Route::patch('/cart/{product}', [CartController::class, 'update'])->name('cart.update')->block();

@@ -88,16 +88,22 @@ class Cart
             return collect();
         }
 
+        $promoAmount = (float) (request()->attributes->get('promo_context')['discount'] ?? 0);
+        $eligibility = app(PromoEligibility::class);
+        $eligibleCategories = $promoAmount > 0 ? $eligibility->categoryIds() : [];
+
         return Product::query()
             ->whereIn('id', array_keys($items))
             ->visibleOnStorefront()
             ->available()
-            ->with('tradeInType')
+            ->with(['tradeInType', 'categories'])
             ->get()
             ->map(fn (Product $product): CartLine => new CartLine(
                 $product,
                 $items[$product->id]['quantity'],
                 $items[$product->id]['trade_in'],
+                $promoAmount,
+                $promoAmount > 0 && $eligibility->includes($product, $eligibleCategories),
             ))
             ->values();
     }
@@ -186,6 +192,29 @@ class Cart
     public function total(?Collection $lines = null): float
     {
         return ($lines ?? $this->lines())->sum(fn (CartLine $line): float => $line->total());
+    }
+
+    /** @param Collection<int, CartLine> $lines */
+    public function savings(Collection $lines): float
+    {
+        return $lines->sum(fn (CartLine $line): float => max(0, $line->originalTotal() - $line->total()));
+    }
+
+    /** @param Collection<int, CartLine> $lines */
+    public function promoSnapshot(Collection $lines): string
+    {
+        $context = request()->attributes->get('promo_context');
+        $items = $lines->map(fn (CartLine $line): array => [
+            'id' => $line->product->id,
+            'quantity' => $line->quantity,
+            'discount' => number_format($line->promoDiscount(), 2, '.', ''),
+        ])->sortBy('id')->values()->all();
+
+        return hash('sha256', json_encode([
+            'code' => $context['code'] ?? null,
+            'discount' => $context['discount'] ?? null,
+            'items' => $items,
+        ], JSON_THROW_ON_ERROR));
     }
 
     /**

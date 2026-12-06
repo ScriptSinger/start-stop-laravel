@@ -29,10 +29,12 @@ class Category extends Model
         'show_on_parent_wall',
         'sort_order',
         'status',
+        'promo_eligible',
     ];
 
     protected $casts = [
         'status' => 'boolean',
+        'promo_eligible' => 'boolean',
         'show_on_parent_wall' => 'boolean',
     ];
 

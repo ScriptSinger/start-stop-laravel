@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 class TrackingParams
 {
     /** @var list<string> */
-    private const NAMES = ['yclid', 'ysclid', 'gclid', 'fbclid', 'openstat', '_openstat', 'roistat', 'from'];
+    private const NAMES = ['yclid', 'ysclid', 'gclid', 'fbclid', 'openstat', '_openstat', 'roistat', 'from', 'promo'];
 
     /**
      * @return array<string, mixed>

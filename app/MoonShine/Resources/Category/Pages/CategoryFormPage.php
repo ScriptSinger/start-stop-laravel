@@ -47,6 +47,8 @@ class CategoryFormPage extends FormPage
                 TinyMce::make('Описание', 'description')->locale('ru')->nullable(),
                 Number::make('Порядок сортировки', 'sort_order')->default(0),
                 Switcher::make('Активна', 'status')->default(true),
+                Switcher::make('Промокоды действуют в разделе', 'promo_eligible')->default(false)
+                    ->hint('Промокоды также действуют в подразделах.'),
             ]),
             Box::make('SEO', SeoFields::make('название категории')),
         ];

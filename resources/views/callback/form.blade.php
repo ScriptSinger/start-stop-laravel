@@ -3,6 +3,9 @@
     @csrf
     <div class="alert alert-success" x-show="message" x-text="message" x-cloak></div>
     <div x-show="!message">
+        @if ($promo = session('storefront_promo'))
+            <p>Ваш промокод — <strong>{{ $promo }}</strong>. Сообщите продавцу, чтобы получить скидку.</p>
+        @endif
         <div class="help-block text-danger" x-show="error('_form')" x-text="error('_form')" x-cloak></div>
         <x-form-group name="name" label="Ваше имя" for="callback-name" required>
             <input type="text" name="name" id="callback-name" value="{{ old('name') }}" class="form-control" autocomplete="name" required />

@@ -240,3 +240,17 @@ ul.footer__contacts .footer__contacts-icon.fa-phone-alt {font-size: inherit}
 .map-routes__heading {margin: 14px 0 0; font-weight: 600}
 .footer .map-routes a {border-color: #777; color: #fff}
 .footer .map-routes a:hover {border-color: #fff; color: #fff}
+
+.header-promo {margin-top: 6px; padding: 6px 9px; border: 1px solid #e8c7ae; border-radius: 6px; background: #fff8f1; color: #242424; font-size: 13px; line-height: 1.4}
+.header-promo strong {color: #a62600; font-weight: 700}
+
+.header-promo strong {font-size: 1.1em}
+
+.header-promo-container {margin-bottom: 10px}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+    header .header-block__item-logo {flex: 0 0 150px}
+    header .header-block__item-search {min-width: 0; padding-right: 10px}
+    header .header-phones.has-addit {padding-right: 22px}
+    header .header-block__item-telephone {padding: 0 8px}
+}

@@ -31,6 +31,8 @@ class CartController extends Controller
         return view('cart', [
             'lines' => $lines,
             'total' => $cart->total($lines),
+            'savings' => $cart->savings($lines),
+            'promoSnapshot' => $cart->promoSnapshot($lines),
             'isPickupOnly' => $cart->isPickupOnly($lines),
             ...$this->checkoutWarnings($cart, $lines, initial: true),
             'contact' => $this->checkoutContact($request->user()),
@@ -151,6 +153,9 @@ class CartController extends Controller
             $state['checkout'] = [
                 'rows' => $lines->isEmpty() ? '' : view('partials.checkout-cart-rows', ['lines' => $lines])->render(),
                 'total' => Price::format($total),
+                'savings' => Price::format($cart->savings($lines)),
+                'hasSavings' => $cart->savings($lines) > 0,
+                'promoSnapshot' => $cart->promoSnapshot($lines),
                 'pickupOnly' => $cart->isPickupOnly($lines),
                 ...$this->checkoutWarnings($cart, $lines),
             ];

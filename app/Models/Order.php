@@ -29,6 +29,8 @@ class Order extends Model
         'shipping_address',
         'comment',
         'metrika_client_id',
+        'promo_context',
+        'acquisition_context',
     ];
 
     protected $casts = [
@@ -37,6 +39,8 @@ class Order extends Model
         'delivery_method_code' => DeliveryMethod::class,
         'total' => 'decimal:4',
         'telegram_message_id' => 'integer',
+        'promo_context' => 'array',
+        'acquisition_context' => 'array',
     ];
 
     protected static function booted(): void

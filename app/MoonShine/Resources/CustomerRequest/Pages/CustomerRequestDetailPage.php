@@ -18,6 +18,7 @@ use MoonShine\UI\Fields\Email;
 use MoonShine\UI\Fields\Enum;
 use MoonShine\UI\Fields\ID;
 use MoonShine\UI\Fields\Phone;
+use MoonShine\UI\Fields\Preview;
 use MoonShine\UI\Fields\Switcher;
 use MoonShine\UI\Fields\Text;
 use MoonShine\UI\Fields\Textarea;
@@ -42,6 +43,8 @@ class CustomerRequestDetailPage extends DetailPage
             Email::make('Email', 'email'),
             BelongsTo::make('Товар', 'product', resource: ProductResource::class),
             Textarea::make('Комментарий', 'comment'),
+            Preview::make('Промокод', 'promo_context', fn ($request): string => $request->promo_context ? $request->promo_context['code'].' · '.$request->promo_context['channel'].' · '.$request->promo_context['discount'].' ₽' : '—'),
+            Preview::make('Рекламные метки', 'acquisition_context', fn ($request): string => http_build_query($request->acquisition_context ?? $request->promo_context['tracking'] ?? []) ?: '—'),
             Textarea::make('Комментарий менеджера', 'admin_comment'),
             Switcher::make('Обработана', 'is_processed'),
         ];

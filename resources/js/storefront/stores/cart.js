@@ -169,6 +169,10 @@ export default {
         document.querySelector('[data-cart-empty]').hidden = count > 0;
         document.querySelector('[data-checkout-count]').textContent = count;
         document.querySelectorAll('[data-checkout-total]').forEach((element) => { element.textContent = checkout.total; });
+        document.querySelector('[data-promo-snapshot]').value = checkout.promoSnapshot;
+        const savingsRow = document.querySelector('[data-checkout-savings-row]');
+        savingsRow.hidden = !checkout.hasSavings;
+        savingsRow.querySelector('[data-checkout-savings]').textContent = `− ${checkout.savings}`;
         window.dispatchEvent(new CustomEvent('cart-updated', {detail: {pickupOnly: checkout.pickupOnly}}));
         const warnings = [];
         if (checkout.unavailableCount > 0) warnings.push('Некоторые товары из корзины больше недоступны и не будут включены в заказ.');
