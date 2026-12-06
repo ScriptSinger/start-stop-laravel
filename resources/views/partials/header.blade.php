@@ -122,7 +122,7 @@
 
     @if (($promo = session('storefront_promo')) && (request()->attributes->get('show_promo_on_landing') || request()->routeIs('contact', 'cart.index', 'callback.create', 'quick-order.create')))
         <div class="container header-promo-container">
-            <div class="header-promo">Ваш промокод — <strong>{{ $promo }}</strong>. Сообщите продавцу, чтобы получить скидку.</div>
+            <div class="header-promo">Ваш промокод — <strong>{{ $promo }}</strong>. Скидка на аккумуляторы учтётся в корзине. При покупке в магазине назовите код продавцу.</div>
         </div>
     @endif
 

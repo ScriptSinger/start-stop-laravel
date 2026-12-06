@@ -4,7 +4,7 @@
     <div class="alert alert-success" x-show="message" x-text="message" x-cloak></div>
     <div x-show="!message">
         @if ($promo = session('storefront_promo'))
-            <p>Ваш промокод — <strong>{{ $promo }}</strong>. Сообщите продавцу, чтобы получить скидку.</p>
+            <p>Ваш промокод — <strong>{{ $promo }}</strong>. Он будет передан вместе с заказом.</p>
         @endif
         <div class="help-block text-danger" x-show="error('_form')" x-text="error('_form')" x-cloak></div>
         <p><strong>{{ $product->name }}</strong> — {{ App\Support\Price::format($product->displayPrice()) }}</p>

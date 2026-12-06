@@ -4,7 +4,7 @@
     <div class="alert alert-success" x-show="message" x-text="message" x-cloak></div>
     <div x-show="!message">
         @if ($promo = session('storefront_promo'))
-            <p>Ваш промокод — <strong>{{ $promo }}</strong>. Сообщите продавцу, чтобы получить скидку.</p>
+            <p>Ваш промокод — <strong>{{ $promo }}</strong>. Мы передадим его продавцу с вашей заявкой.</p>
         @endif
         <div class="help-block text-danger" x-show="error('_form')" x-text="error('_form')" x-cloak></div>
         <x-form-group name="name" label="Ваше имя" for="callback-name" required>
