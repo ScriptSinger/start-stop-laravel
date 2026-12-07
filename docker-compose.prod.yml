@@ -22,6 +22,14 @@ services:
       - traefik.http.routers.start-stop.entrypoints=websecure
       - traefik.http.routers.start-stop.tls=true
       - traefik.http.routers.start-stop.tls.certresolver=le
+      # Ограничиваем замеченный массовый обход по адресу TCP-клиента Traefik.
+      - traefik.http.routers.start-stop-crawl.rule=Host(`${APP_DOMAIN}`) && (Path(`/podbor-akb`) || Path(`/akkumulyator-dlya`) || PathPrefix(`/akkumulyator-dlya/`) || Path(`/podbor-akb/`))
+      - traefik.http.routers.start-stop-crawl.entrypoints=websecure
+      - traefik.http.routers.start-stop-crawl.tls=true
+      - traefik.http.routers.start-stop-crawl.middlewares=start-stop-crawl
+      - traefik.http.middlewares.start-stop-crawl.ratelimit.average=30
+      - traefik.http.middlewares.start-stop-crawl.ratelimit.period=1m
+      - traefik.http.middlewares.start-stop-crawl.ratelimit.burst=20
       - traefik.http.routers.start-stop-www.rule=Host(`www.${APP_DOMAIN}`)
       - traefik.http.routers.start-stop-www.entrypoints=websecure
       - traefik.http.routers.start-stop-www.tls=true
