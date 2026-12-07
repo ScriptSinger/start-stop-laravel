@@ -14,7 +14,7 @@ use XMLWriter;
  * Директа). Описание упрощённое (name + vendor): Яндекс принимает его для
  * любых товаров без обязательной модели и типа, а название у нас уже содержит
  * бренд и модель. Берём только товары, готовые к выгрузке
- * (см. Product::readyForExport()): включённые, в наличии или под заказ, с
+ * (см. Product::readyForExport()): включённые, с остатком в магазине, с
  * ценой для покупателя, фото, производителем и разделом.
  */
 class YandexFeed
@@ -83,20 +83,28 @@ class YandexFeed
         $count = 0;
         $xml->startElement('offers');
 
-        Product::query()
+        $products = Product::query()
             ->readyForExport()
-            ->with(['manufacturer:id,name', 'categories:id', 'attributeValues.attribute', 'tradeInType:id,code'])
-            ->chunkById(self::CHUNK_SIZE, function (Collection $products) use ($xml, $allowedIds, &$count): void {
-                foreach ($products as $product) {
-                    $categoryId = $product->categories->pluck('id')->sort()->first(fn (int $id): bool => isset($allowedIds[$id]));
+            ->with(['manufacturer:id,name', 'categories:id', 'attributeValues.attribute', 'tradeInType:id,code']);
 
-                    if ($categoryId === null || ! $this->writeOffer($xml, $product, $categoryId)) {
-                        continue;
-                    }
+        $writeProducts = function (Collection $products) use ($xml, $allowedIds, &$count): void {
+            foreach ($products as $product) {
+                $categoryId = $product->categories->pluck('id')->sort()->first(fn (int $id): bool => isset($allowedIds[$id]));
 
-                    $count++;
+                if ($categoryId === null || ! $this->writeOffer($xml, $product, $categoryId)) {
+                    continue;
                 }
-            });
+
+                $count++;
+            }
+        };
+
+        $products->where('quantity', '>', 0)
+            ->whereHas('categories', fn ($query) => $query->whereIn('categories.id', array_keys($allowedIds)));
+        foreach (config('shop.feed.priority_product_ids', []) as $id) {
+            $products->orderByRaw('CASE WHEN products.id = ? THEN 0 ELSE 1 END', [(int) $id]);
+        }
+        $products->orderBy('products.id')->chunk(self::CHUNK_SIZE, $writeProducts);
 
         $xml->endElement();
         $xml->endElement();
@@ -191,9 +199,6 @@ class YandexFeed
 
         $xml->startElement('offer');
         $xml->writeAttribute('id', (string) $product->id);
-        // Под заказ привозим в течение дня, поэтому в фиде доступны оба вида товара
-        // (иначе Яндекс показывает «Нет в наличии» без цены). Готовые к выгрузке
-        // товары — это в наличии (quantity > 0) и под заказ (Product::isAvailableOnOrder()).
         $xml->writeAttribute('available', 'true');
 
         $xml->writeElement('url', route('product.show', $product));

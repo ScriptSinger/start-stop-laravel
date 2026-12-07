@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 use Throwable;
 
 #[Signature('feed:generate {--path= : Куда записать фид (по умолчанию public/yml.xml)} {--report : Ничего не писать, а показать, какие включённые товары не попали в фид и почему}')]
-#[Description('Собрать YML-фид для Яндекса (public/yml.xml): включённые товары в наличии и под заказ с ценой')]
+#[Description('Собрать YML-фид для Яндекса (public/yml.xml): легковые АКБ в наличии в магазине')]
 class GenerateFeed extends Command
 {
     /**
@@ -34,7 +34,7 @@ class GenerateFeed extends Command
             return self::FAILURE;
         }
 
-        $this->info("yml.xml: товаров {$count} → {$path}");
+        $this->info("Товаров {$count} → {$path}");
 
         return self::SUCCESS;
     }

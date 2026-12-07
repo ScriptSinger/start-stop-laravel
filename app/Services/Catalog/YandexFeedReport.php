@@ -19,7 +19,7 @@ class YandexFeedReport
         'manufacturer' => 'в) нет производителя',
         'category' => 'г) нет включённого раздела',
         'not_allowed' => 'д) раздел не входит в shop.feed.*',
-        'stock' => 'е) нет в наличии и не под заказ',
+        'stock' => 'е) нет остатка в магазине',
         'other' => 'ж) прочее (не подошёл readyForExport())',
     ];
 
@@ -108,7 +108,7 @@ class YandexFeedReport
             $product->manufacturer_id === null || $product->manufacturer === null => 'manufacturer',
             ! $categoryIds->contains(fn (int $id): bool => $categories->has($id)) => 'category',
             ! $categoryIds->contains(fn (int $id): bool => isset($allowedIds[$id])) => 'not_allowed',
-            $product->quantity <= 0 && ! $product->isAvailableOnOrder() => 'stock',
+            $product->quantity <= 0 => 'stock',
             ! $isReady => 'other',
             default => null,
         };

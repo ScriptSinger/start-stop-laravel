@@ -30,8 +30,6 @@ class GenerateFeedTest extends TestCase
         $this->path = storage_path('framework/testing/yml.xml');
         @mkdir(dirname($this->path), 0777, true);
 
-        config(['shop.feed' => ['category_ids' => [], 'category_slugs' => ['akkumulyatori', 'zaryadnie-ustroystva']]]);
-
         $parent = Category::query()->create(['name' => 'Аккумуляторы', 'slug' => 'akkumulyatori', 'status' => true]);
         $this->category = Category::query()->create(['name' => 'Легковые', 'slug' => 'legkovye', 'parent_id' => $parent->id, 'status' => true]);
         $this->brand = Manufacturer::query()->create(['name' => 'Tyumen', 'slug' => 'tyumen']);
@@ -84,7 +82,7 @@ class GenerateFeedTest extends TestCase
         $this->assertSame([], glob($this->path.'.*.tmp'));
     }
 
-    public function test_contains_only_enabled_products_in_stock_or_on_order(): void
+    public function test_contains_only_enabled_products_in_local_stock(): void
     {
         $this->product('in-stock');
         $this->product('on-order', ['quantity' => 0, 'supplier_quantity' => 5, 'supplier_price' => 6500]);
@@ -93,15 +91,28 @@ class GenerateFeedTest extends TestCase
 
         $offers = $this->feed()->shop->offers->offer;
 
-        $this->assertCount(2, $offers);
+        $this->assertCount(1, $offers);
         $byUrl = [];
         foreach ($offers as $offer) {
             $byUrl[(string) $offer->url] = $offer;
         }
 
         $this->assertSame('true', (string) $byUrl[route('product.show', 'in-stock')]['available']);
-        $this->assertSame('true', (string) $byUrl[route('product.show', 'on-order')]['available']);
-        $this->assertSame('6500', (string) $byUrl[route('product.show', 'on-order')]->price);
+    }
+
+    public function test_maps_feed_lists_only_local_passenger_batteries_with_featured_models_first(): void
+    {
+        $passenger = $this->category->parent_id;
+        $regular = $this->product('regular');
+        $regular->categories()->sync([$passenger]);
+        $featured = $this->product('featured');
+        $featured->categories()->sync([$passenger]);
+        $this->product('supplier', ['quantity' => 0, 'supplier_quantity' => 8])->categories()->sync([$passenger]);
+        config(['shop.feed.priority_product_ids' => [$featured->id]]);
+
+        $this->artisan('feed:generate', ['--path' => $this->path])->assertSuccessful();
+        $offers = simplexml_load_file($this->path)->shop->offers->offer;
+        $this->assertSame([$featured->id, $regular->id], array_map(fn ($offer): int => (int) $offer['id'], iterator_to_array($offers, false)));
     }
 
     public function test_offer_has_required_fields_and_params(): void
@@ -175,7 +186,6 @@ class GenerateFeedTest extends TestCase
 
         $this->assertEqualsCanonicalizing([
             route('product.show', 'battery'),
-            route('product.show', 'charger'),
             route('product.show', 'mixed'),
         ], $urls);
 
@@ -183,7 +193,7 @@ class GenerateFeedTest extends TestCase
         $this->assertSame((string) $this->category->id, (string) $mixed->categoryId);
 
         $names = array_map('strval', iterator_to_array($xml->categories->category, false));
-        $this->assertEqualsCanonicalizing(['Аккумуляторы', 'Легковые', 'Зарядные устройства'], $names);
+        $this->assertEqualsCanonicalizing(['Аккумуляторы', 'Легковые'], $names);
     }
 
     public function test_disabled_allowed_category_products_are_skipped(): void
@@ -215,7 +225,7 @@ class GenerateFeedTest extends TestCase
         $this->product('disabled-category')->categories()->sync([$disabled->id]);
         $this->product('oil')->categories()->sync([$other->id]);
         $this->product('boat')->categories()->sync([$traction->children()->firstOrFail()->id]);
-        $this->product('no-stock', ['quantity' => 0, 'supplier_quantity' => 0]);
+        $this->product('no-stock', ['quantity' => 0, 'supplier_quantity' => 5]);
         $this->product('draft', ['status' => false, 'price' => 0]);
 
         $report = $this->app->make(YandexFeedReport::class)->build();
