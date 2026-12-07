@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\Crud\QueryTags\QueryTag;
 use MoonShine\Laravel\Pages\Crud\IndexPage;
+use MoonShine\UI\Components\FlexibleRender;
 use MoonShine\UI\Components\Table\TableBuilder;
 use MoonShine\UI\Fields\Date;
 use MoonShine\UI\Fields\Select;
@@ -23,13 +24,22 @@ class AccessLogIndexPage extends IndexPage
 {
     protected bool $isLazy = false;
 
+    protected function topLayer(): array
+    {
+        return [
+            ...parent::topLayer(),
+            FlexibleRender::make('<p>По умолчанию показан последний файл журнала. Для истории выберите нужный файл или «Все файлы» в фильтрах.</p>'),
+        ];
+    }
+
     protected function filters(): iterable
     {
         $files = app(AccessLogReader::class)->fileNames();
 
         return [
             Select::make('Файл', 'file')
-                ->options(array_combine($files, $files) ?: [])
+                ->options(['all' => 'Все файлы', ...(array_combine($files, $files) ?: [])])
+                ->default($files[0] ?? 'all')
                 ->nullable(),
             Date::make('С даты', 'date_from'),
             Date::make('По дату', 'date_to'),

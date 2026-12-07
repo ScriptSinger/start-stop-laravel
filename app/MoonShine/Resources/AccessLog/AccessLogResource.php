@@ -34,6 +34,11 @@ class AccessLogResource extends LogResource
         return app(AccessLogReader::class);
     }
 
+    protected function defaultFile(): ?string
+    {
+        return $this->reader()->fileNames()[0] ?? null;
+    }
+
     protected function indexFields(): iterable
     {
         return [

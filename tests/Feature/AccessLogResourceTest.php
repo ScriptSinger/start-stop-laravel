@@ -108,6 +108,47 @@ class AccessLogResourceTest extends TestCase
             ->assertSee('data-widths="9,5,16,5,4,4,4,6,8,12,22,5"', false);
     }
 
+    public function test_index_paginates_and_sorts_without_losing_matching_rows(): void
+    {
+        $path = $this->dir.'/access-2026-10-14.log';
+        for ($i = 0; $i < 110; $i++) {
+            file_put_contents($path, json_encode([
+                'datetime' => '2026-10-14T10:04:00+00:00',
+                'context' => ['path' => '/row-'.str_pad((string) $i, 3, '0', STR_PAD_LEFT), 'status' => 404],
+            ])."\n", FILE_APPEND);
+        }
+
+        $this->get('/admin/resource/access-log-resource/access-log-index-page?query-tag=404&sort=path&page=2')
+            ->assertOk()
+            ->assertSee('/row-050')
+            ->assertSee('/row-099')
+            ->assertDontSee('/row-049')
+            ->assertDontSee('/row-100');
+    }
+
+    public function test_index_defaults_to_latest_file_and_explains_how_to_see_history(): void
+    {
+        $older = $this->dir.'/access-2026-10-13.log';
+        file_put_contents($older, json_encode(['datetime' => '2026-10-13T10:00:00+00:00', 'context' => ['path' => '/old-only', 'status' => 200]])."\n");
+        touch($older, time() - 60);
+        $this->get('/admin/resource/access-log-resource/access-log-index-page')
+            ->assertOk()
+            ->assertSeeText('По умолчанию показан последний файл журнала.')
+            ->assertSee('/wp-login.php')
+            ->assertDontSee('/old-only');
+    }
+
+    public function test_all_files_filter_includes_history(): void
+    {
+        $older = $this->dir.'/access-2026-10-13.log';
+        file_put_contents($older, json_encode(['datetime' => '2026-10-13T10:00:00+00:00', 'context' => ['path' => '/old-only', 'status' => 200]])."\n");
+        touch($older, time() - 60);
+        $this->get('/admin/resource/access-log-resource/access-log-index-page?filter[file]=all')
+            ->assertOk()
+            ->assertSee('/old-only')
+            ->assertSee('/wp-login.php');
+    }
+
     // MoonShine routes do not use the `web` group, so the admin is only
     // logged if the middleware is listed in the panel's own config.
     public function test_admin_panel_requests_go_through_the_access_log(): void

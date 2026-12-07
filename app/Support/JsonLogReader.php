@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use Generator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use SplFileObject;
@@ -80,6 +81,15 @@ abstract class JsonLogReader
      */
     public function entries(array $filters = []): Collection
     {
+        return new Collection(iterator_to_array($this->stream($filters), false));
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Generator<int, array<string, mixed>>
+     */
+    public function stream(array $filters = []): Generator
+    {
         $file = (string) ($filters['file'] ?? '');
         $files = $this->files();
 
@@ -95,8 +105,6 @@ abstract class JsonLogReader
 
         $from = $this->filterDate($filters['date_from'] ?? null, true);
         $to = $this->filterDate($filters['date_to'] ?? null, false);
-
-        $rows = [];
 
         foreach ($files as $path) {
             $object = new SplFileObject($path, 'r');
@@ -115,12 +123,11 @@ abstract class JsonLogReader
                 $row = $this->row(basename($path), $object->key(), $decoded);
 
                 if ($this->matches($row, $filters, $from, $to)) {
-                    $rows[] = $row;
+                    yield $row;
                 }
             }
         }
 
-        return new Collection($rows);
     }
 
     /**
