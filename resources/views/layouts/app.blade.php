@@ -40,7 +40,7 @@
     @stack('page-styles')
     @vite(['resources/css/storefront/app.css', 'resources/js/storefront/app.js'])
 </head>
-<body x-data class="@yield('body_class')">
+<body x-data @if (config('shop.jivo_widget_id')) data-widget-id="{{ config('shop.jivo_widget_id') }}" @endif class="@yield('body_class')">
     @include('partials.header')
     @include('partials.cookie-notice')
 

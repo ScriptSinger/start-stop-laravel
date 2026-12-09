@@ -2,42 +2,24 @@ import Alpine from 'alpinejs';
 
 const MOBILE_PRELOAD_DELAY_MS = 5000;
 
-export default () => ({
+export default (widgetId) => ({
     loading: false,
     unread: 0,
     ready: false,
     pending: null,
-    welcomeSeen: false,
-    requested: false,
-
-    get badgeCount() {
-        return this.unread || (this.ready && !this.welcomeSeen ? 1 : 0);
-    },
 
     init() {
-        document.documentElement.classList.add('jivo-chat-minimized');
-        try {
-            this.welcomeSeen = sessionStorage.getItem('jivo-welcome-seen') === '1';
-        } catch {
-            // Состояние остаётся в памяти текущей страницы.
-        }
-
+        this.setClosed();
         window.jivo_onOpen = () => {
-            if (window.matchMedia('(max-width: 991px)').matches && !this.requested) {
-                window.jivo_api?.close();
-                return;
-            }
-            document.documentElement.classList.remove('jivo-chat-minimized');
-            document.documentElement.classList.add('jivo-chat-open');
-            this.markWelcomeSeen();
+            this.setOpen();
+            this.unread = 0;
         };
         window.jivo_onClose = () => this.setClosed();
         window.jivo_onChangeState = (state) => {
             if (state === 'label' || state === 'chat/min') {
                 this.setClosed();
-            } else if (this.requested) {
-                document.documentElement.classList.add('jivo-chat-open');
-                document.documentElement.classList.remove('jivo-chat-minimized');
+            } else if (['chat', 'call', 'chat/call', 'menu'].includes(state)) {
+                this.setOpen();
             }
         };
         window.jivo_onMessageReceived = () => {
@@ -48,10 +30,12 @@ export default () => ({
         let menuCloseTimer;
         new MutationObserver(() => {
             const menuIsOpen = document.documentElement.classList.contains('jivo-site-full-block');
-            const menuClosed = menuWasOpen && !menuIsOpen;
+            if (menuIsOpen === menuWasOpen) return;
             menuWasOpen = menuIsOpen;
-            if (menuIsOpen) clearTimeout(menuCloseTimer);
-            if (menuClosed && window.matchMedia('(max-width: 991px)').matches) {
+            if (menuIsOpen) {
+                clearTimeout(menuCloseTimer);
+                this.setOpen();
+            } else if (window.matchMedia('(max-width: 991px)').matches) {
                 menuCloseTimer = setTimeout(() => {
                     if (!document.documentElement.classList.contains('jivo-site-full-block')) this.setClosed();
                 }, 150);
@@ -65,27 +49,19 @@ export default () => ({
     },
 
     setClosed() {
-        this.requested = false;
         document.documentElement.classList.remove('jivo-chat-open');
         document.documentElement.classList.add('jivo-chat-minimized');
     },
 
-    markWelcomeSeen() {
-        this.welcomeSeen = true;
-        this.unread = 0;
-        document.documentElement.classList.remove('jivo-chat-reminder');
-        try {
-            sessionStorage.setItem('jivo-welcome-seen', '1');
-        } catch {
-            // Состояние остаётся в памяти текущей страницы.
-        }
+    setOpen() {
+        document.documentElement.classList.remove('jivo-chat-minimized');
+        document.documentElement.classList.add('jivo-chat-open');
     },
 
     syncUnread() {
         if (!this.ready) return;
         const count = window.jivo_api?.getUnreadMessagesCount?.();
         if (typeof count === 'number' && Number.isFinite(count)) this.unread = Math.max(0, count);
-        document.documentElement.classList.toggle('jivo-chat-reminder', !this.welcomeSeen && this.unread === 0);
     },
 
     load() {
@@ -106,7 +82,7 @@ export default () => ({
                 this.syncUnread();
                 resolve();
             };
-            script.src = `https://code.jivo.ru/widget/${encodeURIComponent(this.$el.dataset.widgetId)}`;
+            script.src = `https://code.jivo.ru/widget/${encodeURIComponent(widgetId)}`;
             script.async = true;
             script.onerror = fail;
             document.body.appendChild(script);
@@ -122,12 +98,10 @@ export default () => ({
         this.loading = true;
         try {
             await this.load();
-            this.requested = true;
-            document.documentElement.classList.add('jivo-chat-open');
-            document.documentElement.classList.remove('jivo-chat-minimized');
+            this.setOpen();
             const result = window.jivo_api.open({start: 'chat'});
             if (result?.result === 'fail') throw new Error('Chat could not open');
-            this.markWelcomeSeen();
+            this.unread = 0;
         } catch {
             this.setClosed();
             Alpine.store('alerts').show('danger', 'Не удалось открыть чат. Пожалуйста, позвоните нам.');

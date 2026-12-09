@@ -18,30 +18,26 @@ async (page) => {
     await page.route(widgetUrl, (route) => route.fulfill({status: 200, contentType: 'application/javascript', body: mockWidget}));
     try {
         await page.goto('http://localhost/', {waitUntil: 'domcontentloaded'});
-        await page.evaluate(() => {
-            sessionStorage.removeItem('jivo-welcome-seen');
-            sessionStorage.setItem('jivo-welcome-started', String(Date.now() - 31000));
-        });
-        await page.reload({waitUntil: 'domcontentloaded'});
         await page.waitForFunction(() => window.__chatTest !== undefined, {timeout: 10000});
 
         const initial = await page.evaluate(() => ({
-            badge: document.querySelector('[data-widget-id] .mobile-navigation__count').textContent,
+            badge: document.querySelector('[data-chat-open] .mobile-navigation__count').textContent,
             launcher: getComputedStyle(document.querySelector('.__jivoDesktopButton')).visibility,
         }));
-        if (initial.badge !== '1' || initial.launcher !== 'hidden') throw new Error(`Начальное состояние: ${JSON.stringify(initial)}`);
+        if (initial.badge !== '0' || initial.launcher !== 'hidden') throw new Error(`Начальное состояние: ${JSON.stringify(initial)}`);
 
         await page.evaluate(() => { window.jivo_onOpen(); });
-        if (await page.evaluate(() => window.__chatTest.closes) !== 1) throw new Error('Автоматическое открытие не заблокировано');
+        if (await page.evaluate(() => window.__chatTest.closes) !== 0 || !await page.locator('#jcont').isVisible()) throw new Error('Приглашение скрыто');
+        await page.evaluate(() => window.jivo_api.close());
 
         await page.evaluate(() => { window.__chatTest.unread = 1; window.jivo_onMessageReceived(); });
-        await page.waitForFunction(() => document.querySelector('[data-widget-id] .mobile-navigation__count').textContent === '1');
+        await page.waitForFunction(() => document.querySelector('[data-chat-open] .mobile-navigation__count').textContent === '1');
         await page.evaluate(() => Alpine.store('alerts').showSnackbar('В сравнении: 4', '/compare-products'));
-        await page.locator('[data-widget-id]').click();
+        await page.locator('[data-chat-open]').click();
         const opened = await page.evaluate(() => ({
             start: window.__chatTest.opens.at(-1)?.start,
             window: getComputedStyle(document.querySelector('#jcont')).visibility,
-            badge: document.querySelector('[data-widget-id] .mobile-navigation__count').textContent,
+            badge: document.querySelector('[data-chat-open] .mobile-navigation__count').textContent,
             snackbar: getComputedStyle(document.querySelector('.snackbar-stack')).visibility,
         }));
         if (opened.start !== 'chat' || opened.window !== 'visible' || opened.badge !== '0' || opened.snackbar !== 'hidden') throw new Error(`Открытие: ${JSON.stringify(opened)}`);
@@ -52,15 +48,11 @@ async (page) => {
 
         await page.unroute(widgetUrl);
         await page.route(widgetUrl, (route) => route.abort());
-        await page.evaluate(() => {
-            sessionStorage.removeItem('jivo-welcome-seen');
-            sessionStorage.setItem('jivo-welcome-started', String(Date.now() - 31000));
-        });
         await page.reload({waitUntil: 'domcontentloaded'});
-        await page.locator('[data-widget-id]').click();
+        await page.locator('[data-chat-open]').click();
         await page.getByText('Не удалось открыть чат. Пожалуйста, позвоните нам.').waitFor({state: 'visible'});
-        if (await page.locator('[data-widget-id] .mobile-navigation__count').isVisible()) throw new Error('При ошибке загрузки показано непрочитанное сообщение');
-        return {initial, opened, automaticOpeningBlocked: true, retryErrorShown: true, noFalseBadge: true};
+        if (await page.locator('[data-chat-open] .mobile-navigation__count').isVisible()) throw new Error('При ошибке загрузки показано непрочитанное сообщение');
+        return {initial, opened, invitationVisible: true, retryErrorShown: true, noFalseBadge: true};
     } finally {
         await page.unroute(widgetUrl);
     }

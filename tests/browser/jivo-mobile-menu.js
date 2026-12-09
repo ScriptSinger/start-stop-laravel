@@ -11,27 +11,34 @@ async (page) => {
     try {
         await mobile.goto('http://localhost/', {waitUntil: 'domcontentloaded'});
         await mobile.evaluate(() => Alpine.store('alerts').showSnackbar('В сравнении: 4', '/compare-products'));
-        const consultant = mobile.locator('[data-widget-id]');
+        const consultant = mobile.locator('[data-chat-open]');
         const cancel = mobile.getByText('Отмена', {exact: true});
         const message = mobile.getByText('Оставить сообщение', {exact: true});
         const snackbar = mobile.locator('.snackbar-stack');
 
-        await consultant.tap();
-        await cancel.waitFor({timeout: 20000});
-        if (await snackbar.evaluate((element) => getComputedStyle(element).visibility) !== 'hidden') throw new Error('Пилюля перекрывает меню Jivo');
-        await cancel.tap();
-        await mobile.waitForFunction(() => getComputedStyle(document.querySelector('.snackbar-stack')).visibility === 'visible');
+        await mobile.waitForFunction(() => window.jivo_api);
+        const offline = await mobile.evaluate(() => window.jivo_api.chatMode() === 'offline');
+        if (offline) {
+            await consultant.tap();
+            await cancel.waitFor({timeout: 20000});
+            if (await snackbar.evaluate((element) => getComputedStyle(element).visibility) !== 'hidden') throw new Error('Пилюля перекрывает меню Jivo');
+            await cancel.tap();
+            await mobile.waitForFunction(() => getComputedStyle(document.querySelector('.snackbar-stack')).visibility === 'visible');
+        }
 
         await consultant.tap();
-        await message.waitFor({timeout: 10000});
-        await message.tap();
-        await mobile.getByText('Отправьте нам сообщение').waitFor({timeout: 10000});
+        if (offline) {
+            await message.tap();
+            await mobile.getByText('Отправьте нам сообщение').waitFor();
+        } else {
+            await mobile.locator('jdiv textarea:visible').first().waitFor();
+        }
         if (await snackbar.evaluate((element) => getComputedStyle(element).visibility) !== 'hidden') throw new Error('Пилюля перекрывает диалог Jivo');
-        await mobile.locator('jdiv[class*="closeBox__"]').first().tap();
+        await mobile.locator('jdiv[class*="closeBox__"]:visible').first().tap();
         if (await cancel.isVisible()) await cancel.tap();
-        await mobile.waitForFunction(() => getComputedStyle(document.querySelector('.snackbar-stack')).visibility === 'visible', {timeout: 10000});
+        await mobile.waitForFunction(() => getComputedStyle(document.querySelector('.snackbar-stack')).visibility === 'visible', null, {timeout: 10000});
 
-        return {menuOpened: true, cancelRestoresSnackbar: true, reopened: true, messageOpensWithoutOverlap: true, dialogCloseRestoresSnackbar: true};
+        return {mode: offline ? 'offline' : 'online', dialogCloseRestoresSnackbar: true};
     } finally {
         await context.close();
     }

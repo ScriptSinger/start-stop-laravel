@@ -33,7 +33,7 @@ import livePrice from './components/live-price';
 import catalogFilter from './components/catalog-filter';
 import guideToc from './components/guide-toc';
 import phoneMask from './phone-mask';
-import mobileChat from './components/mobile-chat';
+import jivoChat from './components/jivo-chat';
 
 // Картинки из resources/images, на которые ссылаются шаблоны через Vite::asset().
 import.meta.glob('../../images/**', {eager: true, query: '?url', import: 'default'});
@@ -128,7 +128,8 @@ Alpine.data('flyMenu', flyMenu);
 Alpine.data('livePrice', livePrice);
 Alpine.data('catalogFilter', catalogFilter);
 Alpine.data('guideToc', guideToc);
-Alpine.data('mobileChat', mobileChat);
+const chatWidgetId = document.body.dataset.widgetId;
+if (chatWidgetId) Alpine.store('chat', jivoChat(chatWidgetId));
 
 // Маска телефона, как в формах старого сайта: <input type="tel" x-phone-mask>.
 Alpine.directive('phone-mask', (el) => phoneMask(el));
