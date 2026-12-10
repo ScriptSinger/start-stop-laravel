@@ -12,6 +12,15 @@ class RobotsAndCanonicalTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_category_page_outside_product_range_returns_not_found(): void
+    {
+        $category = Category::query()->create(['name' => 'Аккумуляторы', 'slug' => 'akkumulyatori']);
+        $category->products()->attach(Product::query()->create(['name' => 'ZUBR', 'slug' => 'zubr', 'price' => 1, 'status' => true]));
+
+        $this->get(route('category.show', $category))->assertOk();
+        $this->get(route('category.show', ['category' => $category, 'page' => 999]))->assertNotFound();
+    }
+
     public function test_robots_txt_closes_only_json_endpoints_and_merges_parameters_for_yandex(): void
     {
         $robots = file_get_contents(public_path('robots.txt'));

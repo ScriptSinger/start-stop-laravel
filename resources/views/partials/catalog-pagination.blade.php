@@ -3,7 +3,7 @@
         @if ($paginator->onFirstPage())
             <span class="catalog-pages__arrow" aria-hidden="true">‹</span>
         @else
-            <a class="catalog-pages__arrow" href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Предыдущая страница">‹</a>
+            <a class="catalog-pages__arrow" href="{{ $paginator->currentPage() === 2 ? request()->fullUrlWithoutQuery('page') : $paginator->previousPageUrl() }}" rel="prev" aria-label="Предыдущая страница">‹</a>
         @endif
         <span class="catalog-pages__position">Страница {{ $paginator->currentPage() }} из {{ $paginator->lastPage() }}</span>
         @php
@@ -20,7 +20,7 @@
             @if ($number === $current)
                 <span class="catalog-pages__number" aria-current="page">{{ $number }}</span>
             @else
-                <a class="catalog-pages__number" href="{{ $paginator->url($number) }}" aria-label="Страница {{ $number }}">{{ $number }}</a>
+                <a class="catalog-pages__number" href="{{ $number === 1 ? request()->fullUrlWithoutQuery('page') : $paginator->url($number) }}" aria-label="Страница {{ $number }}">{{ $number }}</a>
             @endif
         @endforeach
         @if ($paginator->hasMorePages())
