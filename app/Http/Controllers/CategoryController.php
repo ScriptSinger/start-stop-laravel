@@ -83,7 +83,7 @@ class CategoryController extends Controller
             ->paginate($request->perPage())
             ->withQueryString();
 
-        abort_if($products->currentPage() > $products->lastPage(), 404);
+        abort_if(! $request->toFilter()->isActive() && $products->currentPage() > $products->lastPage(), 404);
 
         $brandPage = $manufacturer === null ? null : $brandPages->content($category, $manufacturer);
 
