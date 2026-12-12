@@ -1,4 +1,4 @@
-// Проверяет правило Jivo на карточке товара с чистой сессией и оператором онлайн.
+// Проверяет правило Jivo на карточке товара с чистой сессией.
 async (page) => {
     const context = await page.context().browser().newContext({
         viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true,
@@ -7,19 +7,16 @@ async (page) => {
     try {
         const mobile = await context.newPage();
         await mobile.goto('http://localhost/catalog/ursa-blue-60-ah-p-p', {waitUntil: 'domcontentloaded'});
-        const invitation = mobile.locator('.__jivoMobileButton [class*="container__"][class*="__show__"]');
-        await invitation.waitFor({state: 'visible', timeout: 60000});
-        if (!(await invitation.innerText()).trim()) throw new Error('В приглашении нет текста');
-        const box = await invitation.boundingBox();
-        const nav = await mobile.locator('.mobile-navigation').boundingBox();
-        if (!box || !nav || box.x < 0 || box.y < 0 || box.x + box.width > 390 || box.y + box.height > nav.y) {
-            throw new Error('Приглашение выходит за экран или перекрывает нижнее меню');
-        }
-        await invitation.locator('[class*="close__"]').tap();
-        await invitation.waitFor({state: 'hidden'});
+        const close = mobile.locator('jdiv[class*="closeBox__"]:visible').first();
+        await close.waitFor({state: 'visible', timeout: 60000});
+        await close.tap();
+        await mobile.waitForFunction(() => document.documentElement.classList.contains('jivo-chat-minimized'));
+        await mobile.reload({waitUntil: 'domcontentloaded'});
+        await mobile.waitForFunction(() => window.jivo_api);
+        if (await close.isVisible()) throw new Error('Чат открылся повторно');
         await mobile.locator('[data-chat-open]').tap();
         await mobile.waitForFunction(() => document.documentElement.classList.contains('jivo-chat-open'));
-        return {invitationVisible: true, dismissedByTouch: true, manualOpen: true};
+        return {openedAutomatically: true, dismissedByTouch: true, manualOpen: true};
     } finally {
         await context.close();
     }

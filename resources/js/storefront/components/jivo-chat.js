@@ -64,6 +64,43 @@ export default (widgetId) => ({
         if (typeof count === 'number' && Number.isFinite(count)) this.unread = Math.max(0, count);
     },
 
+    watchMobileInvitation() {
+        if (!location.pathname.startsWith('/catalog/') || !matchMedia('(max-width: 991px)').matches) return;
+        try {
+            if (sessionStorage.getItem('jivo-invitation-opened')) return;
+        } catch { /* Storage can be unavailable in private browsing. */ }
+
+        // Mobile Jivo signals invitations in its launcher without firing onOpen.
+        const observer = new MutationObserver(checkInvitation);
+        let launcher;
+        function checkInvitation() {
+            if (document.documentElement.classList.contains('jivo-chat-open')) {
+                observer.disconnect();
+                document.removeEventListener('visibilitychange', checkInvitation);
+                return;
+            }
+            if (!launcher) {
+                launcher = document.querySelector('.__jivoMobileButton');
+                if (!launcher) return;
+                observer.disconnect();
+                observer.observe(launcher, {subtree: true, childList: true, attributes: true, attributeFilter: ['class']});
+            }
+            const badge = launcher.querySelector('[class*="badge__"][class*="__show__"]');
+            const preview = launcher.querySelector('[class*="container__"][class*="__show__"]');
+            if (!preview && !(Number(badge?.textContent) > 0)) return;
+            if (document.hidden) return;
+            observer.disconnect();
+            document.removeEventListener('visibilitychange', checkInvitation);
+            try {
+                sessionStorage.setItem('jivo-invitation-opened', '1');
+            } catch { /* The disconnected observer still prevents reopening on this page. */ }
+            launcher.querySelector('[class*="button__"]')?.click();
+        }
+        observer.observe(document.body, {subtree: true, childList: true});
+        document.addEventListener('visibilitychange', checkInvitation);
+        checkInvitation();
+    },
+
     load() {
         if (this.ready) return Promise.resolve();
         if (this.pending) return this.pending;
@@ -80,6 +117,7 @@ export default (widgetId) => ({
                 clearTimeout(timer);
                 this.ready = true;
                 this.syncUnread();
+                this.watchMobileInvitation();
                 resolve();
             };
             script.src = `https://code.jivo.ru/widget/${encodeURIComponent(widgetId)}`;
