@@ -3,6 +3,12 @@
         <i class="fas fa-bars" aria-hidden="true"></i><span>Меню</span>
     </button>
     @if (config('shop.jivo_widget_id'))
+        @if (request()->is('catalog/*'))
+            <div class="mobile-chat-invitation" x-cloak x-show="!$store.chat.invitationDismissed && $store.chat.ready && !$store.chat.unread">
+                <button type="button" class="mobile-chat-invitation__message" @click="$store.chat.dismissInvitation(); $store.chat.open()">Помочь подобрать аккумулятор? Напишите марку и модель автомобиля — подскажем подходящий вариант.</button>
+                <button type="button" class="mobile-chat-invitation__close" aria-label="Закрыть приглашение" @click="$store.chat.dismissInvitation()">×</button>
+            </div>
+        @endif
         <button type="button" class="mobile-navigation__item" data-chat-open @click="$store.chat.open()" :disabled="$store.chat.loading" :aria-busy="$store.chat.loading" aria-label="Открыть чат с магазином" :aria-label="$store.chat.unread > 0 ? `Открыть чат с магазином, непрочитанных сообщений: ${$store.chat.unread}` : 'Открыть чат с магазином'">
             <span class="mobile-navigation__icon"><i class="fas fa-comments" aria-hidden="true"></i><span class="mobile-navigation__count" x-show="$store.chat.unread > 0" x-cloak x-text="$store.chat.unread" aria-hidden="true"></span></span><span x-text="$store.chat.loading ? 'Загрузка…' : 'Консультант'">Консультант</span>
         </button>

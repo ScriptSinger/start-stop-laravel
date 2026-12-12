@@ -5,11 +5,15 @@ const MOBILE_PRELOAD_DELAY_MS = 5000;
 export default (widgetId) => ({
     loading: false,
     unread: 0,
+    invitationDismissed: false,
     ready: false,
     pending: null,
 
     init() {
         this.setClosed();
+        try {
+            this.invitationDismissed = sessionStorage.getItem('jivo-invitation-dismissed') === '1';
+        } catch { /* Private browsing can restrict storage. */ }
         window.jivo_onOpen = () => {
             this.setOpen();
             this.unread = 0;
@@ -56,6 +60,13 @@ export default (widgetId) => ({
     setOpen() {
         document.documentElement.classList.remove('jivo-chat-minimized');
         document.documentElement.classList.add('jivo-chat-open');
+    },
+
+    dismissInvitation() {
+        this.invitationDismissed = true;
+        try {
+            sessionStorage.setItem('jivo-invitation-dismissed', '1');
+        } catch { /* Keep the dismissal for the current page. */ }
     },
 
     syncUnread() {

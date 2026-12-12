@@ -179,6 +179,17 @@ header .header-action__icon > [class$="__total-items"] {top: -5px; right: -7px; 
        Keep the storefront button, but let Jivo display its own invitation. */
     html.jivo-chat-minimized .__jivoMobileButton [class*="container__"][class*="__show__"],
     html.jivo-chat-minimized .__jivoMobileButton [class*="container__"][class*="__show__"] * {visibility: visible !important}
+    .mobile-chat-invitation {display: none}
+    /* Mirror Jivo's badge-only invitation while the native preview is absent. */
+    html.jivo-chat-minimized:has(.__jivoMobileButton [class*="badge__"][class*="__show__"]):not(:has(.__jivoMobileButton [class*="container__"][class*="__show__"])) .mobile-chat-invitation {
+        position: absolute; bottom: calc(100% + 8px); right: 12px; display: flex;
+        max-width: min(320px, calc(100vw - 24px)); align-items: flex-start;
+        padding: 4px; background: #fff; color: #333; border: 1px solid #ddd;
+        border-radius: 12px; box-shadow: 0 3px 16px #0002;
+    }
+    .mobile-chat-invitation button {background: transparent; border: 0; color: inherit; cursor: pointer}
+    .mobile-chat-invitation__message {padding: 10px; text-align: left; font: inherit; line-height: 1.4}
+    .mobile-chat-invitation__close {min-width: 44px; min-height: 44px; font-size: 22px}
     /* Jivo can serve its desktop panel in narrow windows. Its header extends
        70px beyond the panel height and its native close target sits outside. */
     html.jivo-chat-open .jv-desktop #jcont:has(#jivo_action) {
