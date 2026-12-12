@@ -175,10 +175,10 @@ header .header-action__icon > [class$="__total-items"] {top: -5px; right: -7px; 
     html.jivo-chat-minimized body > jdiv jdiv,
     jdiv.__jivoDesktopButton,
     jdiv.__jivoMobileButton {visibility: hidden !important}
-    /* The native mobile invitation is a dismissible preview inside the launcher.
-       Keep the storefront button, but let Jivo display its own invitation. */
-    html.jivo-chat-minimized .__jivoMobileButton [class*="container__"][class*="__show__"],
-    html.jivo-chat-minimized .__jivoMobileButton [class*="container__"][class*="__show__"] * {visibility: visible !important}
+    /* Jivo may signal an invitation with a badge alone. Keep the native
+       launcher tappable for both that state and the full invitation preview. */
+    html.jivo-chat-minimized .__jivoMobileButton:has(:is([class*="badge__"], [class*="container__"])[class*="__show__"]),
+    html.jivo-chat-minimized .__jivoMobileButton:has(:is([class*="badge__"], [class*="container__"])[class*="__show__"]) jdiv {visibility: visible !important}
     /* Jivo can serve its desktop panel in narrow windows. Its header extends
        70px beyond the panel height and its native close target sits outside. */
     html.jivo-chat-open .jv-desktop #jcont:has(#jivo_action) {
