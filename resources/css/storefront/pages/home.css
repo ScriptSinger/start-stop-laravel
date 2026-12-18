@@ -10,6 +10,10 @@
     .home-product-selection .uni-module__wrapper {grid-template-columns:repeat(4, minmax(0, 1fr))}
 }
 
+@media (min-width: 1500px) {
+    .home-product-selection:has(.product-thumb:nth-child(5)) .uni-module__wrapper {grid-template-columns: repeat(5, minmax(0, 1fr))}
+}
+
 /* Заголовки блоков главной — как на информационных страницах: надпись и крупный заголовок. */
 .home-page .section-heading {display: block; margin: 44px 0 20px}
 .section-heading__eyebrow {display: block; margin: 0 0 8px; color: var(--btn-primary-bg); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase}
@@ -29,3 +33,24 @@
     .home-page .section-heading {margin-top: 32px}
     .section-heading__title {font-size: 22px}
 }
+
+/* Сумма из тарифов закрывает пример на красной плашке макета 2079×756. */
+.home-slider .trade-offer {display: block; position: relative; container-type: inline-size}
+.trade-offer__amount {
+    position: absolute;
+    inset: 29.7% auto auto 2.6%;
+    width: 42.8%;
+    height: 19.5%;
+    display: grid;
+    place-items: center;
+    transform: skew(-18deg);
+    color: #fff;
+    background: linear-gradient(100deg, #b3000a, #ed0013 45%, #c3000a);
+    font-size: 4.65cqi;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -.035em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.trade-offer__amount span {transform: skew(6deg) scaleX(.84)}

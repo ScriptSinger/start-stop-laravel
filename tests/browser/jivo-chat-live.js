@@ -1,24 +1,24 @@
-// Проверка интеграции с реальным Jivo; нужен доступ к сети и локальному сайту.
+// Проверка штатной кнопки Jivo. Требуется доступ к серверу виджета.
 async (page) => {
-    await page.setViewportSize({width: 375, height: 800});
-    await page.goto('http://localhost/', {waitUntil: 'domcontentloaded'});
-    await page.waitForFunction(() => window.jivo_api && document.querySelector('.__jivoDesktopButton, .__jivoMobileButton'), null, {timeout: 20000});
-    const launcher = page.locator('.__jivoDesktopButton, .__jivoMobileButton').first();
-    if (await launcher.evaluate((element) => getComputedStyle(element).visibility) !== 'hidden') throw new Error('Плавающий ярлык виден на мобильном экране');
-
-    await page.evaluate(() => Alpine.store('alerts').showSnackbar('В сравнении: 4', '/compare-products'));
-    await page.locator('[data-chat-open]').click();
-    await page.waitForFunction(() => document.querySelector('#jcont') && getComputedStyle(document.querySelector('#jcont')).visibility === 'visible', null, {timeout: 10000});
-    if (await page.locator('.snackbar-stack').evaluate((element) => getComputedStyle(element).visibility) !== 'hidden') throw new Error('Уведомление перекрывает чат');
-    const closeButton = page.locator('#jivo_close_button');
-    await closeButton.click({trial: true});
-    const box = await closeButton.boundingBox();
-    if (!box || box.x < 0 || box.y < 0 || box.x + box.width > 375 || box.y + box.height > 800) {
-        throw new Error(`Кнопка закрытия вышла за границы экрана: ${JSON.stringify(box)}`);
+    const results = [];
+    for (const isMobile of [true, false]) {
+        const context = await page.context().browser().newContext({
+            isMobile, hasTouch: isMobile,
+            viewport: isMobile ? {width: 390, height: 844} : {width: 1440, height: 900},
+            ...(isMobile && {userAgent: 'Mozilla/5.0 (Linux; Android 12; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'}),
+        });
+        try {
+            const store = await context.newPage();
+            await store.goto('http://localhost/', {waitUntil: 'domcontentloaded'});
+            await store.waitForFunction(() => window.jivo_api, null, {timeout: 20000});
+            const launcher = store.locator('.__jivoDesktopButton, .__jivoMobileButton').first();
+            await launcher.waitFor({state: 'visible', timeout: 10000});
+            await launcher.click({trial: true, timeout: 5000});
+            if (await store.locator('[data-chat-open], .mobile-chat-invitation').count()) throw new Error('Витрина дублирует виджет');
+            results.push({isMobile, launcherVisible: true});
+        } finally {
+            await context.close();
+        }
     }
-    await closeButton.click();
-    await page.waitForFunction(() => document.documentElement.classList.contains('jivo-chat-minimized'));
-    if (await launcher.evaluate((element) => getComputedStyle(element).visibility) !== 'hidden') throw new Error('Ярлык виден после закрытия чата');
-    if (await page.locator('.snackbar-stack').evaluate((element) => getComputedStyle(element).visibility) !== 'visible') throw new Error('Уведомление не вернулось');
-    return {launcherHidden: true, chatOpened: true, launcherHiddenAfterClose: true, snackbarRestored: true};
+    return results;
 }

@@ -93,3 +93,17 @@
 @media (min-width: 560px) and (max-width: 767px) {
     .w-grid.brands {grid-template-columns: repeat(5, minmax(0, 1fr))}
 }
+
+@media (max-width: 767px) {
+    .home-page .battery-wizard-container {padding: 0; border: 0}
+    .home-page .w-brand-heading {margin-bottom: 12px}
+    .home-page .w-brand-heading :is(.section-heading__eyebrow, .w-landings),
+    .home-page .w-stepper--start, .home-page .w-brand-actions button {display: none}
+    .home-page .w-title {margin: 0; font-size: 19px}
+    .home-page .w-grid.brands {grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px}
+    .home-page .brand-box {padding: 8px 2px; min-height: 68px; font-size: 11px; border-radius: 8px; overflow-wrap: anywhere}
+    .home-page .brand-box:nth-child(n+5) {display: none}
+    .home-page .brand-box :is(img, .brand-box__letter) {width: 38px; height: 26px; margin-bottom: 6px}
+    .home-page .w-brand-actions {margin-top: 0}
+    .home-page .w-landings {padding: 12px; font-size: 13px; font-weight: 700; color: var(--store-red)}
+}

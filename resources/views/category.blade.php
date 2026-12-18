@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-{{-- Разметка — 1:1 с product/category.twig темы UniShop2 старого сайта. --}}
+{{-- Каталог на основе product/category.twig темы UniShop2. --}}
 @section('content')
     <div id="product-category" class="container">
         <div class="breadcrumb-h1">
@@ -16,6 +16,7 @@
                     <li>{{ $category->name }}</li>
                 @endif
             </ul>
+            <a class="category-back visible-xs" href="{{ $manufacturer || $category->parent ? route('category.show', $manufacturer ? $category : $category->parent) : route('home') }}" aria-label="На уровень выше"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
             <h1>{{ $manufacturer ? ($brandPage?->heading ?: $category->name.' '.$manufacturer->name) : ($category->heading ?: $category->name) }}</h1>
         </div>
         <div class="row">
@@ -30,10 +31,6 @@
                         @endif
                     @elseif ($category->hasDescription())
                         <div class="category-info">{!! $category->description !!}</div>
-                    @endif
-
-                    @if ($guide)
-                        <p class="category-guide"><i class="far fa-lightbulb" aria-hidden="true"></i> <a href="{{ route('guide.show', $guide) }}">{{ $guide->title }}</a></p>
                     @endif
 
                     @if ($categoryLinks !== [])
@@ -79,6 +76,10 @@
                         </div>
                     @else
                         @include('partials.product-grid', ['columnClass' => 'col-sm-6 col-md-4 col-lg-4 col-xxl-5'])
+                    @endif
+
+                    @if ($guide)
+                        <p class="category-guide"><i class="far fa-lightbulb" aria-hidden="true"></i> <a href="{{ route('guide.show', $guide) }}">{{ $guide->title }}</a></p>
                     @endif
 
                     @if ($seeAlso !== [])

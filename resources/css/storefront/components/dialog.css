@@ -11,7 +11,7 @@
 .store-dialog__body {padding: 15px; overflow-y: auto; overscroll-behavior: contain; background: #fff}
 .store-dialog--wizard .store-dialog__body {padding: 20px}
 body:has(dialog[open]) {overflow: hidden}
-body:has(dialog[open]) jdiv, body:has(dialog[open]) .fly-block {visibility: hidden !important}
+body:has(dialog[open]) .fly-block {visibility: hidden !important}
 
 @media (max-width: 767px) {
     .store-dialog--cart {width: calc(100vw - 20px); max-height: calc(100dvh - 20px)}

@@ -8,6 +8,7 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Manufacturer;
 use App\Models\Product;
+use App\Models\TradeInType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -33,6 +34,18 @@ class HomePageTest extends TestCase
             ->assertDontSee('catalog/banners/old.png', false);
     }
 
+    public function test_exchange_banner_uses_the_minimum_active_discount(): void
+    {
+        Banner::query()->create(['position' => BannerPosition::HomeSlider, 'image' => 'catalog/revslider_media_folder/obmen2.png', 'url' => '/page/trade-in']);
+        TradeInType::factory()->create(['amount' => 100, 'is_active' => false]);
+        TradeInType::factory()->create(['amount' => 0]);
+        $this->get('/')->assertDontSee('trade-offer__amount', false);
+
+        TradeInType::factory()->create(['amount' => 1500]);
+        TradeInType::factory()->create(['amount' => 500]);
+        $this->get('/')->assertSee('Скидка от 500 ₽')->assertDontSee('obmen2.png', false);
+    }
+
     public function test_first_banner_is_preloaded_and_not_lazy(): void
     {
         Banner::query()->create(['position' => BannerPosition::HomeSlider, 'image' => 'catalog/banners/first.png']);
@@ -47,13 +60,16 @@ class HomePageTest extends TestCase
         $this->assertMatchesRegularExpression('#second\.png"[^>]*loading="lazy"#', $html);
     }
 
-    public function test_mobile_chat_button_is_configurable_and_does_not_eagerly_load_jivo(): void
+    public function test_native_jivo_widget_is_loaded_only_when_configured(): void
     {
         config(['shop.jivo_widget_id' => 'abc123']);
-        $this->get('/')->assertSee('data-widget-id="abc123"', false)->assertDontSee('code.jivo.ru');
+        $this->get('/')
+            ->assertSee('<script async src="https://code.jivo.ru/widget/abc123"></script>', false)
+            ->assertDontSee('data-chat-open', false)
+            ->assertDontSee('mobile-chat-invitation', false);
 
         config(['shop.jivo_widget_id' => null]);
-        $this->get('/')->assertDontSee('data-widget-id=', false);
+        $this->get('/')->assertDontSee('code.jivo.ru/widget/', false);
     }
 
     public function test_metrika_counter_is_configurable(): void
@@ -105,9 +121,11 @@ class HomePageTest extends TestCase
             ->assertSee('Только самовывоз')
             ->assertSee('5 400 ₽')
             ->assertSee('4 900 ₽')
-            ->assertSee('name="trade_in"', false)
-            ->assertSee('form="add-to-cart-'.$promo->id.'"', false)
-            ->assertSee('Сдать старый АКБ');
+            ->assertSeeInOrder([
+                'action="'.route('cart.store', $promo).'"',
+                'name="trade_in" value="0" checked', 'Без обмена',
+                'name="trade_in" value="1"', 'С обменом', 'В корзину',
+            ], false);
 
         $this->assertEquals(4400, $promo->priceFor(true));
     }

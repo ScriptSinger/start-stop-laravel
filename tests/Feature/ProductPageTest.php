@@ -62,6 +62,16 @@ class ProductPageTest extends TestCase
         $this->assertSame(['Старт-Стоп', 'Аккумуляторы', 'ZUBR 60 Ah'], array_column($breadcrumbs['itemListElement'], 'name'));
     }
 
+    public function test_exchange_choices_are_available_only_for_eligible_products(): void
+    {
+        $product = $this->product(10, 'ZUBR 60 Ah');
+        $this->get(route('product.show', $product))->assertDontSee('name="trade_in"', false);
+
+        $this->giveTradeIn($product, 1500);
+        $this->get(route('product.show', $product))
+            ->assertSeeInOrder(['id="product-cart-form"', 'name="trade_in" value="0" checked', 'Без обмена', 'name="trade_in" value="1"', 'С обменом'], false);
+    }
+
     public function test_main_photo_is_preloaded_with_high_priority(): void
     {
         $product = $this->product(10, 'ZUBR 60 Ah', ['image' => 'catalog/zubr.jpg']);

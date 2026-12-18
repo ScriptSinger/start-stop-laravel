@@ -30,7 +30,7 @@
 @section('content')
     <div class="container">
         <div class="breadcrumb-h1">
-            <ul class="breadcrumb mobile">
+            <ul class="breadcrumb mobile {{ $category ? 'product-category-path' : '' }}">
                 <li><a href="{{ route('home') }}"><i class="fa fa-home"></i></a></li>
                 @if ($category)
                     <li><a href="{{ route('category.show', $category) }}">{{ $category->name }}</a></li>
@@ -54,13 +54,10 @@
                             <div class="row">
                                 <div class="product-page__image col-sm-6" x-data="{image: @js($image)}">
                                     <div class="product-page__image-main">
-                                        @if ($hasPrice && ($product->hasSpecial() || $product->hasTradeIn() || $product->is_pickup_only))
+                                        @if ($hasPrice && ($product->hasSpecial() || $product->is_pickup_only))
                                             <div class="sticker">
                                                 @if ($product->hasSpecial())
                                                     <div class="sticker__item special">Ваша скидка: {{ App\Support\Price::format($product->specialDiscount()) }}</div>
-                                                @endif
-                                                @if ($product->hasTradeIn())
-                                                    <div class="sticker__item ean">Трейд-ин {{ App\Support\Price::format($product->tradeInDiscount()) }}</div>
                                                 @endif
                                                 @if ($product->is_pickup_only)
                                                     <div class="sticker__item jan">Только самовывоз</div>
@@ -97,7 +94,7 @@
                                 </div>
 
                                 <div class="product-block col-sm-6" x-data="livePrice({price: {{ $product->hasSpecial() ? (float) $product->price : $product->displayPrice() }}, special: {{ $product->hasSpecial() ? $product->displayPrice() : 'null' }}, tradeInDiscount: {{ $product->tradeInDiscount() }}})">
-                                    <div class="product-data">
+                                    <div class="product-data product-meta">
                                         @if ($product->code)
                                             <div class="product-data__item"><div class="product-data__item-div">Код товара:</div> {{ $product->code }}</div>
                                         @endif
@@ -111,25 +108,13 @@
                                     </div>
 
                                     @if ($hasPrice)
-                                        <div class="product-page__price price">
-                                            @if ($product->hasSpecial())
-                                                <span class="price-old" x-text="format(tradeIn ? {{ $product->displayPrice() }} : {{ (float) $product->price }})">{{ App\Support\Price::format((float) $product->price) }}</span><span class="price-new" x-text="format(shownSpecial)">{{ App\Support\Price::format($product->displayPrice()) }}</span>
-                                            @else
-                                                <span class="price-old" x-show="tradeIn" style="display: none">{{ App\Support\Price::format($product->displayPrice()) }}</span>
-                                                <span x-text="format(shownPrice)">{{ App\Support\Price::format($product->displayPrice()) }}</span>
-                                            @endif
-                                        </div>
+                                        <x-product-price :product="$product" class="product-page__price" />
 
                                         <form method="post" action="{{ route('cart.store', $product) }}" id="product-cart-form" @submit.prevent="$store.cart.add($el)">
                                             @csrf
                                             @if ($product->canBeOrdered())
                                                 @if ($product->hasTradeIn())
-                                                    <div class="product-page__trade-in-choice">
-                                                        <label class="product-page__trade-in">
-                                                            <input type="checkbox" name="trade_in" value="1" x-model="tradeIn" />
-                                                            <strong>Сдать старый АКБ</strong>
-                                                        </label>
-                                                    </div>
+                                                    <x-trade-in-switch :product="$product" />
                                                 @endif
 
                                                 <div class="product-page__cart">
@@ -156,15 +141,16 @@
                                     @endif
 
                                     @if ($specifications->isNotEmpty())
+                                        <h2 class="product-spec-title visible-xs">Характеристики</h2>
                                         <div id="tab-specification" class="product-page__short-attribute product-data">
                                             @foreach ($specificationGroups as $name => $values)
                                                 <div class="product-data__item"><div class="product-data__item-div"><x-spec-name :attribute="$values->first()->attribute" /></div><div class="product-data__item-div"><span><x-spec-values :values="$values" /></span></div></div>
                                                 @if ($caseType && $name === $caseTypeAfter)
-                                                    <x-case-type-row :code="$caseType" />
+                                                    <x-case-type-row :code="$caseType" layout="tab" />
                                                 @endif
                                             @endforeach
                                             @if ($caseType && $caseTypeAfter === false)
-                                                <x-case-type-row :code="$caseType" />
+                                                <x-case-type-row :code="$caseType" layout="tab" />
                                             @endif
                                         </div>
                                     @endif

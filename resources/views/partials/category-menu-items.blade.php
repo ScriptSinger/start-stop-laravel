@@ -1,8 +1,19 @@
 {{-- Пункты меню категорий (menu1 темы): в шапке и в прилипающей шапке. --}}
+@php
+    $categoryIcons = [
+        'akkumulyatori' => 'battery', 'moto-akkumulyatori' => 'moto',
+        'gruzovie-akkumulyatori' => 'truck', 'avtomasla' => 'oil',
+        'avtotovari' => 'accessories', 'avtokhimiya-i-tekhnicheskie-zhidkosti' => 'chemistry',
+        'zaryadnie-ustroystva' => 'charger', 'akkumu' => 'traction',
+        'klemmi' => 'terminal', 'lampi' => 'bulb',
+    ];
+@endphp
 @foreach ($categoryMenu as ['category' => $menuCategory, 'children' => $children])
     <li class="menu__level-1-li {{ $children !== [] ? 'has-children' : '' }}">
         <a class="menu__level-1-a" href="{{ route('category.show', $menuCategory) }}">
-            @if ($menuCategory->hasFontIcon())
+            @if (isset($categoryIcons[$menuCategory->slug]))
+                <img class="menu-symbol" src="{{ Vite::asset('resources/images/menu/'.$categoryIcons[$menuCategory->slug].'.svg') }}" alt="" width="20" height="20">
+            @elseif ($menuCategory->hasFontIcon())
                 <i class="menu__level-1-icon {{ $menuCategory->icon }} fa-fw"></i>
             @elseif ($menuCategory->icon)
                 <img src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($menuCategory->icon) }}" alt="{{ $menuCategory->name }}" class="menu__level-1-img" loading="lazy" />

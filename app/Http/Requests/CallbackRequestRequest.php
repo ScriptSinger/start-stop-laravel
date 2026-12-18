@@ -21,6 +21,7 @@ class CallbackRequestRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:30', new PhoneNumber],
             'comment' => ['nullable', 'string', 'max:1000'],
+            'consent' => ['accepted_if:source,consultation'],
         ];
     }
 
@@ -31,6 +32,7 @@ class CallbackRequestRequest extends FormRequest
     {
         return [
             'name.required' => 'Укажите имя.',
+            'consent.accepted_if' => 'Подтвердите согласие на обработку персональных данных.',
             'name.max' => 'Имя слишком длинное.',
             'phone.required' => 'Укажите телефон — мы перезвоним на него.',
             'phone.max' => 'Проверьте номер телефона.',

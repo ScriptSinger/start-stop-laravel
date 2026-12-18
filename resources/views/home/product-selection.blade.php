@@ -1,4 +1,4 @@
-{{-- Подборка товаров (модуль uni_five_in_one_v2 старого сайта): разметка 1:1. --}}
+{{-- Подборка товаров (модуль uni_five_in_one_v2). --}}
 @if ($products->isNotEmpty())
     @php($moduleClass = 'five-in-one-'.$selection->value)
     @php($link = $selection->headingLink())
@@ -8,9 +8,6 @@
     </div>
     <div class="tab-content">
         <div class="tab-pane active">
-            {{-- Тема на широких экранах ставит 5 карточек в ряд; у нас — 4, как в
-                 «Популярных категориях» над подборкой. Если товаров меньше четырёх,
-                 колонок столько же, сколько карточек: ряд занимает всю ширину. --}}
             <div @class(['uni-module home-product-selection', $moduleClass, 'home-product-selection--'.$products->count() => $products->count() < 4]) data-home-selection>
                 <div class="uni-module__wrapper">
                     @foreach ($products as $product)

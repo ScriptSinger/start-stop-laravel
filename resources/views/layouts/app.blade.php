@@ -35,12 +35,12 @@
 
     {{-- Стили в порядке старого сайта: тема (base), стили блоков страницы
          (каждая страница добавляет свои в page-styles), общие стили и наши
-         дополнения (app). Вёрстка повторяет тему UniShop2 1:1. --}}
+         дополнения (app). Базовая тема — UniShop2. --}}
     @vite('resources/css/storefront/base.css')
     @stack('page-styles')
     @vite(['resources/css/storefront/app.css', 'resources/js/storefront/app.js'])
 </head>
-<body x-data @if (config('shop.jivo_widget_id')) data-widget-id="{{ config('shop.jivo_widget_id') }}" @endif class="@yield('body_class')">
+<body x-data class="@yield('body_class')">
     @include('partials.header')
     @include('partials.cookie-notice')
 
@@ -49,11 +49,13 @@
     </main>
 
     @include('partials.footer')
-    @include('partials.mobile-navigation')
     @include('partials.modals')
 
     @if (session('notice'))
         <div x-init="$store.alerts.show('success', @js(session('notice')))"></div>
+    @endif
+    @if (config('shop.jivo_widget_id'))
+        <script async src="https://code.jivo.ru/widget/{{ rawurlencode(config('shop.jivo_widget_id')) }}"></script>
     @endif
 </body>
 </html>

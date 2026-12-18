@@ -21,11 +21,10 @@ async (page) => {
 
     const result = await target.evaluate((button) => {
         const bounds = button.getBoundingClientRect();
-        const navigation = document.querySelector('.mobile-navigation')?.getBoundingClientRect();
         return {
             expanded: button.getAttribute('aria-expanded') === 'true',
             focused: document.activeElement === button,
-            visible: bounds.top >= -1 && bounds.bottom <= (navigation?.height ? navigation.top : innerHeight) + 1,
+            visible: bounds.top >= -1 && bounds.bottom <= innerHeight + 1,
             panelVisible: document.getElementById(button.getAttribute('aria-controls'))?.classList.contains('active'),
         };
     });
@@ -53,10 +52,9 @@ async (page) => {
     await page.waitForTimeout(100);
     const reduced = await reducedTarget.evaluate((button) => {
         const bounds = button.getBoundingClientRect();
-        const navigation = document.querySelector('.mobile-navigation')?.getBoundingClientRect();
         return button.getAttribute('aria-expanded') === 'true'
             && bounds.top >= -1
-            && bounds.bottom <= (navigation?.height ? navigation.top : innerHeight) + 1;
+            && bounds.bottom <= innerHeight + 1;
     });
     await page.emulateMedia({reducedMotion: 'no-preference'});
     if (!reduced) throw new Error('Аккордеон ушёл за экран при отключённой анимации');

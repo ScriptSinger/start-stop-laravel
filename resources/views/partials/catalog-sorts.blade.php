@@ -16,8 +16,8 @@
              (в эмуляции телефона он рисуется не у кнопки). Пункты — обычные ссылки. --}}
         <div class="sort-menu visible-xs visible-sm" x-data="{open: false}" @click.outside="open = false" @keydown.escape="open = false">
             <button type="button" class="sort-menu__button" aria-haspopup="true" :aria-expanded="open.toString()" aria-label="Сортировка" @click="open = !open">
-                <i class="fas fa-sort-amount-down" aria-hidden="true"></i>
-                <span class="sort-menu__current">{{ $sort->label() }}</span>
+                <i class="fas fa-sort" aria-hidden="true"></i>
+                <span class="sort-menu__current">{{ $sort === App\Enums\CatalogSort::Default ? 'Сортировка' : $sort->label() }}</span>
                 <i class="fas fa-chevron-down sort-menu__chevron" :class="{'is-open': open}" aria-hidden="true"></i>
             </button>
             <div class="sort-menu__panel" x-show="open" x-cloak>

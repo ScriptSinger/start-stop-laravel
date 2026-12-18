@@ -17,6 +17,7 @@
 @import './components/catalog.css';
 @import './components/scroll-carousel.css';
 @import './components/home.css';
+@import './components/consultation.css';
 @import './components/dialog.css';
 @import './components/battery-wizard.css';
 @import './components/cart.css';
@@ -26,6 +27,8 @@
 @import './components/spec-hint.css';
 
 :root {
+    --store-red: #d71920;
+    --store-red-hover: #b50e17;
     --store-control-height: 44px;
     --store-control-radius: 4px;
     --store-space-md: 20px;

@@ -11,12 +11,12 @@
     <div class="w-brand-heading">
         <div>
             <span class="section-heading__eyebrow">Быстрый подбор</span>
-            <h2 class="w-title w-title--section">Аккумулятор для вашего автомобиля</h2>
+            <h2 class="w-title w-title--section"><span class="hidden-xs">Аккумулятор для вашего автомобиля</span><span class="visible-xs">Подбор по автомобилю</span></h2>
         </div>
         <a class="w-landings" href="{{ route('car-landing.index') }}">Все марки и модели <span aria-hidden="true">→</span></a>
     </div>
 
-    <ol class="w-stepper" aria-label="Шаги подбора">
+    <ol class="w-stepper" :class="{'w-stepper--start': step === 1}" aria-label="Шаги подбора">
         <li class="w-stepper__item" :class="{'is-current': step === 1, 'is-done': step > 1}">
             <button type="button" class="w-stepper__btn" :disabled="step === 1" :aria-current="step === 1 ? 'step' : null" @click="goTo(1)">
                 <span class="w-stepper__num">01</span>
@@ -81,6 +81,9 @@
         </div>
 
         <div class="w-brand-actions">
+            @unless ($inModal ?? false)
+                <a class="w-landings visible-xs" href="{{ route('car-landing.index') }}">Все марки и модели <span aria-hidden="true">→</span></a>
+            @endunless
             <button type="button" class="w-btn-more" aria-controls="battery-brand-list" :aria-expanded="allBrands.toString()" @click="allBrands = !allBrands"><span x-text="allBrands ? 'Скрыть марки' : 'Показать все марки'">Показать все марки</span></button>
         </div>
     </div>

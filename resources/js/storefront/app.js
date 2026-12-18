@@ -28,12 +28,10 @@ import scrollCarousel from './components/scroll-carousel';
 import showMore from './components/show-more';
 import ajaxForm from './components/ajax-form';
 import cookieNotice from './components/cookie-notice';
-import flyMenu from './components/fly-menu';
 import livePrice from './components/live-price';
 import catalogFilter from './components/catalog-filter';
 import guideToc from './components/guide-toc';
 import phoneMask from './phone-mask';
-import jivoChat from './components/jivo-chat';
 
 // Картинки из resources/images, на которые ссылаются шаблоны через Vite::asset().
 import.meta.glob('../../images/**', {eager: true, query: '?url', import: 'default'});
@@ -124,12 +122,9 @@ Alpine.data('scrollCarousel', scrollCarousel);
 Alpine.data('showMore', showMore);
 Alpine.data('ajaxForm', ajaxForm);
 Alpine.data('cookieNotice', cookieNotice);
-Alpine.data('flyMenu', flyMenu);
 Alpine.data('livePrice', livePrice);
 Alpine.data('catalogFilter', catalogFilter);
 Alpine.data('guideToc', guideToc);
-const chatWidgetId = document.body.dataset.widgetId;
-if (chatWidgetId) Alpine.store('chat', jivoChat(chatWidgetId));
 
 // Маска телефона, как в формах старого сайта: <input type="tel" x-phone-mask>.
 Alpine.directive('phone-mask', (el) => phoneMask(el));

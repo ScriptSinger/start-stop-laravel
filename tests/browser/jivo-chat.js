@@ -1,59 +1,31 @@
-// Выполняется Playwright MCP через browser_run_code_unsafe с filename этого файла.
+// Проверка независимости виджета от навигации и уведомлений магазина.
 async (page) => {
     const widgetUrl = 'https://code.jivo.ru/widget/**';
-    const mockWidget = `
-        window.__chatTest = {unread: 0, opens: [], closes: 0};
-        const root = document.createElement('jdiv');
-        root.innerHTML = '<jdiv class="__jivoDesktopButton"></jdiv><jdiv id="jcont">Чат</jdiv>';
-        document.body.appendChild(root);
-        window.jivo_api = {
-            getUnreadMessagesCount: () => window.__chatTest.unread,
-            open: (options) => { window.__chatTest.opens.push(options); window.jivo_onOpen(); return {result: 'ok'}; },
-            close: () => { window.__chatTest.closes++; window.jivo_onClose(); return {result: 'ok'}; },
-        };
-        window.jivo_onLoadCallback();
-    `;
-
-    await page.setViewportSize({width: 375, height: 800});
-    await page.route(widgetUrl, (route) => route.fulfill({status: 200, contentType: 'application/javascript', body: mockWidget}));
+    let requests = 0;
+    const widget = (route) => {
+        requests++;
+        return route.fulfill({contentType: 'application/javascript', body: `
+            const button = document.createElement('jdiv');
+            button.className = '__jivoMobileButton';
+            button.textContent = 'Jivo';
+            button.style.cssText = 'position:fixed;inset:auto 10px 10px auto;z-index:200000';
+            document.body.append(button);
+        `});
+    };
+    await page.route(widgetUrl, widget);
     try {
+        await page.setViewportSize({width: 375, height: 667});
         await page.goto('http://localhost/', {waitUntil: 'domcontentloaded'});
-        await page.waitForFunction(() => window.__chatTest !== undefined, {timeout: 10000});
-
-        const initial = await page.evaluate(() => ({
-            badge: document.querySelector('[data-chat-open] .mobile-navigation__count').textContent,
-            launcher: getComputedStyle(document.querySelector('.__jivoDesktopButton')).visibility,
-        }));
-        if (initial.badge !== '0' || initial.launcher !== 'hidden') throw new Error(`Начальное состояние: ${JSON.stringify(initial)}`);
-
-        await page.evaluate(() => { window.jivo_onOpen(); });
-        if (await page.evaluate(() => window.__chatTest.closes) !== 0 || !await page.locator('#jcont').isVisible()) throw new Error('Приглашение скрыто');
-        await page.evaluate(() => window.jivo_api.close());
-
-        await page.evaluate(() => { window.__chatTest.unread = 1; window.jivo_onMessageReceived(); });
-        await page.waitForFunction(() => document.querySelector('[data-chat-open] .mobile-navigation__count').textContent === '1');
-        await page.evaluate(() => Alpine.store('alerts').showSnackbar('В сравнении: 4', '/compare-products'));
-        await page.locator('[data-chat-open]').click();
-        const opened = await page.evaluate(() => ({
-            start: window.__chatTest.opens.at(-1)?.start,
-            window: getComputedStyle(document.querySelector('#jcont')).visibility,
-            badge: document.querySelector('[data-chat-open] .mobile-navigation__count').textContent,
-            snackbar: getComputedStyle(document.querySelector('.snackbar-stack')).visibility,
-        }));
-        if (opened.start !== 'chat' || opened.window !== 'visible' || opened.badge !== '0' || opened.snackbar !== 'hidden') throw new Error(`Открытие: ${JSON.stringify(opened)}`);
-
-        await page.evaluate(() => { window.jivo_api.close(); });
-        if (await page.locator('.__jivoDesktopButton').evaluate((element) => getComputedStyle(element).visibility) !== 'hidden') throw new Error('Ярлык не скрылся');
-        if (await page.locator('.snackbar-stack').evaluate((element) => getComputedStyle(element).visibility) !== 'visible') throw new Error('Уведомление не вернулось после закрытия чата');
-
-        await page.unroute(widgetUrl);
-        await page.route(widgetUrl, (route) => route.abort());
-        await page.reload({waitUntil: 'domcontentloaded'});
-        await page.locator('[data-chat-open]').click();
-        await page.getByText('Не удалось открыть чат. Пожалуйста, позвоните нам.').waitFor({state: 'visible'});
-        if (await page.locator('[data-chat-open] .mobile-navigation__count').isVisible()) throw new Error('При ошибке загрузки показано непрочитанное сообщение');
-        return {initial, opened, invitationVisible: true, retryErrorShown: true, noFalseBadge: true};
+        const launcher = page.locator('.__jivoMobileButton');
+        await launcher.waitFor({state: 'visible'});
+        await page.locator('[data-mobile-menu-open]').click();
+        await launcher.click({trial: true});
+        await page.keyboard.press('Escape');
+        await page.setViewportSize({width: 1440, height: 900});
+        await launcher.click({trial: true});
+        if (requests !== 1) throw new Error('Виджет должен загрузиться один раз');
+        return {requests};
     } finally {
-        await page.unroute(widgetUrl);
+        await page.unroute(widgetUrl, widget);
     }
 }

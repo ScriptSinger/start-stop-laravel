@@ -35,7 +35,7 @@
 </template>
 
 <template x-if="$store.alerts.snackbar">
-    <div class="snackbar-stack" popover="manual" x-init="$el.showPopover()">
+    <div class="snackbar-stack">
         <div class="uni-alert uni-alert--snackbar" role="status">
             <div class="uni-alert__message" x-text="$store.alerts.snackbar.message"></div>
             <a class="uni-alert__action" :href="$store.alerts.snackbar.href">Открыть</a>

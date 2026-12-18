@@ -9,32 +9,32 @@
     <h3 class="home-about__subtitle">Почему выбирают нас?</h3>
     <ul class="home-about__benefits">
         <li class="home-about__benefit">
-            <i class="fas fa-boxes" aria-hidden="true"></i>
+            <img src="{{ Vite::asset('resources/images/home/assortment.svg') }}" alt="" width="40" height="40">
             <b>Широкий ассортимент</b>
             <span>У нас вы найдёте автомобильные аккумуляторы, автомасла и другие автотовары от ведущих производителей.</span>
         </li>
         <li class="home-about__benefit">
-            <i class="fas fa-medal" aria-hidden="true"></i>
+            <img src="{{ Vite::asset('resources/images/home/quality.svg') }}" alt="" width="40" height="40">
             <b>Высокое качество</b>
             <span>Мы работаем только с проверенными поставщиками, чтобы гарантировать высокое качество продукции.</span>
         </li>
         <li class="home-about__benefit">
-            <i class="fas fa-tags" aria-hidden="true"></i>
+            <img src="{{ Vite::asset('resources/images/home/price.svg') }}" alt="" width="40" height="40">
             <b>Доступные цены</b>
             <span>Мы стремимся сделать нашу продукцию доступной для широкого круга покупателей.</span>
         </li>
         <li class="home-about__benefit">
-            <i class="fas fa-user-tie" aria-hidden="true"></i>
+            <img src="{{ Vite::asset('resources/images/home/expert.svg') }}" alt="" width="40" height="40">
             <b>Профессиональный подход</b>
             <span>Более 8 лет опыта в сфере продаж автомобильных аккумуляторов. Наши специалисты всегда готовы помочь вам выбрать оптимальный вариант для вашего автомобиля.</span>
         </li>
         <li class="home-about__benefit">
-            <i class="fas fa-shield-alt" aria-hidden="true"></i>
+            <img src="{{ Vite::asset('resources/images/home/warranty.svg') }}" alt="" width="40" height="40">
             <b>Гарантийное обслуживание</b>
             <span>Проверим, зарядим, обслужим ваш аккумулятор.</span>
         </li>
         <li class="home-about__benefit">
-            <i class="fas fa-gift" aria-hidden="true"></i>
+            <img src="{{ Vite::asset('resources/images/home/loyalty.svg') }}" alt="" width="40" height="40">
             <b>Бонусная программа лояльности</b>
             <span>Накапливайте бонусы и оплачивайте покупки.</span>
         </li>

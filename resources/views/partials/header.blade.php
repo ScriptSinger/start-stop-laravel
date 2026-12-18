@@ -1,5 +1,3 @@
-{{-- Разметка — 1:1 с header.twig/menu.twig темы UniShop2 старого сайта
-     (классы и вложенность важны: на них завязан CSS темы). --}}
 @php($phoneHref = 'tel:+'.preg_replace('/\D/', '', config('shop.phone')))
 @php($logoUrl = Illuminate\Support\Facades\Storage::disk('public')->url(config('shop.logo')))
 @php($hasWishlist = Route::has('wishlist.index'))
@@ -66,13 +64,13 @@
 
             <div id="search" class="header-block__item header-block__item-search header-search-row hidden-xs hidden-sm">
                 @include('partials.search-form')
-                <a class="btn btn-primary header-pick" href="{{ route('car-landing.index') }}"><i class="fas fa-car-battery" aria-hidden="true"></i>Подбор по авто</a>
+                <a class="btn btn-primary header-pick" href="{{ route('car-landing.index') }}"><img src="{{ Vite::asset('resources/images/icons/pick.svg') }}" alt="" width="28" height="28">Подбор по авто</a>
             </div>
 
             <div class="header-block__item header-block__item-telephone">
                 <div>
                     <div class="header-phones has-addit" x-data="{open: false}" :class="{open: open}" @click.outside="open = false" @keydown.escape="open = false">
-                        <a class="header-phones__main" href="{{ $phoneHref }}" title="">{{ config('shop.phone') }}</a>
+                        <a class="header-phones__main" href="{{ $phoneHref }}" title=""><img src="{{ Vite::asset('resources/images/icons/phone.svg') }}" alt="" width="22" height="22">{{ config('shop.phone') }}</a>
                         <i class="header-phones__show-phone dropdown-toggle fas fa-chevron-down" role="button" tabindex="0" aria-label="Ещё способы связи" aria-haspopup="true" :aria-expanded="open.toString()" @click="open = !open" @keydown.enter="open = !open"></i>
                         <ul class="header-phones__ul dropdown-menu dropdown-menu-right">
                             <li class="header-phones__li">
@@ -88,19 +86,19 @@
 
             <div class="header-block__item header-block__item-account">
                 @guest
-                    <a class="header-account header-action" href="{{ route('login') }}" title="Войти" aria-label="Войти" @click.prevent="$store.modal.open($el.href, 'Авторизация')"><i class="header-account__icon far fa-user" aria-hidden="true"></i><span class="header-action__label">Войти</span></a>
+                    <a class="header-account header-action" href="{{ route('login') }}" title="Войти" aria-label="Войти" @click.prevent="$store.modal.open($el.href, 'Авторизация')"><img src="{{ Vite::asset('resources/images/icons/login.svg') }}" alt="" width="28" height="28"><span class="header-action__label">Войти</span></a>
                 @else
-                    <a class="header-account header-action" href="{{ route('account') }}" title="Личный кабинет" aria-label="Личный кабинет"><i class="header-account__icon far fa-user" aria-hidden="true"></i><span class="header-action__label">Личный кабинет</span></a>
+                    <a class="header-account header-action" href="{{ route('account') }}" title="Личный кабинет" aria-label="Личный кабинет"><img src="{{ Vite::asset('resources/images/icons/login.svg') }}" alt="" width="28" height="28"><span class="header-action__label">Личный кабинет</span></a>
                 @endguest
             </div>
             @if ($hasWishlist)
                 <div class="header-block__item header-block__item-wishlist">
-                    <a class="header-wishlist header-action" href="{{ route('wishlist.index') }}" aria-label="Избранное"><span class="header-action__icon"><i class="header-wishlist__icon far fa-heart" aria-hidden="true"></i><span class="header-wishlist__total-items" x-text="$store.saved.wishlist" x-show="$store.saved.wishlist > 0">{{ $wishlistCount ?? 0 }}</span></span><span class="header-action__label">Избранное</span></a>
+                    <a class="header-wishlist header-action" href="{{ route('wishlist.index') }}" aria-label="Избранное"><span class="header-action__icon"><img src="{{ Vite::asset('resources/images/icons/favorites.svg') }}" alt="" width="28" height="28"><span class="header-wishlist__total-items" x-text="$store.saved.wishlist" x-show="$store.saved.wishlist > 0">{{ $wishlistCount ?? 0 }}</span></span><span class="header-action__label">Избранное</span></a>
                 </div>
             @endif
             @if ($hasCompare)
                 <div class="header-block__item header-block__item-compare">
-                    <a class="header-compare header-action" href="{{ route('compare.index') }}" aria-label="Сравнение"><span class="header-action__icon"><i class="header-compare__icon site-icon--compare fas fa-align-right" aria-hidden="true"></i><span class="header-compare__total-items" x-text="$store.saved.compare" x-show="$store.saved.compare > 0">{{ $compareCount ?? 0 }}</span></span><span class="header-action__label">Сравнение</span></a>
+                    <a class="header-compare header-action" href="{{ route('compare.index') }}" aria-label="Сравнение"><span class="header-action__icon"><img src="{{ Vite::asset('resources/images/icons/compare.svg') }}" alt="" width="28" height="28"><span class="header-compare__total-items" x-text="$store.saved.compare" x-show="$store.saved.compare > 0">{{ $compareCount ?? 0 }}</span></span><span class="header-action__label">Сравнение</span></a>
                 </div>
             @endif
 
@@ -108,7 +106,7 @@
                 <div id="cart" class="header-cart" title="Корзина">
                     {{-- Без JavaScript — ссылка на корзину, с ним — окно с мини-корзиной. --}}
                     <a class="header-cart__btn header-action dropdown-toggle" href="{{ route('cart.index') }}" aria-label="Корзина" @click.prevent="$store.cart.open()">
-                        <span class="header-action__icon"><i class="header-cart__icon fa fa-shopping-cart" aria-hidden="true"></i>
+                        <span class="header-action__icon"><img src="{{ Vite::asset('resources/images/icons/cart.svg') }}" alt="" width="28" height="28">
                         <span id="cart-total" class="header-cart__total-items" x-text="$store.cart.count" x-show="$store.cart.count > 0">{{ $cartCount }}</span></span>
                         <span class="header-action__label">Корзина</span>
                     </a>
@@ -132,7 +130,7 @@
                 <div id="mobile-catalog-menu" class="menu-wrapper col-md-3 col-lg-3 col-xxl-4">
                     <nav id="menu" class="menu menu1">
                         <div class="menu__header">
-                            <i class="menu__header-icon fa fa-fw fa-bars hidden-xs hidden-sm"></i>
+                            <img class="menu__header-icon hidden-xs hidden-sm" src="{{ Vite::asset('resources/images/menu/catalog.svg') }}" width="20" height="20" alt="">
                             <span class="menu__header-title"><span class="hidden-xs hidden-sm">Каталог</span><span class="visible-xs-inline visible-sm-inline">Меню и каталог</span></span>
                             <button type="button" class="menu-close menu__header-icon visible-xs visible-sm" aria-label="Закрыть меню"><i class="fas fa-times" aria-hidden="true"></i></button>
                         </div>
@@ -145,10 +143,6 @@
                         </ul>
                     </nav>
                 </div>
-                <button type="button" class="menu-open visible-xs visible-sm" aria-controls="mobile-catalog-menu" aria-expanded="false">
-                    <i class="menu-open__icon fas fa-bars"></i>
-                    <span class="menu-open__title show-on-mobile">Каталог</span>
-                </button>
                 <div class="col-xs-12 col-md-9 col-lg-9 col-xxl-16 hidden-xs hidden-sm">
                     <nav id="menu2" class="menu menu2 menu-right">
                         <ul class="menu__collapse">
@@ -157,9 +151,10 @@
                     </nav>
                 </div>
             </div>
-            <div id="search2" class="visible-xs visible-sm">@include('partials.search-form')<a class="btn btn-primary header-pick header-pick--mobile" href="{{ route('car-landing.index') }}"><i class="fas fa-car-battery" aria-hidden="true"></i>Подбор по авто</a></div>
+            <div id="search2" class="visible-xs visible-sm">@include('partials.search-form')<a class="btn btn-primary header-pick header-pick--mobile" href="{{ route('car-landing.index') }}"><img src="{{ Vite::asset('resources/images/icons/pick.svg') }}" alt="" width="28" height="28">Подбор по авто</a></div>
         </div>
     </div>
+    @include('partials.mobile-navigation')
 </header>
 
 

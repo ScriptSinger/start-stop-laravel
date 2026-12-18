@@ -28,7 +28,7 @@ class CallbackRequestController extends Controller
     {
         $customerRequest = CustomerRequest::query()->create([
             'type' => CustomerRequestType::Callback,
-            ...$request->validated(),
+            ...$request->safe()->only(['name', 'phone', 'comment']),
             'promo_context' => $request->attributes->get('promo_context'),
             'acquisition_context' => $request->attributes->get('acquisition_context') ?: null,
         ]);

@@ -33,6 +33,21 @@ class CustomerRequestsTest extends TestCase
         $this->assertFalse($request->is_processed);
     }
 
+    public function test_home_consultation_requires_consent_and_creates_a_callback(): void
+    {
+        $this->get(route('home'))
+            ->assertSeeInOrder(['id="battery-wizard"', 'id="consultation-title"', 'action="'.route('callback.store').'"', 'name="source" value="consultation"', 'name="consent"'], false);
+
+        $data = ['source' => 'consultation', 'name' => 'Анна', 'phone' => '89870000000', 'comment' => 'Подобрать АКБ для автомобиля'];
+        $this->postJson(route('callback.store'), $data)->assertUnprocessable()->assertJsonValidationErrors('consent');
+        $this->assertDatabaseCount('customer_requests', 0);
+
+        $this->postJson(route('callback.store'), $data + ['consent' => '1'])->assertOk();
+        $request = CustomerRequest::query()->sole();
+        $this->assertSame(CustomerRequestType::Callback, $request->type);
+        $this->assertSame($data['comment'], $request->comment);
+    }
+
     public function test_callback_validation_errors_are_returned_for_fields(): void
     {
         $this->postJson(route('callback.store'), ['name' => '', 'phone' => '12'])

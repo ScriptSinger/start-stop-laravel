@@ -6,6 +6,7 @@ use App\Enums\BannerPosition;
 use App\Enums\ProductSelection;
 use App\Models\Banner;
 use App\Models\Product;
+use App\Models\TradeInType;
 use App\Services\Catalog\CategoryWall;
 use App\Services\Seo\ShopSeo;
 use Artesaos\SEOTools\Facades\SEOTools;
@@ -19,8 +20,21 @@ class HomeController extends Controller
         SEOTools::setDescription(config('shop.home_meta.description'));
         $shopSeo->apply(config('shop.home_meta.description'));
 
+        $slides = Banner::query()->shownAt(BannerPosition::HomeSlider)->get();
+        $exchangeBanner = $slides->firstWhere('image', 'catalog/revslider_media_folder/obmen2.png');
+        $minimumDiscount = null;
+        if ($exchangeBanner) {
+            $minimumDiscount = TradeInType::query()->active()->where('amount', '>', 0)->min('amount');
+            $slides = $slides->reject(fn (Banner $slide): bool => $slide === $exchangeBanner);
+            if ($minimumDiscount !== null) {
+                $slides->prepend($exchangeBanner);
+            }
+        }
+
         return view('home', [
-            'sliderBanners' => Banner::query()->shownAt(BannerPosition::HomeSlider)->get(),
+            'sliderBanners' => $slides,
+            'exchangeBanner' => $exchangeBanner,
+            'minimumDiscount' => $minimumDiscount,
             'stripBanners' => Banner::query()->shownAt(BannerPosition::HomeStrip)->get(),
             'categoryWall' => $categoryWall->items(),
             'selections' => collect(ProductSelection::cases())->mapWithKeys(fn (ProductSelection $selection): array => [

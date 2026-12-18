@@ -18,7 +18,7 @@
 /* Мобильное меню: подразделы свёрнуты, пока не нажат «+» (класс .in ставит theme/menu.js).
    Раньше это делали стили Bootstrap-collapse. */
 @media (max-width: 991px) {
-    .menu-close, .menu-open, .menu__pm {border: 0}
+    .menu-close, .menu__pm {border: 0}
     .menu-close {display: flex !important; align-items: center; justify-content: center; width: 44px; height: 100%; margin: 0 -12px 0 0; padding: 0; color: inherit; background: rgba(0, 0, 0, .05)}
     .menu__pm {padding: 0; background: transparent}
     .menu-close:focus-visible, .menu__pm:focus-visible {outline: 2px solid currentColor; outline-offset: -3px}
@@ -45,7 +45,7 @@
     .mobile-site-menu {margin-top: 12px; padding-top: 8px; border-top: 1px solid #ddd; list-style: none}
     .mobile-site-menu__heading, .mobile-site-menu__subheading {display: block; padding: 12px 15px 6px; color: #777; font-size: 13px; font-weight: 600}
     .mobile-site-menu a {display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 15px; color: var(--menu-main-level-1-c); font-weight: 500}
-    .mobile-site-menu__icon {flex: 0 0 16px; width: 16px; text-align: center}
+    .mobile-site-menu__icon {flex: 0 0 20px; width: 20px; text-align: center}
     .mobile-site-menu a[aria-current="page"] {color: var(--btn-primary-bg); font-weight: 700}
     .mobile-site-menu a:focus-visible {outline: 2px solid var(--btn-primary-bg); outline-offset: -3px}
 }
@@ -71,7 +71,6 @@
 header .header-action {position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 44px; min-height: 44px; margin: 0; color: var(--header-icon-c); text-decoration: none; border-radius: 6px}
 header .header-action:after, header .header-cart:after {display: none !important}
 header .header-search__input::placeholder {color: #666; opacity: 1}
-header .header-action > i, header .header-action__icon > i {display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; font-size: 28px; color: inherit}
 header .header-action__icon {position: relative; display: block; width: 30px; height: 30px}
 .header-action__label {font-size: 13px; font-weight: 500; line-height: 18px; white-space: nowrap}
 header .header-action:hover {color: var(--a-c-hover); background: rgba(255,255,255,.65)}
@@ -118,9 +117,7 @@ header .header-action__icon > [class$="__total-items"] {top: -5px; right: -7px; 
 .uni-alert .uni-alert__close:hover {background: #f2f2f2; color: #222}
 .uni-alert .uni-alert__close:focus-visible {outline: 2px solid #333 !important; outline-offset: 2px}
 @media (max-width: 991px) {
-    .snackbar-stack {position: fixed; top: auto; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); left: 12px; width: auto; max-width: 420px; margin: 0 auto; padding: 0; border: 0; background: transparent; overflow: visible}
-    .snackbar-stack:popover-open {display: grid; gap: 8px}
-    html.jivo-chat-open .snackbar-stack {visibility: hidden; pointer-events: none}
+    .snackbar-stack {position: fixed; z-index: 1030; top: auto; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 12px; width: auto; max-width: 420px; margin: 0 auto; padding: 0; border: 0; background: transparent; overflow: visible}
     .uni-alert.uni-alert--snackbar {position: static; width: 100%; max-width: none; margin: 0; padding: 10px 12px 10px 16px; align-items: center; gap: 8px; border: 0; border-radius: 8px; background: #333; color: #fff; font-size: 13px; line-height: 1.4; animation: snackbar-enter 200ms ease-out}
     .uni-alert--snackbar .uni-alert__action {flex: 0 0 auto; padding: 6px 8px; border-radius: 4px; color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap}
     .uni-alert--snackbar .uni-alert__action:hover {background: #505050; color: #fff; text-decoration: none}
@@ -135,21 +132,6 @@ header .header-action__icon > [class$="__total-items"] {top: -5px; right: -7px; 
 
 /* Карта API требует собственной высоты контейнера. */
 [data-yandex-map] {height: 400px; background: #eee; border-radius: 15px; overflow: hidden}
-/* Мобильная шапка: логотип и основные действия, телефон отдельной строкой. */
-@media (max-width: 991px) {
-    header > .top-menu {display: none}
-    header .header-block {flex-wrap: wrap; align-items: center; padding: 16px 0 12px}
-    header .header-block__item-logo {flex: 1 1 0; width: auto; padding: 0 12px 0 0}
-    header .header-logo__img {width: 150px; max-width: 100%}
-    header .header-block__item-account {display: flex !important; flex: 0 0 auto; padding: 0 6px; order: 1}
-    header .header-block__item-cart {flex: 0 0 auto; padding: 0 0 0 6px; order: 2}
-    header .header-block__item-wishlist, header .header-block__item-compare {display: none !important}
-    header .header-block__item-telephone {order: 3; flex: 0 0 auto; justify-content: flex-end; margin: 0; padding: 0}
-    header .header-action {min-width: 52px; min-height: 52px; gap: 4px}
-    header .header-action > i {font-size: 26px; width: 28px; height: 28px}
-    header .header-action__label {display: block; font-size: 11px; line-height: 14px; max-width: 76px; white-space: normal; text-align: center}
-}
-
 /* Заданное в head состояние cookie исключает сдвиг до запуска Alpine. */
 .cookie-notice-accepted #uni-notification {display: none}
 
@@ -162,86 +144,60 @@ header .header-action__icon > [class$="__total-items"] {top: -5px; right: -7px; 
     #uni-notification .notification__button {min-height: 44px; padding: 10px 16px}
 }
 
-/* Нижняя навигация на телефонах и планшетах. */
-.mobile-navigation {display: none}
-/* Jivo renders its own badge inside the desktop launcher. */
-@media (min-width: 992px) {
-    .__jivoDesktopButton [class*="badge__"] {background: #fff !important; color: #a92800 !important; border: 1px solid #a92800; box-sizing: border-box}
-    .__jivoDesktopButton [class*="badge__"] [class*="text__"] {color: #a92800 !important}
-}
+/* Шапка и основная навигация */
+.menu__level-1-a .menu-symbol {flex: none; margin-right: 10px}
+header .menu1 .menu__header, .fly-menu__menu .header-menu__btn {background: var(--store-red)}
+.mobile-navigation, .header-phones__main img {display: none}
+.header-search-row {display: flex; align-items: center; gap: 12px}
+.header-search-row .header-search {flex: 1 1 auto; min-width: 0}
+.btn.header-pick {display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; width: 184px; height: 42px; padding: 0 8px; border-radius: 7px; background: var(--store-red); color: #fff; font-weight: 700; white-space: nowrap; line-height: 1.3 !important}
+.btn.header-pick:is(:hover, :focus-visible) {background: var(--store-red-hover); color: #fff}
+.fly-menu__pick {margin-right: 10px; white-space: nowrap}
 @media (max-width: 991px) {
-    /* Jivo injects its own launcher; keep this compatibility rule browser-tested. */
-    html.jivo-chat-minimized body > jdiv,
-    html.jivo-chat-minimized body > jdiv jdiv,
-    jdiv.__jivoDesktopButton,
-    jdiv.__jivoMobileButton {visibility: hidden !important}
-    /* The native mobile invitation is a dismissible preview inside the launcher.
-       Keep the storefront button, but let Jivo display its own invitation. */
-    html.jivo-chat-minimized .__jivoMobileButton [class*="container__"][class*="__show__"],
-    html.jivo-chat-minimized .__jivoMobileButton [class*="container__"][class*="__show__"] * {visibility: visible !important}
-    .mobile-chat-invitation {display: none}
-    /* Mirror Jivo's badge-only invitation while the native preview is absent. */
-    html.jivo-chat-minimized:has(.__jivoMobileButton [class*="badge__"][class*="__show__"]):not(:has(.__jivoMobileButton [class*="container__"][class*="__show__"])) .mobile-chat-invitation {
-        position: absolute; bottom: calc(100% + 8px); right: 12px; display: flex;
-        max-width: min(320px, calc(100vw - 24px)); align-items: flex-start;
-        padding: 4px; background: #fff; color: #333; border: 1px solid #ddd;
-        border-radius: 12px; box-shadow: 0 3px 16px #0002;
-    }
-    .mobile-chat-invitation button {background: transparent; border: 0; color: inherit; cursor: pointer}
-    .mobile-chat-invitation__message {padding: 10px; text-align: left; font: inherit; line-height: 1.4}
-    .mobile-chat-invitation__close {min-width: 44px; min-height: 44px; font-size: 22px}
-    /* Jivo can serve its desktop panel in narrow windows. Its header extends
-       70px beyond the panel height and its native close target sits outside. */
-    html.jivo-chat-open .jv-desktop #jcont:has(#jivo_action) {
-        --jheight: min(496px, calc(100dvh - 128px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
-        right: 8px !important;
-        bottom: calc(76px + env(safe-area-inset-bottom)) !important;
-        max-width: calc(100% - 16px);
-    }
-    .jv-desktop #jivo_action #jivo_close_button {
-        position: absolute;
-        inset: auto 0 100% auto;
-        width: 44px;
-        height: 44px;
-        margin: 0;
-    }
-    .jv-desktop #jcont :is(jdiv:has(textarea), textarea) {max-width: 100%}
-    body {padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px))}
-    .mobile-navigation {position: fixed; z-index: 1040; left: 0; right: 0; bottom: 0; display: flex; padding: 0 4px env(safe-area-inset-bottom, 0px); background: #fff; border-top: 1px solid #ddd; box-shadow: 0 -2px 10px rgba(0,0,0,.08)}
-    .mobile-navigation__item {flex: 1 1 0; min-width: 0; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; color: #333; font-size: 11px; line-height: 14px; text-decoration: none}
-    .mobile-navigation__item > i, .mobile-navigation__icon > i {font-size: var(--store-icon-size); line-height: 24px}
-    .mobile-navigation__icon {position: relative; height: 24px}
-    .mobile-navigation__item > span:last-child {text-align: center}
-    .mobile-navigation__count {position: absolute; top: -5px; left: calc(100% - 5px); min-width: 16px; padding: 1px 4px; border-radius: 10px; background: var(--btn-primary-bg); color: #fff; font-size: 10px; line-height: 14px; text-align: center}
-    .mobile-navigation__item.is-active, .mobile-navigation__item:hover {color: var(--btn-primary-bg); text-decoration: none}
-    .mobile-navigation__item:focus-visible {outline: 2px solid var(--btn-primary-bg); outline-offset: -3px}
-    header .header-block__item-account, header .header-block__item-cart {display: none !important}
-    header .menu-open {position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%)}
-    #fly-menu {display: none !important}
-    .fly-block {bottom: calc(80px + env(safe-area-inset-bottom, 0px))}
+    body header {padding-bottom: 0; background: #fff; border-bottom: 1px solid #e5e7eb; box-shadow: 0 2px 6px rgb(0 0 0 / 5%)}
+    main:has(#product-category, #product) {padding-top: 0}
+    main:has(> .home-page) {padding-top: 14px}
+    header > .top-menu, header .header-block__item-account, header .header-block__item-compare,
+    header .header-block__item-cart, header .header-phones__show-phone, #fly-menu, .fly-block {display: none !important}
+    header .header-block {align-items: center; justify-content: space-between; margin: 0; padding: 4px 0 6px}
+    header .header-block__item-logo {flex: 0 1 118px; min-width: 0; width: auto; padding: 0}
+    header .header-logo__img {width: 100%; height: auto}
+    header .header-block__item-telephone, header .header-phones.has-addit {padding: 0; margin: 0}
+    header .header-phones__main {display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 17px; font-weight: 700; letter-spacing: -.5px; color: #24262b}
+    header .header-phones__main img {display: block}
+    header .header-block__item-wishlist {display: flex; padding: 0; margin-right: -8px}
+    header .header-action__icon, header .header-action__icon img {width: 22px; height: 22px}
+    header #search2 {display: flex !important; align-items: center; gap: 9px; padding: 0 10px; margin: 0}
+    #search2 .header-search {flex: 1; min-width: 0; margin: 0}
+    #search2 .header-search__input {border: 1px solid #d6d8dd; border-radius: 7px; padding: 0 30px 0 36px; font-size: 13px}
+    #search2 .header-search__btn {left: 0; width: 36px; color: #6b7280}
+    #search2 .search-btn-clear {right: 4px}
+    .btn.header-pick--mobile {width: 45%; max-width: 184px; height: 37px; font-size: 13px}
+    .header-pick--mobile img {width: 25px; height: 22px}
+    .mobile-navigation {display: flex; margin: 6px auto 0; max-width: 750px}
+    .mobile-navigation__item {position: relative; flex: 1; min-width: 0; min-height: 55px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; background: transparent; color: #24262b; font-size: 11px; font-weight: 700; line-height: 14px; text-decoration: none}
+    .mobile-navigation__icon {position: relative; height: 22px}
+    .mobile-navigation__count {position: absolute; top: -5px; left: calc(100% - 5px); min-width: 16px; padding: 1px 4px; border-radius: 10px; background: var(--store-red); color: #fff; font-size: 10px; line-height: 14px; text-align: center}
+    .mobile-navigation__item:is([aria-current], :hover) {color: var(--store-red); text-decoration: none}
+    .mobile-navigation__item:focus-visible {outline: var(--store-focus-ring); outline-offset: -3px}
+    .mobile-navigation__item[aria-current]::after,
+    .mobile-navigation:not(:has([aria-current])) [data-mobile-menu-open]::after {position: absolute; bottom: -1px; content: ""; height: 3px; width: 34px; background: var(--store-red); border-radius: 2px}
+}
+@media (max-width: 375px) {
+    header .header-block__item-logo {flex-basis: 105px}
+    header .header-phones__main {font-size: 16px; gap: 5px}
+    .btn.header-pick--mobile {font-size: 12px; gap: 5px}
+}
+@media (max-width: 345px) {
+    header .header-block__item-logo {flex-basis: 94px}
+    header .header-phones__main {font-size: 15px; gap: 4px}
+    header .header-phones__main img {width: 20px; height: 20px}
+    .header-pick--mobile img {width: 20px}
+    .btn.header-pick--mobile {font-size: 11px; width: 46%}
+    .mobile-navigation__item {font-size: 10px}
 }
 
 .site-icon--compare {transform: rotate(90deg)}
-
-@media (max-width: 374px) {
-    header .header-block__item-logo {padding-right: 6px}
-    header .header-phones__main {font-size: 1.1em}
-}
-@media (max-width: 374px) {
-    .mobile-navigation__item {font-size: 10px; letter-spacing: -.2px}
-}
-
-/* На телефоне кнопку «наверх» скрываем: страницу удобно листать. */
-@media (max-width: 991px) {
-    .fly-block {display: none}
-    /* Запас под нижнюю мобильную навигацию. */
-    .footer {padding-bottom: 80px}
-}
-
-/* Открытый каталог занимает экран: ярлык чата не должен перекрывать его пункты. */
-@media (max-width: 991px) {
-    body:has(header .menu-wrapper.show) jdiv {visibility: hidden !important}
-}
 
 /* Иконки контактов: один размер, тема уменьшает fa-phone-alt. */
 #contact-page .contact-list__icon.fa-phone-alt,
@@ -253,13 +209,6 @@ ul.footer__contacts .footer__contacts-icon.fa-phone-alt {font-size: inherit}
 .menu-right .menu__level-1-li.is-active .menu__level-1-a,
 .site-nav-tabs > li.active > a {color: var(--btn-primary-bg); font-weight: 700}
 .business-mobile-nav nav a.is-active {color: var(--btn-primary-bg); font-weight: 700; box-shadow: inset 3px 0 0 var(--btn-primary-bg)}
-
-/* «Подбор по авто» — целевое действие рядом с поиском, а не вкладка. */
-.header-search-row {display: flex; align-items: center; gap: 12px}
-.header-search-row .header-search {flex: 1 1 auto; min-width: 0}
-.header-pick {display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 0 0 auto; min-height: 38px; height: auto; padding: 8px 16px; font-weight: 600; white-space: nowrap; line-height: 1.3 !important}
-.header-pick--mobile {display: flex; width: 100%; margin-top: 8px}
-.fly-menu__pick {margin-right: 10px; white-space: nowrap}
 
 .map-routes {display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px}
 .map-routes a {display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 12px; border: 1px solid #bbb; border-radius: 5px; color: #333; font-size: 13px; font-weight: 600; text-decoration: none}
@@ -278,8 +227,21 @@ ul.footer__contacts .footer__contacts-icon.fa-phone-alt {font-size: inherit}
 
 .header-promo-container {margin-bottom: 10px}
 
+@media (min-width: 1200px) and (max-width: 1399px) {
+    header .header-action {min-width: 64px; padding-inline: 4px}
+}
+@media (min-width: 992px) and (max-width: 1499px) {
+    .menu-expanded header .menu1 {--category-row-height: 40px}
+    .menu-expanded header .menu1 .menu__level-1-a {min-height: var(--category-row-height)}
+    .menu-expanded header .menu1 .menu__level-1-li.has-children::after {height: var(--category-row-height)}
+}
 @media (min-width: 992px) and (max-width: 1199px) {
-    header .header-block__item-logo {flex: 0 0 150px}
+    .menu-expanded header .menu1 {--category-row-height: 34px}
+    .menu-expanded header .menu1 .menu__level-1-a {font-size: 12px; line-height: 1.3}
+    header .header-block__item-logo {flex: 0 0 146px}
+    header .header-action {min-width: 56px; padding-inline: 3px}
+    header .header-action__label {font-size: 12px}
+    header .btn.header-pick {width: 160px; font-size: 13px}
     header .header-block__item-search {min-width: 0; padding-right: 10px}
     header .header-phones.has-addit {padding-right: 22px}
     header .header-block__item-telephone {padding: 0 8px}

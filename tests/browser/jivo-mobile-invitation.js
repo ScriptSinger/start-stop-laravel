@@ -1,25 +1,18 @@
-// Проверяет правило Jivo на карточке товара с чистой сессией и оператором онлайн.
+// Даже если Jivo недоступен, магазин не должен показывать собственное приглашение.
 async (page) => {
     const context = await page.context().browser().newContext({
         viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true,
-        userAgent: 'Mozilla/5.0 (Linux; Android 12; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
     });
     try {
         const mobile = await context.newPage();
-        await mobile.goto('http://localhost/catalog/ursa-blue-60-ah-p-p', {waitUntil: 'domcontentloaded'});
-        const invitation = mobile.locator('.__jivoMobileButton [class*="container__"][class*="__show__"]');
-        await invitation.waitFor({state: 'visible', timeout: 60000});
-        if (!(await invitation.innerText()).trim()) throw new Error('В приглашении нет текста');
-        const box = await invitation.boundingBox();
-        const nav = await mobile.locator('.mobile-navigation').boundingBox();
-        if (!box || !nav || box.x < 0 || box.y < 0 || box.x + box.width > 390 || box.y + box.height > nav.y) {
-            throw new Error('Приглашение выходит за экран или перекрывает нижнее меню');
-        }
-        await invitation.locator('[class*="close__"]').tap();
-        await invitation.waitFor({state: 'hidden'});
-        await mobile.locator('[data-chat-open]').tap();
-        await mobile.waitForFunction(() => document.documentElement.classList.contains('jivo-chat-open'));
-        return {invitationVisible: true, dismissedByTouch: true, manualOpen: true};
+        await mobile.route('https://code.jivo.ru/widget/**', (route) => route.abort());
+        await mobile.goto('http://localhost/category/akkumulyatori', {waitUntil: 'domcontentloaded'});
+        const product = mobile.locator('.product-thumb__name').first();
+        await mobile.goto(await product.getAttribute('href'), {waitUntil: 'domcontentloaded'});
+        if (await mobile.locator('[data-chat-open], .mobile-chat-invitation').count()) throw new Error('Витрина показала собственное приглашение');
+        await mobile.locator('[data-mobile-menu-open]').tap();
+        await mobile.getByRole('button', {name: 'Закрыть меню'}).tap();
+        return {independentMenu: true};
     } finally {
         await context.close();
     }

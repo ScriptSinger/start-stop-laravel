@@ -652,7 +652,7 @@ button.compare .fas{transform:rotate(90deg)}
 	.product-thumb__add-to-cart span{margin:0 !important}
 }
 
-@media (max-width:992px){
+@media (max-width:991px){
 	header{padding-bottom:var(--header-padding-bottom, 0)}
 	.top-menu__btn-text{display:none}
 	.header-block__item-logo{flex:1 1 auto}

@@ -129,7 +129,7 @@ function menuAim(menu, {rowSelector, activate, deactivate, exitMenu}) {
 }
 
 export function uniMenuAim() {
-	if (viewportWidth() <= 992) return;
+	if (viewportWidth() < 992) return;
 
 	// Главное меню (menu2): подменю открывается сразу по наведению.
 	document.querySelectorAll('.menu.menu2 li.has-children').forEach((item) => {
@@ -204,7 +204,7 @@ export function uniMenuMobileToggle() {
 	const panel = document.getElementById('mobile-catalog-menu');
 	if (!panel) return;
 	const query = window.matchMedia('(max-width: 991px)');
-	const openers = document.querySelectorAll('[data-mobile-menu-open], header .menu-open');
+	const openers = document.querySelectorAll('[data-mobile-menu-open]');
 	const closeButton = panel.querySelector('.menu-close');
 	let opener = null;
 	const setOpen = (open, restoreFocus = false) => {
@@ -248,13 +248,22 @@ export function uniMenuMobileToggle() {
 }
 
 export function uniMenuDropdownHeight() {
+	// На главной каталог из шапки занимает пустую колонку рядом с баннерами.
+	const column = document.querySelector('.home-page #column-left');
+	const catalog = document.querySelector('header .menu1 .menu__collapse');
+	if (column && catalog) {
+		new ResizeObserver(() => {
+			column.style.minHeight = `${catalog.offsetHeight}px`;
+		}).observe(catalog);
+	}
+
 	const blocks = [...document.querySelectorAll('header .menu1:not(.new) .menu__level-2, header .menu2 .menu__level-2')];
 
 	if (!blocks.length) return;
 
 	const init = () => {
 		const top = pageTop(document.querySelector('header .menu'));
-		const height = viewportWidth() > 992 ? `${document.documentElement.clientHeight - top - 100}px` : '';
+		const height = viewportWidth() >= 992 ? `${document.documentElement.clientHeight - top - 100}px` : '';
 
 		blocks.forEach((block) => { block.style.maxHeight = height; });
 	};
@@ -269,7 +278,7 @@ export function uniMenuDropdownPos() {
 	if (!menu) return;
 
 	const init = () => {
-		if (viewportWidth() <= 992) return;
+		if (viewportWidth() < 992) return;
 
 		menu.querySelectorAll(SUBMENU).forEach((submenu) => {
 			// Скрытое подменю измеряем, показав его невидимым.

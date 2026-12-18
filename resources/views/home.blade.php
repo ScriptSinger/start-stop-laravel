@@ -6,10 +6,18 @@
     @vite('resources/css/storefront/pages/home.css')
 @endpush
 
+{{-- Только для прежних баннеров. Новые загрузки из админки выводятся без подмены. --}}
+@php
+    $deliveryImage = 'banners/C5rEGhDyWrda86co9ztP6Uy6n6YOm4uvxI82lRxk.webp';
+    $slideUrl = fn ($banner) => $banner === $exchangeBanner
+        ? Vite::asset('resources/images/home/trade-in.webp')
+        : $banner->imageUrl();
+@endphp
+
 {{-- Первый баннер — самая крупная картинка экрана: грузим его раньше стилей и скриптов. --}}
 @if ($sliderBanners->isNotEmpty())
     @push('page-meta')
-        <link rel="preload" as="image" href="{{ $sliderBanners->first()->imageUrl() }}" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ $slideUrl($sliderBanners->first()) }}" fetchpriority="high">
     @endpush
 @endif
 
@@ -31,6 +39,7 @@
         <div class="content-bottom">
             @include('home.advantages')
             @include('partials.battery-filter')
+            @include('home.consultation')
             @include('home.category-wall')
             @foreach (App\Enums\ProductSelection::cases() as $selection)
                 @include('home.product-selection', ['selection' => $selection, 'products' => $selections[$selection->value]])
