@@ -24,7 +24,7 @@ async (page) => {
         return {
             expanded: button.getAttribute('aria-expanded') === 'true',
             focused: document.activeElement === button,
-            visible: bounds.top >= -1 && bounds.bottom <= innerHeight + 1,
+            visible: bounds.top >= document.querySelector('.mobile-navigation').getBoundingClientRect().bottom - 1 && bounds.bottom <= innerHeight + 1,
             panelVisible: document.getElementById(button.getAttribute('aria-controls'))?.classList.contains('active'),
         };
     });
@@ -53,7 +53,7 @@ async (page) => {
     const reduced = await reducedTarget.evaluate((button) => {
         const bounds = button.getBoundingClientRect();
         return button.getAttribute('aria-expanded') === 'true'
-            && bounds.top >= -1
+            && bounds.top >= document.querySelector('.mobile-navigation').getBoundingClientRect().bottom - 1
             && bounds.bottom <= innerHeight + 1;
     });
     await page.emulateMedia({reducedMotion: 'no-preference'});

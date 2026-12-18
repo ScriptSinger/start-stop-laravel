@@ -154,9 +154,9 @@
             <div id="search2" class="visible-xs visible-sm">@include('partials.search-form')<a class="btn btn-primary header-pick header-pick--mobile" href="{{ route('car-landing.index') }}"><img src="{{ Vite::asset('resources/images/icons/pick.svg') }}" alt="" width="28" height="28">Подбор по авто</a></div>
         </div>
     </div>
-    @include('partials.mobile-navigation')
 </header>
 
+@include('partials.mobile-navigation')
 
 @sectionMissing('no_fly_menu')
     @include('partials.fly-menu')

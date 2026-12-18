@@ -154,7 +154,11 @@ header .menu1 .menu__header, .fly-menu__menu .header-menu__btn {background: var(
 .btn.header-pick:is(:hover, :focus-visible) {background: var(--store-red-hover); color: #fff}
 .fly-menu__pick {margin-right: 10px; white-space: nowrap}
 @media (max-width: 991px) {
-    body header {padding-bottom: 0; background: #fff; border-bottom: 1px solid #e5e7eb; box-shadow: 0 2px 6px rgb(0 0 0 / 5%)}
+    :root {--mobile-nav-height: 56px}
+    :where(main) :where(:target, :focus-visible) {scroll-margin-top: var(--mobile-nav-height)}
+    /* В теме высота body ограничена первым экраном, за ним sticky перестаёт работать. */
+    body {height: auto; min-height: 100%}
+    body header {padding-bottom: 6px; background: #fff}
     main:has(#product-category, #product) {padding-top: 0}
     main:has(> .home-page) {padding-top: 14px}
     header > .top-menu, header .header-block__item-account, header .header-block__item-compare,
@@ -174,8 +178,18 @@ header .menu1 .menu__header, .fly-menu__menu .header-menu__btn {background: var(
     #search2 .search-btn-clear {right: 4px}
     .btn.header-pick--mobile {width: 45%; max-width: 184px; height: 37px; font-size: 13px}
     .header-pick--mobile img {width: 25px; height: 22px}
-    .mobile-navigation {display: flex; margin: 6px auto 0; max-width: 750px}
-    .mobile-navigation__item {position: relative; flex: 1; min-width: 0; min-height: 55px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; background: transparent; color: #24262b; font-size: 11px; font-weight: 700; line-height: 14px; text-decoration: none}
+    .mobile-navigation {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        display: flex;
+        flex: 0 0 var(--mobile-nav-height);
+        padding-inline: max(0px, (100% - 750px) / 2);
+        background: #fff;
+        border-bottom: 1px solid #e5e7eb;
+        box-shadow: 0 2px 6px rgb(0 0 0 / 5%);
+    }
+    .mobile-navigation__item {position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; background: transparent; color: #24262b; font-size: 11px; font-weight: 700; line-height: 14px; text-decoration: none}
     .mobile-navigation__icon {position: relative; height: 22px}
     .mobile-navigation__count {position: absolute; top: -5px; left: calc(100% - 5px); min-width: 16px; padding: 1px 4px; border-radius: 10px; background: var(--store-red); color: #fff; font-size: 10px; line-height: 14px; text-align: center}
     .mobile-navigation__item:is([aria-current], :hover) {color: var(--store-red); text-decoration: none}

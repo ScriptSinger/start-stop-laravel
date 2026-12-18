@@ -149,7 +149,7 @@
 .sort-menu__item:hover {color: #333; background: #f7f7f7; text-decoration: none}
 .sort-menu__item.is-selected {color: var(--btn-primary-bg); font-weight: 700}
 @media (max-width: 767px) {
-    .catalog-toolbar {position: sticky; top: 0; z-index: 30; display: flex; align-items: stretch; gap: 10px; margin: 0 -15px 16px; padding: 10px 15px; background: #fff; border-bottom: 1px solid #eee}
+    .catalog-toolbar {position: sticky; top: var(--mobile-nav-height); z-index: 30; display: flex; align-items: stretch; gap: 10px; margin: 0 -15px 16px; padding: 10px 15px; background: #fff; border-bottom: 1px solid #eee}
     /* Отступ сверху у .sorts-block задан в пользовательском CSS темы с !important. */
     .catalog-toolbar .sorts-block {flex: 1 1 0; min-width: 0; margin: 0 !important}
     .catalog-toolbar .sorts-block__wrapper, .catalog-toolbar .sort-menu {width: 100%}

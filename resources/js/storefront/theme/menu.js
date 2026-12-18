@@ -222,7 +222,7 @@ export function uniMenuMobileToggle() {
 			panel.removeAttribute('role');
 			panel.removeAttribute('aria-modal');
 			panel.removeAttribute('aria-label');
-			if (restoreFocus && opener?.isConnected && opener.getClientRects().length) opener.focus();
+			if (restoreFocus && opener?.isConnected && opener.getClientRects().length) opener.focus({preventScroll: true});
 		}
 	};
 	openers.forEach((button) => button.addEventListener('click', () => {

@@ -86,11 +86,12 @@ Alpine.data('productSections', (keys, initial = keys[0]) => ({
             if (this.tab !== key || version !== this.transitionVersion || !this.mobile) return;
             const ensureVisible = () => {
                 const bounds = button.getBoundingClientRect();
+                const visibleTop = document.querySelector('.mobile-navigation')?.offsetHeight ?? 0;
                 const bottomInset = parseFloat(getComputedStyle(container).scrollPaddingBottom) || 0;
                 const visibleBottom = window.innerHeight - bottomInset;
-                if (bounds.top < 0 || bounds.bottom > visibleBottom) {
+                if (bounds.top < visibleTop || bounds.bottom > visibleBottom) {
                     window.scrollBy({
-                        top: bounds.top - 16,
+                        top: bounds.top - visibleTop - 16,
                         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
                     });
                 }
