@@ -54,8 +54,8 @@
     @if (session('notice'))
         <div x-init="$store.alerts.show('success', @js(session('notice')))"></div>
     @endif
-    @if (config('shop.jivo_widget_id'))
-        <script async src="https://code.jivo.ru/widget/{{ rawurlencode(config('shop.jivo_widget_id')) }}"></script>
+    @if (config('shop.chat_crm_site_key'))
+        <script defer src="https://chat.start-stop.su/widget.js" data-site="{{ config('shop.chat_crm_site_key') }}"></script>
     @endif
 </body>
 </html>

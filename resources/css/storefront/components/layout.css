@@ -86,14 +86,6 @@ header .header-action__icon > [class$="__total-items"] {top: -5px; right: -7px; 
     .header-action__label {display: none}
 }
 
-/* Кнопка «наверх» сохраняет контраст на тёмном подвале. */
-.fly-block__scrollup {background: var(--btn-primary-bg); box-shadow: 0 2px 8px rgba(0 0 0 / .3)}
-.fly-block__scrollup:hover {background: var(--btn-primary-bg-hover)}
-.fly-block__scrollup {border:0}
-@media (min-width: 992px) {
-    .fly-block--above-chat {bottom: 160px}
-    .fly-block--above-chat .fly-block__scrollup {width: 65px; height: 65px; margin: 0; font-size: var(--store-icon-size)}
-}
 .footer__column-toggle {width:100%; border:0; padding:0; background:transparent; text-align:left}
 .footer__column-toggle[aria-expanded="true"] .fa-chevron-down {transform:rotate(180deg)}
 .uni-alert {
@@ -135,6 +127,14 @@ header .header-action__icon > [class$="__total-items"] {top: -5px; right: -7px; 
 /* Заданное в head состояние cookie исключает сдвиг до запуска Alpine. */
 .cookie-notice-accepted #uni-notification {display: none}
 
+@media (min-width: 992px) {
+    html:not(.cookie-notice-accepted) body:has(#uni-notification:not(.hidden)) {--chat-offset-bottom: 96px}
+}
+@media (max-width: 991px) {
+    body:has(.snackbar-stack) {--chat-offset-bottom: calc(84px + env(safe-area-inset-bottom, 0px))}
+    body.scroll-disabled > [data-layout][data-position][data-variant] {display: none}
+}
+
 /* На телефоне уведомление участвует в потоке и не закрывает товары. */
 @media (max-width: 991px) {
     #uni-notification.notification.fixed {position: relative; z-index: auto; bottom: auto; background: #f7f7f7; border-bottom: 1px solid #ddd}
@@ -162,7 +162,7 @@ header .menu1 .menu__header, .fly-menu__menu .header-menu__btn {background: var(
     main:has(#product-category, #product) {padding-top: 0}
     main:has(> .home-page) {padding-top: 14px}
     header > .top-menu, header .header-block__item-account, header .header-block__item-compare,
-    header .header-block__item-cart, header .header-phones__show-phone, #fly-menu, .fly-block {display: none !important}
+    header .header-block__item-cart, header .header-phones__show-phone, #fly-menu {display: none !important}
     header .header-block {align-items: center; justify-content: space-between; margin: 0; padding: 4px 0 6px}
     header .header-block__item-logo {flex: 0 1 118px; min-width: 0; width: auto; padding: 0}
     header .header-logo__img {width: 100%; height: auto}

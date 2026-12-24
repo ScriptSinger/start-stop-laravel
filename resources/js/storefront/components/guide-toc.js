@@ -6,11 +6,6 @@
 export default () => ({
     active: '',
 
-    /**
-     * Плавная прокрутка к разделу, как у кнопки «наверх»: при включённом в
-     * системе «уменьшении анимации» — мгновенно. Отступ под шапку задаёт
-     * scroll-margin-top у заголовков (guide.css).
-     */
     go(id) {
         const heading = document.getElementById(id);
 

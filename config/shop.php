@@ -67,7 +67,9 @@ return [
     // (на старом сайте эти модули стояли только в макете «О компании»).
     'pages_with_contacts' => ['about_us'],
 
-    'jivo_widget_id' => env('JIVO_WIDGET_ID', 'mtH7h7GTez'),
+    'chat_crm_site_key' => env('CHAT_CRM_SITE_KEY', env('APP_ENV') === 'production'
+        ? '27f8dcb5-2b21-43e5-9283-c820ca4cd762'
+        : null),
 
     // Счётчик Яндекс.Метрики. Вне production не подключается, чтобы локальные
     // и тестовые заходы не попадали в статистику (METRIKA_COUNTER_ID= отключает).

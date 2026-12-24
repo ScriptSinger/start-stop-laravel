@@ -60,16 +60,21 @@ class HomePageTest extends TestCase
         $this->assertMatchesRegularExpression('#second\.png"[^>]*loading="lazy"#', $html);
     }
 
-    public function test_native_jivo_widget_is_loaded_only_when_configured(): void
+    public function test_storefront_loads_only_the_configured_chat_crm_widget(): void
     {
-        config(['shop.jivo_widget_id' => 'abc123']);
-        $this->get('/')
-            ->assertSee('<script async src="https://code.jivo.ru/widget/abc123"></script>', false)
+        config(['shop.chat_crm_site_key' => 'test-site']);
+        $this->get(route('home'))->assertOk()
+            ->assertSee('<script defer src="https://chat.start-stop.su/widget.js" data-site="test-site"></script>', false)
+            ->assertDontSee('code.jivo.ru', false)
+            ->assertDontSee('fly-block__scrollup', false)
             ->assertDontSee('data-chat-open', false)
             ->assertDontSee('mobile-chat-invitation', false);
 
-        config(['shop.jivo_widget_id' => null]);
-        $this->get('/')->assertDontSee('code.jivo.ru/widget/', false);
+        config(['shop.chat_crm_site_key' => '']);
+        $this->get(route('home'))->assertOk()
+            ->assertDontSee('chat.start-stop.su/widget.js', false)
+            ->assertDontSee('code.jivo.ru', false)
+            ->assertDontSee('fly-block__scrollup', false);
     }
 
     public function test_metrika_counter_is_configurable(): void
