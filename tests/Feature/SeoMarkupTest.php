@@ -78,7 +78,7 @@ class SeoMarkupTest extends TestCase
         $html = $this->get(route('home'))->assertOk()->getContent();
 
         $this->assertSame(1, substr_count($html, '<h1'));
-        $this->assertStringContainsString('<h1 class="sr-only">Старт-Стоп — автомобильные аккумуляторы в Уфе</h1>', $html);
+        $this->assertStringContainsString('<h1 class="sr-only">Магазин аккумуляторов «Старт-Стоп» в Уфе</h1>', $html);
     }
 
     public function test_info_page_without_own_description_gets_one_from_its_text(): void

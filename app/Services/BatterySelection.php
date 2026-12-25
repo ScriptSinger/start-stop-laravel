@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\CatalogSort;
 use App\Models\BatteryFitment;
 use App\Models\Product;
+use App\Services\Catalog\StockSummary;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +19,8 @@ use Illuminate\Support\Str;
  */
 class BatterySelection
 {
+    public function __construct(private readonly StockSummary $stockSummary) {}
+
     /**
      * Подпись поколения в списке, когда оно у машины не указано (таких 1480
      * записей). Фронт присылает её обратно как gen — в старом коде поиск по
@@ -193,21 +196,13 @@ class BatterySelection
     /**
      * Сводка по подходящим аккумуляторам: минимальная цена и сколько из них в наличии.
      *
-     * @return array{priceFrom: ?int, inStock: int}
+     * @return array{total: int, in_stock: int, on_order: int, out_of_stock: int, minimum_price: ?float}
      */
     public function summary(BatteryFitment $fitment): array
     {
-        $products = Product::query()
-            ->visibleOnStorefront()
-            ->fitsBattery($fitment)
-            ->get();
-
-        $price = $products->map(fn (Product $product): float => $product->displayPrice())->min();
-
-        return [
-            'priceFrom' => $price === null ? null : (int) floor($price),
-            'inStock' => $products->where('quantity', '>', 0)->count(),
-        ];
+        return $this->stockSummary->listing(
+            Product::query()->visibleOnStorefront()->fitsBattery($fitment)->toBase(),
+        );
     }
 
     public function brandLogo(string $brand): string

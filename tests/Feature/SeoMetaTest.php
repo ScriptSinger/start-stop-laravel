@@ -18,16 +18,61 @@ class SeoMetaTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('<title>Старт-Стоп | Автомобильные аккумуляторы в Уфе</title>', false)
-            ->assertSee('<meta name="description" content="Магазин автомобильных аккумуляторов в Уфе.', false)
+            ->assertSee('<title>Магазин аккумуляторов в Уфе | Старт-Стоп</title>', false)
+            ->assertSee('<meta name="description" content="Магазин аккумуляторов «Старт-Стоп» в Уфе, бульвар Тухвата Янаби, 36.', false)
+            ->assertSee('href="'.route('category.show', 'akkumulyatori').'">каталоге автомобильных аккумуляторов</a>', false)
             ->assertSee('<link rel="canonical" href="'.route('home').'">', false)
-            ->assertSee('<meta property="og:title" content="Старт-Стоп | Автомобильные аккумуляторы в Уфе">', false)
+            ->assertSee('<meta property="og:title" content="Магазин аккумуляторов в Уфе | Старт-Стоп">', false)
             ->assertSee('<meta property="og:type" content="website">', false)
             ->assertSee('<meta property="og:url" content="'.route('home').'">', false)
             ->assertSee('<meta property="og:site_name" content="Старт-Стоп">', false)
             ->assertSee('<meta property="og:image" content="'.url('/storage/'.config('shop.logo')).'">', false)
             ->assertSee('<meta name="theme-color" content="#c82a00" />', false)
             ->assertDontSee('name="robots"', false);
+    }
+
+    public function test_battery_catalogue_and_trade_in_get_distinct_local_metadata(): void
+    {
+        $category = $this->categoryWithProducts(1);
+        $category->update([
+            'heading' => 'Автомобильные аккумуляторы',
+            'meta_title' => 'Аккумуляторы в Уфе | Старт-Стоп',
+            'meta_description' => 'Аккумуляторы в Уфе. Широкий ассортимент. Выгодные цены. Гарантия качества. Удобный поиск и подбор по параметрам. Профессиональная помощь в выборе.',
+        ]);
+        Page::query()->create([
+            'title' => 'Трейд-ин', 'slug' => 'trade-in', 'status' => true,
+            'heading' => 'Скидка при сдаче старого аккумулятора',
+            'meta_title' => 'Старт-Стоп | Скидка на новый аккумулятор',
+        ]);
+        $migration = require database_path('migrations/2026_12_25_171010_update_local_seo_for_batteries_and_trade_in.php');
+        $migration->up();
+
+        $this->get(route('category.show', $category))
+            ->assertSee('<title>Купить автомобильный аккумулятор в Уфе — цены | Старт-Стоп</title>', false)
+            ->assertSee('<h1>Автомобильные аккумуляторы в Уфе</h1>', false)
+            ->assertSee('<meta name="description" content="Сравните цены и наличие автомобильных аккумуляторов в Уфе.', false)
+            ->assertSee('href="'.route('car-landing.index').'">Подобрать по автомобилю</a>', false);
+
+        $this->get(route('page.show', 'trade-in'))
+            ->assertSee('<title>Обмен старого аккумулятора на новый в Уфе | Старт-Стоп</title>', false)
+            ->assertSee('<h1>Обмен старого аккумулятора на новый в Уфе</h1>', false)
+            ->assertSee('<meta name="description" content="Сдайте старый аккумулятор', false)
+            ->assertSee('href="'.route('category.show', $category).'">новый аккумулятор</a>', false);
+    }
+
+    public function test_seo_update_and_rollback_preserve_editor_changes(): void
+    {
+        $category = $this->categoryWithProducts(1);
+        $category->update(['heading' => 'Заголовок магазина', 'meta_title' => 'Аккумуляторы в Уфе | Старт-Стоп']);
+        $migration = require database_path('migrations/2026_12_25_171010_update_local_seo_for_batteries_and_trade_in.php');
+        $migration->up();
+        $this->assertSame('Заголовок магазина', $category->refresh()->heading);
+
+        $category->update(['heading' => 'Правка после обновления']);
+        $migration->down();
+
+        $this->assertSame('Правка после обновления', $category->refresh()->heading);
+        $this->assertSame('Аккумуляторы в Уфе | Старт-Стоп', $category->meta_title);
     }
 
     public function test_page_uses_own_seo_fields(): void
@@ -77,6 +122,9 @@ class SeoMetaTest extends TestCase
 
         $this->get(route('category.show', [$category, 'page' => 2, 'limit' => 24, 'sort' => 'price_asc']))
             ->assertOk()
+            ->assertSee('В наличии — 49')
+            ->assertSee('от 1 000 ₽ без обмена')
+            ->assertDontSee('>Подобрать по автомобилю</a>', false)
             ->assertSee('<link rel="canonical" href="'.route('category.show', [$category, 'page' => 2]).'">', false)
             ->assertSee('<link rel="prev" href="'.route('category.show', $category).'">', false)
             ->assertSee('<link rel="next" href="'.route('category.show', [$category, 'page' => 3]).'">', false);

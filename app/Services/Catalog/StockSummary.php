@@ -2,6 +2,7 @@
 
 namespace App\Services\Catalog;
 
+use App\Models\Product;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -12,6 +13,26 @@ use Illuminate\Support\Facades\DB;
  */
 class StockSummary
 {
+    /**
+     * Считаем по всей отфильтрованной выдаче до сортировки и пагинации.
+     * Цена без обмена относится только к товарам на складе магазина.
+     *
+     * @return array{total: int, in_stock: int, on_order: int, out_of_stock: int, minimum_price: ?float}
+     */
+    public function listing(Builder $products): array
+    {
+        $row = $this->aggregate(clone $products)
+            ->selectRaw('MIN(CASE WHEN products.quantity > 0 THEN '.Product::displayPriceSql().' END) AS minimum_price', [
+                config('shop.supplier_order_min_quantity'),
+            ])
+            ->first();
+
+        return [
+            ...$this->normalize($row),
+            'minimum_price' => $row?->minimum_price === null ? null : (float) $row->minimum_price,
+        ];
+    }
+
     /**
      * @param  list<int>|null  $categoryIds
      * @return array{total: int, in_stock: int, on_order: int, out_of_stock: int}

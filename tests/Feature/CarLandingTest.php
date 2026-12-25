@@ -61,6 +61,17 @@ class CarLandingTest extends TestCase
         $this->battery('TITAN 60Ah П.П.', ['Прямая', '55 - 65 Ah', 'Евро L2 (242 x 175 x 190 мм)'], price: 6500, quantity: 1);
     }
 
+    public function test_index_links_only_to_popular_models_with_visible_products(): void
+    {
+        config(['shop.car_landings.popular_models' => ['kia/rio', 'lada/largus', 'hyundai/creta', 'lada/vesta']]);
+
+        $this->get(route('car-landing.index'))
+            ->assertSee('<title>Подбор аккумулятора по марке автомобиля в Уфе | Старт-Стоп</title>', false)
+            ->assertSeeInOrder([route('car-landing.model', ['kia', 'rio']), route('car-landing.model', ['lada', 'vesta'])])
+            ->assertDontSee(route('car-landing.model', ['lada', 'largus']))
+            ->assertDontSee(route('car-landing.model', ['hyundai', 'creta']));
+    }
+
     public function test_index_lists_all_brands_with_pages(): void
     {
         $this->get(route('car-landing.index'))
@@ -280,7 +291,8 @@ class CarLandingTest extends TestCase
         $this->get(route('car-landing.model', ['lada', 'vesta']))
             ->assertOk()
             ->assertSee('<title>Аккумулятор для Lada Vesta — купить в Уфе | Старт-Стоп</title>', false)
-            ->assertSee('<meta name="description" content="Аккумуляторы для Lada Vesta в Уфе: 2 подходящих аккумулятора от 5 500 ₽, ёмкость 55–65 Ач.', false)
+            ->assertSee('<meta name="description" content="Аккумуляторы для Lada Vesta в Уфе — 2 подходящих аккумулятора, ёмкость 55–65 Ач. В наличии от 7 000 ₽ без обмена.', false)
+            ->assertSee('<div class="car-landing__spec-value">от 7 000 ₽</div>', false)
             ->assertSee('<link rel="canonical" href="'.route('car-landing.model', ['lada', 'vesta']).'">', false)
             ->assertSee('<h1>Аккумулятор для Lada Vesta</h1>', false)
             ->assertSee('TITAN 60Ah О.П.')
@@ -291,6 +303,24 @@ class CarLandingTest extends TestCase
             ->assertSee('Полярность, «+» справа')
             ->assertSee('2 варианта, 1 в наличии')
             ->assertSee(route('car-landing.model', ['lada', '2107']));
+    }
+
+    public function test_order_only_model_does_not_advertise_an_in_store_price(): void
+    {
+        Product::query()->update(['quantity' => 0, 'supplier_quantity' => 50]);
+
+        $this->get(route('car-landing.model', ['lada', 'vesta']))
+            ->assertDontSee('В наличии от')
+            ->assertSee('<div class="car-landing__spec-value">Под заказ</div>', false);
+    }
+
+    public function test_unavailable_model_has_no_starting_price(): void
+    {
+        Product::query()->update(['quantity' => 0, 'supplier_quantity' => 0]);
+
+        $this->get(route('car-landing.model', ['lada', 'vesta']))
+            ->assertDontSee('В наличии от')
+            ->assertSee('<div class="car-landing__spec-value">Нет в наличии</div>', false);
     }
 
     public function test_generation_table_strips_model_and_skips_duplicate_rows(): void

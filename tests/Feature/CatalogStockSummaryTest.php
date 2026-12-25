@@ -39,6 +39,40 @@ class CatalogStockSummaryTest extends TestCase
         $this->product('Неактивный', quantity: 50, status: false, manufacturer: $this->zubr);
     }
 
+    public function test_catalogue_uses_the_lowest_in_stock_price_before_trade_in(): void
+    {
+        $special = Product::query()->where('name', 'В наличии')->firstOrFail();
+        $special->update(['special_price' => 4500]);
+        $this->giveTradeIn($special, 500);
+
+        $this->get(route('category.show', $this->batteries))
+            ->assertSee('В наличии — 2')
+            ->assertSee('от 4 500 ₽ без обмена')
+            ->assertSee('Под заказ — 1');
+    }
+
+    public function test_brand_stock_excludes_other_brands_and_supplier_prices(): void
+    {
+        $this->get(route('category.manufacturer', [$this->batteries, $this->zubr]))
+            ->assertSee('В наличии — 1')
+            ->assertSee('от 7 000 ₽ без обмена')
+            ->assertSee('Под заказ — 1');
+    }
+
+    public function test_order_only_selection_has_no_local_price(): void
+    {
+        $this->get(route('category.show', [$this->batteries, 'price_to' => 2000, 'available' => 1]))
+            ->assertSee('Под заказ — 1')
+            ->assertDontSee('₽ без обмена');
+    }
+
+    public function test_empty_selection_has_no_stock_summary(): void
+    {
+        $this->get(route('category.show', [$this->batteries, 'price_from' => 99000]))
+            ->assertSee('По выбранным условиям ничего не нашлось.')
+            ->assertDontSee('class="category-stock"', false);
+    }
+
     public function test_filtered_summary_counts_each_product_once_and_excludes_other_categories(): void
     {
         $secondCategory = Category::query()->create(['name' => 'Грузовые', 'slug' => 'cargo']);

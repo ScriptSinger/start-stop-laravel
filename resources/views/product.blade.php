@@ -115,6 +115,7 @@
                                             @if ($product->canBeOrdered())
                                                 @if ($product->hasTradeIn())
                                                     <x-trade-in-switch :product="$product" />
+                                                    <a href="{{ route('page.show', config('shop.trade_in.page_slug')) }}">Условия обмена и размеры скидок</a>
                                                 @endif
 
                                                 <div class="product-page__cart">

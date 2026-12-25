@@ -30,14 +30,32 @@
             </aside>
             <div id="content" class="col-sm-8 col-md-9 col-lg-9 col-xxl-16">
                 <div class="uni-wrapper">
+                    @if ($stock && $stock['total'] > 0)
+                        <p class="category-stock">
+                            @if ($stock['in_stock'] > 0)
+                                <strong>В наличии — {{ $stock['in_stock'] }}</strong> · от {{ App\Support\Price::format($stock['minimum_price']) }} без обмена
+                            @else
+                                Сейчас на складе нет подходящих моделей
+                            @endif
+                            @if ($stock['on_order'] > 0)
+                                · Под заказ — {{ $stock['on_order'] }}
+                            @endif
+                        </p>
+                        @if ($isCategoryStart)
+                            <p><a href="{{ route('car-landing.index') }}">Подобрать по автомобилю</a>
+                                · <a href="{{ route('page.show', config('shop.trade_in.page_slug')) }}">Скидка при обмене</a>
+                                · <a href="{{ route('page.show', 'dostavka-i-oplata') }}">Доставка по Уфе</a></p>
+                        @endif
+                    @endif
+
                     @if ($contentPage?->hasDescription() && (! $seoCollection || $products->currentPage() === 1))
                         <div class="category-info">{!! $contentPage->description !!}</div>
                     @endif
 
-                    @if ($popularCollections !== [])
+                    @if ($popularCollections !== [] || $featuredBrands !== [])
                         <nav aria-label="Популярные подборки">
                             <ul class="car-landing__chips">
-                                @foreach ($popularCollections as $item)
+                                @foreach ([...$popularCollections, ...$featuredBrands] as $item)
                                     <li><a href="{{ $item['url'] }}" class="car-landing__chip">{{ $item['title'] }}</a></li>
                                 @endforeach
                             </ul>

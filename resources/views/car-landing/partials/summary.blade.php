@@ -1,8 +1,7 @@
 {{-- Карточки параметров машины, короткий текст из данных подбора и
      преимущества магазина. Текст отличает страницу от соседних моделей. --}}
 @php
-    $capacities = $subject->capacities();
-    $capacityText = $capacities === [] ? null : (min($capacities) === max($capacities) ? min($capacities) : min($capacities).'–'.max($capacities));
+    $capacityText = $subject->capacityRange();
     $polarities = $subject->polarities();
     $polarityHints = ['Обратная' => '«+» справа', 'Прямая' => '«+» слева'];
     $polarityCases = ['Обратная' => 'обратной', 'Прямая' => 'прямой', 'Универсальная' => 'универсальной'];
@@ -42,11 +41,7 @@
         @else
             <div class="car-landing__spec car-landing__spec_accent">
         @endif
-            <i class="car-landing__spec-icon fas fa-tags"></i>
-            <div class="car-landing__spec-value">{{ $priceFrom !== null ? 'от '.number_format($priceFrom, 0, '', ' ').' ₽' : $total }}</div>
-            <div class="car-landing__spec-label">
-                {{ $total }} <x-plural :count="$total" forms="вариант|варианта|вариантов" />{{ $inStockCount > 0 ? ', '.$inStockCount.' в наличии' : '' }}
-            </div>
+            @include('car-landing.partials.stock')
             @if ($total > 0)
                 <span class="car-landing__spec-action">Все варианты <i class="fas fa-arrow-down" aria-hidden="true"></i></span>
             </a>
@@ -66,8 +61,8 @@
     </p>
 
     <ul class="car-landing__perks">
-        <li><i class="fas fa-shipping-fast"></i> Доставка по Уфе и самовывоз</li>
-        <li><i class="fas fa-recycle"></i> Скидка за старый аккумулятор по трейд-ину</li>
+        <li><i class="fas fa-shipping-fast"></i> <a href="{{ route('page.show', 'dostavka-i-oplata') }}">Доставка по Уфе и самовывоз</a></li>
+        <li><i class="fas fa-recycle"></i> <a href="{{ route('page.show', config('shop.trade_in.page_slug')) }}">Скидка за старый аккумулятор</a></li>
         <li><i class="fas fa-phone"></i> Поможем с выбором: <a href="{{ $phoneHref }}">{{ config('shop.phone') }}</a></li>
         <li class="car-landing__perks-action"><button type="button" class="btn car-landing__other" @click="$refs.wizardDialog.showModal()"><i class="fas fa-car" aria-hidden="true"></i> Другая машина</button></li>
     </ul>

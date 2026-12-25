@@ -66,8 +66,8 @@ class BatterySelectionTest extends TestCase
 
     public function test_result_page_shows_lowest_price_stock_and_description(): void
     {
-        $this->battery('Дешёвый', ['Обратная', '55 - 65 Ah', 'Евро L2 (242 x 175 x 190 мм)'], ['price' => 6500, 'quantity' => 3]);
-        $this->battery('Дорогой', ['Обратная', '55 - 65 Ah', 'Евро L2 (242 x 175 x 190 мм)'], ['price' => 9000, 'quantity' => 0]);
+        $this->battery('В наличии', ['Обратная', '55 - 65 Ah', 'Евро L2 (242 x 175 x 190 мм)'], ['price' => 6500, 'quantity' => 3]);
+        $this->battery('Отсутствует', ['Обратная', '55 - 65 Ah', 'Евро L2 (242 x 175 x 190 мм)'], ['price' => 5000, 'quantity' => 0]);
 
         $this->get(route('battery-selection', ['brand' => 'Kia', 'model' => 'Rio', 'gen' => 'Kia Rio IV 2017 - 2020']))
             ->assertOk()

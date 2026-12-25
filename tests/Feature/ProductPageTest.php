@@ -23,6 +23,14 @@ class ProductPageTest extends TestCase
         $this->batteries = Category::query()->create(['name' => 'Аккумуляторы', 'slug' => 'akkumulyatori']);
     }
 
+    public function test_trade_in_switch_links_to_the_discount_table(): void
+    {
+        $product = $this->giveTradeIn($this->product(10, 'АКБ 60'), 500);
+
+        $this->get(route('product.show', $product))
+            ->assertSee('href="'.route('page.show', 'trade-in').'">Условия обмена и размеры скидок</a>', false);
+    }
+
     public function test_heading_seo_and_breadcrumbs_with_manufacturer(): void
     {
         $tyumen = Manufacturer::query()->create(['name' => 'ТЮМЕНЬ', 'slug' => 'tyumen']);

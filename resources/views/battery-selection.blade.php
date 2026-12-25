@@ -10,7 +10,6 @@
         $polarities = App\Models\BatteryFitment::polarityList([$fitment->polarity]);
         $polarityHints = ['Обратная' => '«+» справа', 'Прямая' => '«+» слева'];
         $dimensions = collect($fitment->dimensions())->map(fn (array $dims) => implode('×', $dims))->all();
-        $total = $products->total();
     @endphp
     <div class="container car-landing" x-data x-init="$store.garage.save(@js($carName), @js(request()->fullUrlWithoutQuery(['sort', 'limit', 'page'])))">
         <div class="breadcrumb-h1">
@@ -57,11 +56,7 @@
                     </div>
                 @endif
                 <div class="car-landing__spec car-landing__spec_accent">
-                    <i class="car-landing__spec-icon fas fa-tags"></i>
-                    <div class="car-landing__spec-value">{{ $summary['priceFrom'] !== null ? 'от '.App\Support\Price::format($summary['priceFrom']) : $total }}</div>
-                    <div class="car-landing__spec-label">
-                        {{ $total }} <x-plural :count="$total" forms="вариант|варианта|вариантов" />{{ $summary['inStock'] > 0 ? ', '.$summary['inStock'].' в наличии' : '' }}
-                    </div>
+                    @include('car-landing.partials.stock')
                 </div>
             </div>
 

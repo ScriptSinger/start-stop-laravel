@@ -19,6 +19,10 @@
         <div class="row">
             <div id="content" class="col-sm-12">
                 <div class="article_description uni-wrapper">
+                    @if ($page->slug === config('shop.trade_in.page_slug'))
+                        <p>Выберите <a href="{{ route('category.show', 'akkumulyatori') }}">новый аккумулятор</a> и нажмите «С обменом» в карточке товара.
+                            Чтобы сравнить цены, переключитесь на «Без обмена». Возьмите старую батарею с собой в магазин по адресу {{ config('shop.address') }}.</p>
+                    @endif
                     {!! $content !!}
                 </div>
                 @if (in_array($page->slug, config('shop.pages_with_contacts'), true))

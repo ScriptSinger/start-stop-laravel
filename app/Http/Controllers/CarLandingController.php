@@ -11,6 +11,7 @@ use App\Services\CarLanding\CarBrand;
 use App\Services\CarLanding\CarGeneration;
 use App\Services\CarLanding\CarLandingCatalog;
 use App\Services\CarLanding\CarModel;
+use App\Services\Catalog\StockSummary;
 use App\Services\Seo\BreadcrumbsSeo;
 use Artesaos\SEOTools\Facades\SEOMeta;
 use Artesaos\SEOTools\Facades\SEOTools;
@@ -25,18 +26,27 @@ use Illuminate\View\View;
  */
 class CarLandingController extends Controller
 {
-    public function __construct(private BreadcrumbsSeo $breadcrumbs) {}
+    public function __construct(private BreadcrumbsSeo $breadcrumbs, private readonly StockSummary $stockSummary) {}
 
     public function index(CarLandingCatalog $catalog, BatterySelection $selection): View
     {
         $brands = $catalog->brandsWithModels();
+        $popularModels = [];
+        foreach (config('shop.car_landings.popular_models', []) as $key) {
+            [$brandSlug, $modelSlug] = explode('/', $key, 2);
+            $brand = $catalog->brand($brandSlug);
+            if ($brand && ($model = $catalog->model($brand, $modelSlug))) {
+                $popularModels[] = $model;
+            }
+        }
 
-        SEOTools::setTitle('Аккумуляторы для автомобилей всех марок — купить в Уфе | '.config('shop.name'), false);
-        SEOTools::setDescription('Подбор аккумулятора по марке и модели автомобиля: '.$brands->count().' марок, ёмкость, полярность и размеры, цены и наличие в Уфе. Доставка по городу, трейд-ин.');
+        SEOTools::setTitle('Подбор аккумулятора по марке автомобиля в Уфе | '.config('shop.name'), false);
+        SEOTools::setDescription('Выберите марку, модель и поколение автомобиля. Сравните размеры, полярность, ёмкость и цены аккумуляторов в Уфе. Проверьте наличие в магазине «'.config('shop.name').'».');
         $this->breadcrumbs([]);
 
         return view('car-landing.index', [
             'brands' => $brands,
+            'popularModels' => $popularModels,
             'logos' => $brands->mapWithKeys(fn (CarBrand $brand): array => [$brand->slug => $selection->brandLogo($brand->fitmentBrand)]),
             'modelCounts' => $brands->mapWithKeys(fn (CarBrand $brand): array => [$brand->slug => $catalog->models($brand)->count()]),
         ]);
@@ -81,9 +91,11 @@ class CarLandingController extends Controller
     {
         $subject = $generation ?? $model;
         $products = $catalog->products($subject, $request->sort(), $request->perPage())->withQueryString();
-        $priceFrom = $this->priceFrom($catalog->productIds($subject));
+        $stock = $this->stockSummary->listing(
+            Product::query()->visibleOnStorefront()->whereKey($catalog->productIds($subject))->toBase(),
+        );
 
-        $this->describe($subject, $products, $priceFrom);
+        $this->describe($subject, $products, $stock['minimum_price']);
 
         $this->breadcrumbs(array_values(array_filter([
             ['name' => "Аккумуляторы для {$model->brand->name}", 'url' => route('car-landing.brand', $model->brand->slug)],
@@ -105,8 +117,7 @@ class CarLandingController extends Controller
             'generations' => $catalog->generations($model),
             'engines' => $generation === null ? collect() : $this->engines($generation),
             'products' => $products,
-            'priceFrom' => $priceFrom,
-            'inStockCount' => Product::query()->visibleOnStorefront()->whereKey($catalog->productIds($subject))->where('quantity', '>', 0)->count(),
+            'summary' => $stock,
             'otherModels' => $catalog->models($model->brand)->reject(fn (CarModel $other): bool => $other->slug === $model->slug),
             'sort' => $request->sort(),
             'perPage' => $request->perPage(),
@@ -152,34 +163,17 @@ class CarLandingController extends Controller
     }
 
     /**
-     * Самая низкая цена среди подходящих товаров — «от N ₽» в тексте и описании.
-     *
-     * @param  list<int>  $productIds
-     */
-    private function priceFrom(array $productIds): ?int
-    {
-        $price = Product::query()
-            ->visibleOnStorefront()
-            ->whereKey($productIds)
-            ->get()
-            ->map(fn (Product $product): float => $product->displayPrice())
-            ->min();
-
-        return $price === null ? null : (int) floor($price);
-    }
-
-    /**
      * @param  LengthAwarePaginator<int, Product>  $products
      */
-    private function describe(CarModel|CarGeneration $subject, LengthAwarePaginator $products, ?int $priceFrom): void
+    private function describe(CarModel|CarGeneration $subject, LengthAwarePaginator $products, ?float $priceFrom): void
     {
         $name = $subject->fullName();
-        $capacities = $subject->capacities();
-        $capacity = $capacities === [] ? '' : ', ёмкость '.min($capacities).'–'.max($capacities).' Ач';
-        $price = $priceFrom === null ? '' : ' от '.number_format($priceFrom, 0, '', ' ').' ₽';
+        $range = $subject->capacityRange();
+        $capacity = $range === null ? '' : ", ёмкость {$range} Ач";
+        $price = $priceFrom === null ? '' : ' В наличии от '.number_format($priceFrom, 0, '', ' ').' ₽ без обмена.';
         $count = $products->total().' '.app('translator')->getSelector()->choose('подходящий аккумулятор|подходящих аккумулятора|подходящих аккумуляторов', $products->total(), 'ru');
 
         SEOTools::setTitle("Аккумулятор для {$name} — купить в Уфе | ".config('shop.name'), false);
-        SEOTools::setDescription("Аккумуляторы для {$name} в Уфе: {$count}{$price}{$capacity}. Доставка по городу, трейд-ин старого аккумулятора.");
+        SEOTools::setDescription("Аккумуляторы для {$name} в Уфе — {$count}{$capacity}.{$price} Доставка по городу и самовывоз.");
     }
 }

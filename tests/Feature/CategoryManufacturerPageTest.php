@@ -31,6 +31,15 @@ class CategoryManufacturerPageTest extends TestCase
         $this->product('VARTA 60', Manufacturer::query()->create(['name' => 'VARTA', 'slug' => 'varta']), $this->batteries);
     }
 
+    public function test_catalogue_promotes_only_configured_brands_with_enough_products(): void
+    {
+        config(['shop.brand_pages.featured.akkumulyatori' => ['titan', 'varta', 'missing']]);
+
+        $this->get(route('category.show', $this->batteries))
+            ->assertSee('href="'.route('category.manufacturer', [$this->batteries, $this->titan]).'" class="car-landing__chip">TITAN</a>', false)
+            ->assertDontSee('class="car-landing__chip">VARTA</a>', false);
+    }
+
     public function test_brand_page_shows_only_products_of_the_manufacturer(): void
     {
         $this->get(route('category.manufacturer', [$this->batteries, $this->titan]))

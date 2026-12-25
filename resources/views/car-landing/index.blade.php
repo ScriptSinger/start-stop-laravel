@@ -10,7 +10,14 @@
             </ul>
             <h1>Аккумуляторы по марке автомобиля</h1>
         </div>
-        <p class="car-landing__intro">Выберите марку и модель — покажем аккумуляторы, которые подходят по ёмкости, полярности, размерам и клеммам, с ценами и наличием в Уфе. Не нашли свою машину — позвоните, подберём.</p>
+        <p class="car-landing__intro">Выберите марку и модель автомобиля. У разных поколений и двигателей могут отличаться размеры батареи и расположение клемм. Перед покупкой сверьте их со своей АКБ.</p>
+        @if ($popularModels)
+            <nav class="car-landing__generations-nav" aria-label="Популярные модели автомобилей">
+                @foreach ($popularModels as $model)
+                    <a class="car-landing__chip" href="{{ $model->url() }}">{{ $model->fullName() }}</a>
+                @endforeach
+            </nav>
+        @endif
         <ul class="car-landing__brands">
             @foreach ($brands as $brand)
                 <li>

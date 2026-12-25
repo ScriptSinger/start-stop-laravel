@@ -20,6 +20,17 @@ trait DescribesFitments
         return $this->fitments->flatMap(fn (BatteryFitment $fitment): array => $fitment->capacities())->unique()->sort()->values()->all();
     }
 
+    public function capacityRange(): ?string
+    {
+        $values = $this->capacities();
+
+        return match (count($values)) {
+            0 => null,
+            1 => (string) $values[0],
+            default => $values[0].'–'.$values[array_key_last($values)],
+        };
+    }
+
     /**
      * Полярности машины: «Обратная», «Прямая». «Универсальная» в данных
      * означает, что подойдёт и такой АКБ, — покупателю её не показываем.

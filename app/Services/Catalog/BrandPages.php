@@ -38,6 +38,31 @@ class BrandPages
     }
 
     /**
+     * Используем уже подсчитанные количества из фильтра исходного раздела.
+     *
+     * @param  Collection<int, Manufacturer>  $manufacturers
+     * @return list<array{title: string, url: string}>
+     */
+    public function featuredLinks(Category $category, Collection $manufacturers): array
+    {
+        $slugs = config('shop.brand_pages.featured.'.$category->slug, []);
+        if (! $slugs || ! $this->isEnabledFor($category->slug)) {
+            return [];
+        }
+
+        $bySlug = $manufacturers->keyBy('slug');
+        $links = [];
+        foreach ($slugs as $slug) {
+            $brand = $bySlug->get($slug);
+            if ($brand && $brand->count >= $this->minProducts()) {
+                $links[] = ['title' => $brand->name, 'url' => route('category.manufacturer', [$category, $brand])];
+            }
+        }
+
+        return $links;
+    }
+
+    /**
      * Свои тексты страницы (H1, мета-теги, описание), если их завели в админке.
      */
     public function content(Category $category, Manufacturer $manufacturer): ?BrandPage
