@@ -30,6 +30,7 @@ use App\MoonShine\Resources\Order\OrderResource;
 use App\MoonShine\Resources\Page\PageResource;
 use App\MoonShine\Resources\Product\ProductResource;
 use App\MoonShine\Resources\PromoCode\PromoCodeResource;
+use App\MoonShine\Resources\SeoCollection\SeoCollectionResource;
 use App\MoonShine\Resources\ServiceOffer\ServiceOfferResource;
 use App\MoonShine\Resources\ServicePrice\ServicePriceResource;
 use App\MoonShine\Resources\StoreReview\StoreReviewResource;
@@ -88,6 +89,7 @@ final class MoonShineLayout extends AppLayout
                 MenuItem::make(CategoryResource::class, 'Категории')->icon('rectangle-stack'),
                 MenuItem::make(ManufacturerResource::class, 'Производители')->icon('building-storefront'),
                 MenuItem::make(BrandPageResource::class, 'Страницы производителей')->icon('document-text'),
+                MenuItem::make(SeoCollectionResource::class, 'SEO-подборки')->icon('tag'),
                 MenuItem::make(AttributeResource::class, 'Характеристики')->icon('adjustments-horizontal'),
                 MenuItem::make(TradeInResource::class, 'Трейд-ин')->icon('arrow-path'),
             ])->icon('squares-2x2'),

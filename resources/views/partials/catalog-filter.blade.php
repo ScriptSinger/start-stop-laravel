@@ -6,7 +6,7 @@
 <div class="catalog-filter-backdrop" x-show="open" x-cloak @click="close()"></div>
 
 <div class="catalog-filter-panel" :class="{open}">
-    <form method="get" action="{{ route('category.show', $category) }}" class="catalog-filter" id="catalog-filter" x-ref="form"
+    <form method="get" action="{{ $filterUrl }}" class="catalog-filter" id="catalog-filter" x-ref="form"
           :class="{'has-group': group}" @change="onChange($event)" @submit.prevent="apply()">
         <div class="heading hidden-xs"><i class="fas fa-sliders-h"></i> Фильтр</div>
         <div class="catalog-filter__head">
@@ -89,7 +89,7 @@
 
         {{-- Кнопки прилипают к низу экрана, пока фильтр на виду. --}}
         <div class="catalog-filter__actions">
-            <a href="{{ route('category.show', $category) }}" class="catalog-filter__reset {{ $filter->isActive() ? 'is-active' : '' }}" :class="{'is-active': changed}">Сбросить</a>
+            <a href="{{ $filterUrl }}" class="catalog-filter__reset {{ $filter->isActive() ? 'is-active' : '' }}" :class="{'is-active': changed}">Сбросить</a>
             <button type="submit" class="btn btn-primary catalog-filter__submit" :disabled="!changed || count === null" x-text="submitLabel">Показать</button>
         </div>
 

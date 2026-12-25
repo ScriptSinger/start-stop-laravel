@@ -29,6 +29,7 @@ use App\MoonShine\Resources\Page\PageResource;
 use App\MoonShine\Resources\Product\ProductResource;
 use App\MoonShine\Resources\ProductImage\ProductImageResource;
 use App\MoonShine\Resources\PromoCode\PromoCodeResource;
+use App\MoonShine\Resources\SeoCollection\SeoCollectionResource;
 use App\MoonShine\Resources\ServiceOffer\ServiceOfferResource;
 use App\MoonShine\Resources\ServicePrice\ServicePriceResource;
 use App\MoonShine\Resources\StoreReview\StoreReviewResource;
@@ -56,6 +57,7 @@ class MoonShineServiceProvider extends ServiceProvider
                 BatteryFitmentResource::class,
                 ManufacturerResource::class,
                 BrandPageResource::class,
+                SeoCollectionResource::class,
                 SupplierResource::class,
                 SupplierOfferResource::class,
                 AttributeResource::class,

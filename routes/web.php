@@ -31,6 +31,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/search', SearchController::class)->middleware('noindex')->name('search');
 Route::get('/catalog/{product:slug}', [ProductController::class, 'show'])->name('product.show');
 Route::get('/category/{category:slug}', [CategoryController::class, 'show'])->name('category.show');
+Route::get('/category/{category:slug}/p/{seoCollection:slug}', [CategoryController::class, 'show'])->name('category.collection');
+Route::get('/category/{category:slug}/p/{seoCollection:slug}/count', [CategoryController::class, 'count'])->name('category.collection.count');
+
 // Сколько товаров будет с выбранным фильтром — для кнопки «Показать N товаров» на телефоне.
 Route::get('/category/{category:slug}/count', [CategoryController::class, 'count'])->name('category.count');
 // Страница «раздел + производитель» — индексируется; после /count, чтобы «count» не считался брендом.

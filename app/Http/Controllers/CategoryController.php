@@ -7,6 +7,7 @@ use App\Models\BrandPage;
 use App\Models\Category;
 use App\Models\Manufacturer;
 use App\Models\Product;
+use App\Models\SeoCollection;
 use App\Services\Catalog\BrandPages;
 use App\Services\Catalog\CatalogFacets;
 use App\Services\Catalog\CatalogFilter;
@@ -29,13 +30,13 @@ class CategoryController extends Controller
 
     private const SEE_ALSO_LIMIT = 12;
 
-    public function show(CatalogFilterRequest $request, Category $category, BrandPages $brandPages, CatalogFacets $facets, CategoryMenu $categoryMenu, BreadcrumbsSeo $breadcrumbs, GuideLocator $guides): View|RedirectResponse
+    public function show(CatalogFilterRequest $request, Category $category, BrandPages $brandPages, CategoryMenu $categoryMenu, BreadcrumbsSeo $breadcrumbs, GuideLocator $guides, ?SeoCollection $seoCollection = null): View|RedirectResponse
     {
-        if (($brandPage = $this->brandPageRedirect($request, $category, $brandPages)) !== null) {
+        if ($seoCollection === null && ($brandPage = $this->brandPageRedirect($request, $category, $brandPages)) !== null) {
             return $brandPage;
         }
 
-        return $this->page($request, $category, null, $brandPages, $facets, $categoryMenu, $breadcrumbs, $guides);
+        return $this->page($request, $category, null, $brandPages, $categoryMenu, $breadcrumbs, $guides, $seoCollection);
     }
 
     /**
@@ -65,19 +66,22 @@ class CategoryController extends Controller
      * условия фильтра работают поверх него. Нет страницы у раздела или
      * у бренда мало товаров — 404, как у любого несуществующего адреса.
      */
-    public function manufacturer(CatalogFilterRequest $request, Category $category, Manufacturer $manufacturer, BrandPages $brandPages, CatalogFacets $facets, CategoryMenu $categoryMenu, BreadcrumbsSeo $breadcrumbs, GuideLocator $guides): View
+    public function manufacturer(CatalogFilterRequest $request, Category $category, Manufacturer $manufacturer, BrandPages $brandPages, CategoryMenu $categoryMenu, BreadcrumbsSeo $breadcrumbs, GuideLocator $guides): View
     {
         abort_unless($brandPages->exists($category, $manufacturer), 404);
 
-        return $this->page($request, $category, $manufacturer, $brandPages, $facets, $categoryMenu, $breadcrumbs, $guides);
+        return $this->page($request, $category, $manufacturer, $brandPages, $categoryMenu, $breadcrumbs, $guides);
     }
 
-    private function page(CatalogFilterRequest $request, Category $category, ?Manufacturer $manufacturer, BrandPages $brandPages, CatalogFacets $facets, CategoryMenu $categoryMenu, BreadcrumbsSeo $breadcrumbs, GuideLocator $guides): View
+    private function page(CatalogFilterRequest $request, Category $category, ?Manufacturer $manufacturer, BrandPages $brandPages, CategoryMenu $categoryMenu, BreadcrumbsSeo $breadcrumbs, GuideLocator $guides, ?SeoCollection $seoCollection = null): View
     {
+        $conditions = $this->conditions($category, $seoCollection);
+        $facets = new CatalogFacets($conditions);
+
         $filter = $manufacturer === null ? $request->toFilter() : $request->toFilter()->withManufacturers([$manufacturer->id]);
         $priceBounds = $facets->priceBounds($category);
 
-        $products = $this->filteredProducts($category, $filter)
+        $products = $this->filteredProducts($category, $filter, $conditions)
             ->withCardData()
             ->sortedBy($request->sort(), $request->hasChosenSort())
             ->paginate($request->perPage())
@@ -87,12 +91,16 @@ class CategoryController extends Controller
 
         $brandPage = $manufacturer === null ? null : $brandPages->content($category, $manufacturer);
 
-        $this->describe($category, $manufacturer, $brandPage, $filter, $products, $breadcrumbs, $brandPages);
+        $this->describe($category, $manufacturer, $brandPage, $filter, $products, $breadcrumbs, $brandPages, $seoCollection);
 
         return view('category', [
             'category' => $category,
             'manufacturer' => $manufacturer,
             'brandPage' => $brandPage,
+            'seoCollection' => $seoCollection,
+            'filterUrl' => $seoCollection ? route('category.collection', [$category, $seoCollection]) : route('category.show', $category),
+            'countUrl' => $seoCollection ? route('category.collection.count', [$category, $seoCollection]) : route('category.count', $category),
+            'popularCollections' => $manufacturer || $seoCollection ? [] : $categoryMenu->collectionLinks($category),
             'categoryLinks' => $categoryMenu->subcategoryLinks($category),
             'seeAlso' => $this->seeAlso($category, $manufacturer, $products, $brandPages),
             'guide' => $guides->forCategory($category),
@@ -152,10 +160,10 @@ class CategoryController extends Controller
      * Число товаров раздела с выбранным фильтром: на телефоне фильтр
      * применяется кнопкой «Показать N товаров», а не каждой галочкой.
      */
-    public function count(CatalogFilterRequest $request, Category $category): JsonResponse
+    public function count(CatalogFilterRequest $request, Category $category, ?SeoCollection $seoCollection = null): JsonResponse
     {
         return response()->json([
-            'count' => $this->filteredProducts($category, $request->toFilter())->count(),
+            'count' => $this->filteredProducts($category, $request->toFilter(), $this->conditions($category, $seoCollection))->count(),
         ]);
     }
 
@@ -168,34 +176,46 @@ class CategoryController extends Controller
      * для людей, а не для поиска: noindex, follow, а canonical на ближайшую
      * индексируемую страницу (производитель со своей страницей — она, иначе раздел).
      */
-    private function describe(Category $category, ?Manufacturer $manufacturer, ?BrandPage $brandPage, CatalogFilter $filter, LengthAwarePaginator $products, BreadcrumbsSeo $breadcrumbs, BrandPages $brandPages): void
+    private function describe(Category $category, ?Manufacturer $manufacturer, ?BrandPage $brandPage, CatalogFilter $filter, LengthAwarePaginator $products, BreadcrumbsSeo $breadcrumbs, BrandPages $brandPages, ?SeoCollection $seoCollection): void
     {
         $page = $products->currentPage();
-        $name = $manufacturer === null ? $category->name : "{$category->name} {$manufacturer->name}";
-        $ownTitle = $manufacturer === null ? $category->meta_title : $brandPage?->meta_title;
-        $title = $ownTitle ?: ($manufacturer === null ? $category->name : $name.' — купить в Уфе');
+        $content = $manufacturer ? $brandPage : ($seoCollection ?? $category);
+        $name = $manufacturer ? "{$category->name} {$manufacturer->name}" : $content->name;
+        $ownTitle = $content?->meta_title;
+        $title = $ownTitle ?: ($manufacturer ? $name.' — купить в Уфе' : $name);
 
         SEOTools::setTitle($page > 1 ? "{$title} — страница {$page}" : $title, appendDefault: ! $ownTitle);
-        SEOTools::setDescription(($manufacturer === null ? $category->meta_description : $brandPage?->meta_description) ?: "{$name} — купить в Уфе в магазине ".config('shop.name').'. Цены, характеристики, наличие. Доставка по городу, гарантия.');
+        SEOTools::setDescription($content?->meta_description ?: "{$name} — купить в Уфе в магазине ".config('shop.name').'. Цены, характеристики, наличие. Доставка по городу, гарантия.');
 
         $categoryUrl = route('category.show', $category);
-        $pageRoute = fn (int $page): string => $manufacturer === null
-            ? route('category.show', $page > 1 ? [$category, 'page' => $page] : $category)
-            : route('category.manufacturer', $page > 1 ? [$category, $manufacturer, 'page' => $page] : [$category, $manufacturer]);
+        $baseUrl = match (true) {
+            $seoCollection !== null => route('category.collection', [$category, $seoCollection]),
+            $manufacturer !== null => route('category.manufacturer', [$category, $manufacturer]),
+            default => $categoryUrl,
+        };
+        $pageRoute = fn (int $page): string => $page > 1 ? $baseUrl.'?page='.$page : $baseUrl;
 
         $breadcrumbs->apply(array_values(array_filter([
             ['name' => config('shop.name'), 'url' => route('home')],
             $category->parent ? ['name' => $category->parent->name, 'url' => route('category.show', $category->parent)] : null,
             ['name' => $category->name, 'url' => $categoryUrl],
-            $manufacturer ? ['name' => $manufacturer->name, 'url' => route('category.manufacturer', [$category, $manufacturer])] : null,
+            $manufacturer ? ['name' => $manufacturer->name, 'url' => $baseUrl] : null,
+            $seoCollection ? ['name' => $seoCollection->name, 'url' => $baseUrl] : null,
         ])));
 
         if ($manufacturer !== null && ! $brandPages->isIndexable($category, $manufacturer)) {
             SEOMeta::setRobots('noindex, follow');
         }
 
-        if ($manufacturer === null && ! $filter->isActive() && $products->total() === 0) {
+        if (($manufacturer === null && ! $filter->isActive() && $products->total() === 0) || ($seoCollection && (! $seoCollection->indexable || $page > 1))) {
             SEOMeta::setRobots('noindex, follow');
+        }
+
+        if ($seoCollection && $filter->isActive()) {
+            SEOMeta::setRobots('noindex, follow');
+            SEOMeta::setCanonical($baseUrl);
+
+            return;
         }
 
         if ($this->isSelection($filter, $manufacturer)) {
@@ -239,16 +259,30 @@ class CategoryController extends Controller
             : route('category.manufacturer', [$category, $manufacturer]);
     }
 
+    /** @return array<int, list<int>> */
+    private function conditions(Category $category, ?SeoCollection $seoCollection): array
+    {
+        if ($seoCollection === null) {
+            return [];
+        }
+
+        abort_unless($category->status && $seoCollection->status, 404);
+
+        return $seoCollection->conditions();
+    }
+
     /**
      * Товары раздела вместе с подразделами.
      *
+     * @param  array<int, list<int>>  $conditions
      * @return Builder<Product>
      */
-    private function filteredProducts(Category $category, CatalogFilter $filter): Builder
+    private function filteredProducts(Category $category, CatalogFilter $filter, array $conditions): Builder
     {
         return Product::query()
             ->visibleOnStorefront()
             ->inCategoryTree($category)
+            ->withAttributeValues($conditions)
             ->catalogFilter($filter);
     }
 }

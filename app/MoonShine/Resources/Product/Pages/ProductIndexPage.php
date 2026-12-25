@@ -11,6 +11,7 @@ use App\Models\Manufacturer;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\TradeInType;
+use App\MoonShine\Fields\AttributeValueOptions;
 use App\MoonShine\Fields\Money;
 use App\MoonShine\Fields\ProductPhoto;
 use App\MoonShine\Resources\Category\CategoryResource;
@@ -179,7 +180,7 @@ class ProductIndexPage extends IndexPage
                 ->canSee(fn (): bool => ! $this->isTrashedView() && $resource->can(Ability::UPDATE)),
             $this->bulkButton('Задать значение характеристики', 'tag', 'assignAttribute', [
                 Select::make('Характеристика и её значение', 'attribute_value_id')
-                    ->options($this->attributeValueOptions())
+                    ->options(AttributeValueOptions::make())
                     ->hint('Например: «Полярность · Обратная». Поиск по названию характеристики или значению.')
                     ->searchable()
                     ->required(),
@@ -327,27 +328,6 @@ class ProductIndexPage extends IndexPage
         return MoonShineJsonResponse::make()
             ->toast($message, ToastType::SUCCESS)
             ->events([$this->getResource()->getListEventName()]);
-    }
-
-    /**
-     * Значения, сгруппированные по характеристикам; в подписи — и
-     * характеристика: «Емкость · 60 Ah».
-     *
-     * @return array<string, array<int, string>>
-     */
-    private function attributeValueOptions(): array
-    {
-        return Attribute::query()
-            ->with(['values' => fn ($query) => $query->orderBy('sort_order')->orderBy('value')])
-            ->orderBy('name')
-            ->get()
-            ->mapWithKeys(fn (Attribute $attribute): array => [
-                // «Емкость · 60 Ah»: поиск находит и по характеристике, и по значению.
-                $attribute->name => $attribute->values
-                    ->mapWithKeys(fn (AttributeValue $value): array => [$value->id => $attribute->name.' · '.$value->value])
-                    ->all(),
-            ])
-            ->all();
     }
 
     /**

@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\DB;
  */
 class CatalogFacets
 {
+    /** @param array<int, list<int>> $conditions */
+    public function __construct(private readonly array $conditions = []) {}
+
     /**
      * @return Collection<int, Manufacturer> с атрибутом count
      */
@@ -65,6 +68,7 @@ class CatalogFacets
 
         return $category->productAttributes()
             ->where('is_filterable', true)
+            ->whereNotIn('attributes.id', array_keys($this->conditions))
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get()
@@ -119,6 +123,7 @@ class CatalogFacets
         return Product::query()
             ->select('products.id')
             ->visibleOnStorefront()
+            ->withAttributeValues($this->conditions)
             ->whereIn('products.id', DB::table('category_product')
                 ->select('product_id')
                 ->whereIn('category_id', $category->treeIds()));

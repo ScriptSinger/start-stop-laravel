@@ -4,6 +4,7 @@ namespace App\Services\Catalog;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\SeoCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -42,6 +43,24 @@ class CategoryMenu
             'category' => $category,
             'children' => $this->buildLinks($category, $manufacturers->get($category->id, collect())),
         ]);
+    }
+
+    /** @return list<array{title: string, url: string}> */
+    public function collectionLinks(Category $category): array
+    {
+        if (! $category->status) {
+            return [];
+        }
+
+        return $category->seoCollections()
+            ->where('status', true)->where('show_in_catalog', true)
+            ->orderBy('name')->get()
+            ->filter(fn (SeoCollection $item): bool => $item->setRelation('category', $category)->matchingProducts()->exists())
+            ->map(fn (SeoCollection $item): array => [
+                'title' => $item->name,
+                'url' => route('category.collection', [$category, $item]),
+            ])
+            ->values()->all();
     }
 
     /**

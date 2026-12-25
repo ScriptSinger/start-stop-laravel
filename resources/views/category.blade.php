@@ -3,34 +3,45 @@
 {{-- Каталог на основе product/category.twig темы UniShop2. --}}
 @section('content')
     <div id="product-category" class="container">
+        @php
+            $contentPage = $manufacturer ? $brandPage : ($seoCollection ?? $category);
+            $parentCategory = $manufacturer || $seoCollection ? $category : $category->parent;
+            $defaultHeading = $manufacturer ? $category->name.' '.$manufacturer->name : $contentPage->name;
+        @endphp
         <div class="breadcrumb-h1">
             <ul class="breadcrumb mobile">
                 <li><a href="{{ route('home') }}"><i class="fa fa-home"></i></a></li>
                 @if ($category->parent)
                     <li><a href="{{ route('category.show', $category->parent) }}">{{ $category->parent->name }}</a></li>
                 @endif
-                @if ($manufacturer)
+                @if ($manufacturer || $seoCollection)
                     <li><a href="{{ route('category.show', $category) }}">{{ $category->name }}</a></li>
-                    <li>{{ $manufacturer->name }}</li>
+                    <li>{{ ($manufacturer ?? $seoCollection)->name }}</li>
                 @else
                     <li>{{ $category->name }}</li>
                 @endif
             </ul>
-            <a class="category-back visible-xs" href="{{ $manufacturer || $category->parent ? route('category.show', $manufacturer ? $category : $category->parent) : route('home') }}" aria-label="На уровень выше"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
-            <h1>{{ $manufacturer ? ($brandPage?->heading ?: $category->name.' '.$manufacturer->name) : ($category->heading ?: $category->name) }}</h1>
+            <a class="category-back visible-xs" href="{{ $parentCategory ? route('category.show', $parentCategory) : route('home') }}" aria-label="На уровень выше"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+            <h1>{{ $contentPage?->heading ?: $defaultHeading }}</h1>
         </div>
         <div class="row">
-            <aside id="column-left" class="col-sm-4 col-md-3 col-lg-3 col-xxl-4" x-data="catalogFilter({countUrl: @js(route('category.count', $category)), priceMin: {{ $priceMin }}, priceMax: {{ $priceMax }}, brandUrl: @js($manufacturer ? route('category.manufacturer', [$category, $manufacturer]) : null), brandId: @js($manufacturer?->id)})" @keydown.escape.window="close()" @open-catalog-filter.window="show()">
+            <aside id="column-left" class="col-sm-4 col-md-3 col-lg-3 col-xxl-4" x-data="catalogFilter({countUrl: @js($countUrl), priceMin: {{ $priceMin }}, priceMax: {{ $priceMax }}, brandUrl: @js($manufacturer ? route('category.manufacturer', [$category, $manufacturer]) : null), brandId: @js($manufacturer?->id)})" @keydown.escape.window="close()" @open-catalog-filter.window="show()">
                 @include('partials.catalog-filter')
             </aside>
             <div id="content" class="col-sm-8 col-md-9 col-lg-9 col-xxl-16">
                 <div class="uni-wrapper">
-                    @if ($manufacturer)
-                        @if ($brandPage?->hasDescription())
-                            <div class="category-info">{!! $brandPage->description !!}</div>
-                        @endif
-                    @elseif ($category->hasDescription())
-                        <div class="category-info">{!! $category->description !!}</div>
+                    @if ($contentPage?->hasDescription() && (! $seoCollection || $products->currentPage() === 1))
+                        <div class="category-info">{!! $contentPage->description !!}</div>
+                    @endif
+
+                    @if ($popularCollections !== [])
+                        <nav aria-label="Популярные подборки">
+                            <ul class="car-landing__chips">
+                                @foreach ($popularCollections as $item)
+                                    <li><a href="{{ $item['url'] }}" class="car-landing__chip">{{ $item['title'] }}</a></li>
+                                @endforeach
+                            </ul>
+                        </nav>
                     @endif
 
                     @if ($categoryLinks !== [])
@@ -69,7 +80,7 @@
                         <div class="div-text-empty">
                             @if ($filter->isActive())
                                 По выбранным условиям ничего не нашлось.
-                                <a href="{{ route('category.show', $category) }}">Сбросить фильтр</a>
+                                <a href="{{ $filterUrl }}">Сбросить фильтр</a>
                             @else
                                 В этой категории пока нет товаров.
                             @endif

@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Guide;
 use App\Models\Page;
 use App\Models\Product;
+use App\Models\SeoCollection;
 use App\Services\CarLanding\CarBrand;
 use App\Services\CarLanding\CarGeneration;
 use App\Services\CarLanding\CarLandingCatalog;
@@ -76,6 +77,7 @@ class GenerateSitemap extends Command
         $pages = $this->addPages($sitemap, $catalogChangedAt);
         $categories = $this->addCategories($sitemap);
         $brands = $this->addBrands($sitemap, $brandPages);
+        $collections = $this->addCollections($sitemap, $catalogChangedAt);
         $products = $this->addProducts($sitemap);
         $carPages = $this->addCarLandings($sitemap, $carLandings, $catalogChangedAt);
 
@@ -96,9 +98,22 @@ class GenerateSitemap extends Command
             File::delete(dirname($path)."/sitemap-{$type}.xml");
         }
 
-        $this->info("sitemap.xml: разделов {$categories}, страниц производителей {$brands}, товаров {$products}, страниц {$pages}, подбор по авто {$carPages} → {$path}");
+        $this->info("sitemap.xml: разделов {$categories}, страниц производителей {$brands}, подборок {$collections}, товаров {$products}, страниц {$pages}, подбор по авто {$carPages} → {$path}");
 
         return self::SUCCESS;
+    }
+
+    private function addCollections(Sitemap $sitemap, ?Carbon $catalogChangedAt): int
+    {
+        $collections = SeoCollection::query()->with('category')->whereRelation('category', 'status', true)
+            ->where('status', true)->where('indexable', true)->get()
+            ->filter(fn (SeoCollection $item): bool => $item->matchingProducts()->exists());
+
+        foreach ($collections as $item) {
+            $sitemap->add($this->url(route('category.collection', [$item->category, $item]), $this->latest($catalogChangedAt, $item->updated_at)));
+        }
+
+        return $collections->count();
     }
 
     /**

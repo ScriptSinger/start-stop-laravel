@@ -56,6 +56,11 @@ class Category extends Model
         return $this->belongsTo(self::class, 'parent_id');
     }
 
+    public function seoCollections(): HasMany
+    {
+        return $this->hasMany(SeoCollection::class);
+    }
+
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
