@@ -40,22 +40,18 @@ class SeoCollectionFormPage extends FormPage
                 Select::make('Раздел', 'category_id')->required()->searchable()
                     ->options(Category::query()->orderBy('name')->get()->mapWithKeys(fn (Category $category): array => [$category->id => $category->pathName()])->all())
                     ->reactive(silent: true),
-                Select::make('Значения характеристик', 'attribute_value_ids')->required()
+                SeoCollectionResource::caseTypeField($item?->case_type_ids ?? [])
+                    ->searchable()->default([])
+                    ->hint('Можно выбрать несколько типов корпуса и добавить характеристики. Если выбранный тип удалён или отключён, подборка пуста. Замените его или уберите из условий.')
+                    ->reactive(silent: true),
+                Select::make('Значения характеристик', 'attribute_value_ids')->default([])
                     ->multiple()->searchable()->options(AttributeValueOptions::make())
                     ->hint('Внутри одной характеристики подходит любое выбранное значение. Разные характеристики должны совпасть одновременно.')
                     ->reactive(silent: true),
                 Preview::make('Подходит товаров', 'matching_count')
                     ->setValue($item?->exists ? $item->matchingProducts()->count() : 0)
                     ->reactive(function (FieldsContract $fields, mixed $value, FieldContract $field, array $values): FieldsContract {
-                        $categoryId = $values['category_id'] ?? null;
-                        $ids = $values['attribute_value_ids'] ?? [];
-                        $category = is_numeric($categoryId) ? Category::query()->find($categoryId) : null;
-                        $count = 0;
-                        if ($category && is_array($ids) && $ids !== [] && ! array_filter($ids, fn ($id): bool => ! is_numeric($id))) {
-                            $draft = new SeoCollection(['attribute_value_ids' => $ids]);
-                            $count = $draft->setRelation('category', $category)->matchingProducts()->count();
-                        }
-                        $field->setValue($count);
+                        $field->setValue($this->previewCount($values));
 
                         return $fields;
                     }),
@@ -69,6 +65,29 @@ class SeoCollectionFormPage extends FormPage
         ];
     }
 
+    /** @param array<string, mixed> $values */
+    private function previewCount(array $values): int
+    {
+        $categoryId = $values['category_id'] ?? null;
+        $ids = $values['attribute_value_ids'] ?? [];
+        $caseTypeIds = $values['case_type_ids'] ?? [];
+
+        if (! is_numeric($categoryId) || ! is_array($ids) || ! is_array($caseTypeIds)
+            || ($ids === [] && $caseTypeIds === [])
+            || array_filter([...$ids, ...$caseTypeIds], fn (mixed $id): bool => ! is_numeric($id))) {
+            return 0;
+        }
+
+        $category = Category::query()->find($categoryId);
+        if (! $category) {
+            return 0;
+        }
+
+        $draft = new SeoCollection(['attribute_value_ids' => $ids, 'case_type_ids' => $caseTypeIds]);
+
+        return $draft->setRelation('category', $category)->matchingProducts()->count();
+    }
+
     /** @return array<string, mixed> */
     protected function rules(DataWrapperContract $item): array
     {
@@ -77,7 +96,9 @@ class SeoCollectionFormPage extends FormPage
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
                 Rule::unique('seo_collections', 'slug')->where('category_id', request()->integer('category_id'))->ignore($item->getKey())],
-            'attribute_value_ids' => ['required', 'array', 'min:1'],
+            'case_type_ids' => ['required_without:attribute_value_ids', 'array', 'list'],
+            'case_type_ids.*' => ['required', 'integer', 'distinct', Rule::exists('trade_in_types', 'id')->where('is_active', true)],
+            'attribute_value_ids' => ['required_without:case_type_ids', 'array', 'list'],
             'attribute_value_ids.*' => ['required', 'integer', 'distinct', 'exists:attribute_values,id'],
             ...SeoFields::rules(),
         ];

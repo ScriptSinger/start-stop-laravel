@@ -259,11 +259,10 @@ class CategoryController extends Controller
             : route('category.manufacturer', [$category, $manufacturer]);
     }
 
-    /** @return array<int, list<int>> */
-    private function conditions(Category $category, ?SeoCollection $seoCollection): array
+    private function conditions(Category $category, ?SeoCollection $seoCollection): CatalogFilter
     {
         if ($seoCollection === null) {
-            return [];
+            return new CatalogFilter;
         }
 
         abort_unless($category->status && $seoCollection->status, 404);
@@ -274,15 +273,14 @@ class CategoryController extends Controller
     /**
      * Товары раздела вместе с подразделами.
      *
-     * @param  array<int, list<int>>  $conditions
      * @return Builder<Product>
      */
-    private function filteredProducts(Category $category, CatalogFilter $filter, array $conditions): Builder
+    private function filteredProducts(Category $category, CatalogFilter $filter, CatalogFilter $conditions): Builder
     {
         return Product::query()
             ->visibleOnStorefront()
             ->inCategoryTree($category)
-            ->withAttributeValues($conditions)
+            ->catalogFilter($conditions)
             ->catalogFilter($filter);
     }
 }

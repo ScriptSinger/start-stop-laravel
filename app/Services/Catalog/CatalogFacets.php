@@ -19,8 +19,7 @@ use Illuminate\Support\Facades\DB;
  */
 class CatalogFacets
 {
-    /** @param array<int, list<int>> $conditions */
-    public function __construct(private readonly array $conditions = []) {}
+    public function __construct(private readonly CatalogFilter $conditions = new CatalogFilter) {}
 
     /**
      * @return Collection<int, Manufacturer> с атрибутом count
@@ -45,6 +44,10 @@ class CatalogFacets
      */
     public function caseTypes(Category $category, CatalogFilter $filter): Collection
     {
+        if ($this->conditions->caseTypeIds !== []) {
+            return collect();
+        }
+
         $inCategory = $this->activeProductIds($category);
         $matching = $this->activeProductIds($category)->catalogFilter($filter->withoutCaseTypes());
 
@@ -68,7 +71,7 @@ class CatalogFacets
 
         return $category->productAttributes()
             ->where('is_filterable', true)
-            ->whereNotIn('attributes.id', array_keys($this->conditions))
+            ->whereNotIn('attributes.id', array_keys($this->conditions->attributeValueIds))
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get()
@@ -123,7 +126,7 @@ class CatalogFacets
         return Product::query()
             ->select('products.id')
             ->visibleOnStorefront()
-            ->withAttributeValues($this->conditions)
+            ->catalogFilter($this->conditions)
             ->whereIn('products.id', DB::table('category_product')
                 ->select('product_id')
                 ->whereIn('category_id', $category->treeIds()));

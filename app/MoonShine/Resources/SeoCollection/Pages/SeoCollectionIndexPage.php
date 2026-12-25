@@ -31,6 +31,7 @@ class SeoCollectionIndexPage extends IndexPage
             BelongsTo::make('Раздел', 'category', resource: CategoryResource::class),
             Text::make('Название', 'name'),
             Text::make('Адрес', 'slug'),
+            SeoCollectionResource::caseTypeField(),
             Preview::make('Товаров', 'matching_count', fn (SeoCollection $item): int => $item->matchingProducts()->count()),
             Preview::make('Включена', 'status')->boolean(),
             Preview::make('В каталоге', 'show_in_catalog')->boolean(),

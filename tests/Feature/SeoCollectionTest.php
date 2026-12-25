@@ -7,6 +7,7 @@ use App\Models\AttributeValue;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\SeoCollection;
+use App\Models\TradeInType;
 use Database\Seeders\BatterySeoCollectionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use MoonShine\Laravel\Models\MoonshineUser;
@@ -155,6 +156,88 @@ class SeoCollectionTest extends TestCase
         $this->seed(BatterySeoCollectionsSeeder::class);
         $this->post(self::ADMIN.'/crud', ['name' => 'Дубликат', 'category_id' => $this->category->id, 'slug' => '60-ah', 'attribute_value_ids' => []])
             ->assertSessionHasErrors(['slug', 'attribute_value_ids'], errorBag: 'seo-collection-resource');
+    }
+
+    public function test_admin_can_create_a_case_only_collection_and_change_its_conditions(): void
+    {
+        $this->asAdmin();
+        $l2 = TradeInType::factory()->create(['code' => 'L2']);
+        $l3 = TradeInType::factory()->create(['code' => 'L3']);
+        $d23 = TradeInType::factory()->create(['code' => 'D23']);
+        Product::query()->where('name', 'Точный')->update(['trade_in_type_id' => $l2->id]);
+        Product::query()->where('name', 'Обычный')->update(['trade_in_type_id' => $l3->id]);
+        Product::query()->where('name', 'Соседний')->update(['trade_in_type_id' => $d23->id]);
+
+        $this->get(self::ADMIN.'/seo-collection-form-page')->assertOk()->assertSee('Тип корпуса')->assertSee('D23');
+        $data = ['name' => 'Евро', 'slug' => 'euro', 'category_id' => $this->category->id, 'status' => 1, 'indexable' => 1];
+        $cases = ['case_type_ids' => [(string) $l2->id, (string) $l3->id]];
+        $this->postJson('/admin/reactive/seo-collection-form-page/seo-collection-resource', [
+            '_component_name' => 'seo-collection-resource', 'current' => 'case_type_ids',
+            'values' => ['category_id' => $this->category->id, ...$cases, 'attribute_value_ids' => []],
+        ])->assertOk()->assertJsonPath('values.matching_count', '2');
+        $this->post(self::ADMIN.'/crud', [...$data, ...$cases])->assertRedirect()->assertSessionHasNoErrors();
+
+        $item = SeoCollection::query()->sole();
+        $this->assertSame([], $item->attribute_value_ids);
+        $this->get(self::ADMIN.'/seo-collection-detail-page/'.$item->id)->assertOk()->assertSee('L2,L3');
+        $this->get('/admin/component/seo-collection-index-page/seo-collection-resource?_component_name=index-table-seo-collection-resource')
+            ->assertOk()->assertSee('L2,L3');
+        $url = '/category/akkumulyatori/p/euro';
+        $this->get($url)->assertOk()->assertSee('Точный')->assertSee('Обычный')->assertDontSee('Соседний')
+            ->assertDontSee('noindex')->assertViewHas('priceMax', 7000)
+            ->assertViewHas('caseTypeFacet', fn ($types) => $types->isEmpty());
+        $this->getJson($url.'/count?case_type[]='.$d23->id)->assertExactJson(['count' => 0]);
+        $this->getJson($url.'/count?attr['.$this->efb->attribute_id.'][]='.$this->efb->id)->assertExactJson(['count' => 1]);
+
+        $attributes = ['attribute_value_ids' => [$this->efb->id]];
+        $this->put(self::ADMIN.'/crud/'.$item->id, [...$data, ...$cases, ...$attributes])->assertSessionHasNoErrors();
+        $this->assertSame(['Точный'], $item->refresh()->matchingProducts()->pluck('name')->all());
+        $this->get($url)->assertOk()->assertSee('Точный')->assertDontSee('Обычный')->assertDontSee('Соседний');
+        $this->put(self::ADMIN.'/crud/'.$item->id, [...$data, ...$attributes])->assertSessionHasNoErrors();
+        $this->assertSame(2, $item->refresh()->matchingProducts()->count());
+        $this->put(self::ADMIN.'/crud/'.$item->id, [...$data, ...$cases])->assertSessionHasNoErrors();
+        $this->assertSame([], $item->refresh()->attribute_value_ids);
+    }
+
+    public function test_case_pages_match_catalog_filters_and_hide_if_the_type_is_disabled(): void
+    {
+        foreach (['L2' => 'Точный', 'L3' => 'Соседний', 'D23' => 'Обычный'] as $code => $name) {
+            $type = TradeInType::factory()->create(['code' => $code]);
+            Product::query()->where('name', $name)->update(['trade_in_type_id' => $type->id]);
+            $item = SeoCollection::factory()->create([
+                'category_id' => $this->category->id, 'slug' => strtolower($code), 'name' => $code,
+                'status' => true, 'show_in_catalog' => true, 'indexable' => true,
+                'case_type_ids' => [$type->id], 'attribute_value_ids' => [],
+            ]);
+            $url = route('category.collection', [$this->category, $item]);
+            $expected = $this->get('/category/akkumulyatori?case_type[]='.$type->id)->assertOk()->viewData('products');
+            $this->get($url)->assertOk()->assertSee($name)
+                ->assertViewHas('products', fn ($products) => $products->modelKeys() === $expected->modelKeys());
+            $this->getJson($url.'/count')->assertExactJson(['count' => 1]);
+            $this->get('/category/akkumulyatori')->assertSee('href="'.$url.'"', false);
+
+            $type->update(['is_active' => false]);
+            $this->getJson($url.'/count')->assertExactJson(['count' => 0]);
+            $this->get($url)->assertOk()->assertSee('noindex, follow')->assertDontSee($name);
+            $this->get('/category/akkumulyatori')->assertDontSee('href="'.$url.'"', false);
+        }
+    }
+
+    public function test_invalid_case_cannot_broaden_an_attribute_collection(): void
+    {
+        $this->asAdmin();
+        $type = TradeInType::factory()->create();
+        $data = ['category_id' => $this->category->id, 'name' => 'Корпус', 'slug' => 'case',
+            'case_type_ids' => [$type->id], 'attribute_value_ids' => [$this->sixty->id]];
+        $item = SeoCollection::factory()->create($data);
+        $type->update(['is_active' => false]);
+        $this->assertSame(0, $item->matchingProducts()->count());
+        $this->get(self::ADMIN.'/seo-collection-form-page/'.$item->id)->assertOk()->assertSee($type->code.' (отключён)');
+        $this->post(self::ADMIN.'/crud', [...$data, 'slug' => 'new-case'])
+            ->assertSessionHasErrors(['case_type_ids.0'], errorBag: 'seo-collection-resource');
+        $type->delete();
+        $this->assertSame(0, $item->matchingProducts()->count());
+        $this->get(self::ADMIN.'/seo-collection-form-page/'.$item->id)->assertOk()->assertSee('Удалённый тип №'.$type->id);
     }
 
     private function asAdmin(): void
