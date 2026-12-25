@@ -13,6 +13,23 @@ class LegacyUrlRedirectTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_old_delivery_page_redirects_directly_with_only_tracking_parameters(): void
+    {
+        Page::query()->create(['title' => 'Доставка и оплата', 'slug' => 'dostavka-i-oplata']);
+        $target = route('page.show', 'dostavka-i-oplata');
+
+        $this->get('/page/delivery?utm_source=mail&yclid=123&sort=price')
+            ->assertMovedPermanently()
+            ->assertRedirect($target.'?utm_source=mail&yclid=123');
+
+        $legacy = Page::query()->create(['title' => 'Информация о доставке', 'slug' => 'delivery']);
+        foreach (['/page/delivery', '/delivery', "/index.php?route=information/information&information_id={$legacy->id}"] as $url) {
+            $this->get($url)->assertMovedPermanently()->assertRedirect($target);
+        }
+
+        $this->get($target)->assertOk()->assertSee('Стоимость по районам');
+    }
+
     public function test_old_product_address_redirects_permanently_to_the_new_one(): void
     {
         $product = $this->product('zver-60-ah-o-p');

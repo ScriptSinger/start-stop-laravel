@@ -62,6 +62,12 @@ class MenuItem extends Model
             return null;
         }
 
-        return str_starts_with($this->url, 'http') ? $this->url : url($this->url);
+        $href = str_starts_with($this->url, 'http') ? $this->url : url($this->url);
+
+        if (rtrim($href, '/') === route('page.show', Page::LEGACY_DELIVERY_SLUG)) {
+            return route('page.show', Page::DELIVERY_SLUG);
+        }
+
+        return $href;
     }
 }

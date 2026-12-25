@@ -7,13 +7,24 @@ use App\Models\Page;
 use App\Models\ServiceOffer;
 use App\Services\Catalog\ServicePriceTable;
 use App\Services\Catalog\TradeInTable;
+use App\Services\Seo\TrackingParams;
 use Artesaos\SEOTools\Facades\SEOTools;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PageController extends Controller
 {
+    public function redirectDelivery(Request $request): RedirectResponse
+    {
+        return redirect()->route('page.show', [
+            'page' => Page::DELIVERY_SLUG,
+            ...TrackingParams::from($request),
+        ], 301);
+    }
+
     public function show(Page $page): View
     {
         // Таблица скидок на странице «Трейд-ин» строится из типов корпусов (см. TradeInTable).
@@ -26,12 +37,12 @@ class PageController extends Controller
 
         return view(match ($page->slug) {
             'uslugi' => 'services',
-            'dostavka-i-oplata' => 'delivery',
+            Page::DELIVERY_SLUG => 'delivery',
             default => 'page',
         }, [
             'page' => $page,
             'content' => $content,
-            'zoneGroups' => $page->slug === 'dostavka-i-oplata' ? $this->deliveryZoneGroups() : collect(),
+            'zoneGroups' => $page->slug === Page::DELIVERY_SLUG ? $this->deliveryZoneGroups() : collect(),
             'offers' => $page->slug === 'uslugi' ? ServiceOffer::query()->active()->ordered()->get() : collect(),
         ]);
     }

@@ -43,6 +43,8 @@ class GenerateSitemapTest extends TestCase
         $empty->products()->attach(Product::query()->create(['name' => 'Без цены', 'slug' => 'bez-ceny', 'price' => 0, 'status' => true]));
         $onlyArchive->products()->attach(Product::query()->create(['name' => 'Архивный', 'slug' => 'arkhivnyy', 'price' => 1, 'status' => false]));
         Page::query()->create(['title' => 'О компании', 'slug' => 'about_us', 'status' => true]);
+        Page::query()->create(['title' => 'Информация о доставке', 'slug' => 'delivery', 'status' => true]);
+        Page::query()->create(['title' => 'Доставка и оплата', 'slug' => 'dostavka-i-oplata', 'status' => true]);
         Page::query()->create(['title' => 'Черновик', 'slug' => 'chernovik', 'status' => false]);
 
         $this->artisan('sitemap:generate', ['--path' => $this->path])->assertSuccessful();
@@ -55,6 +57,8 @@ class GenerateSitemapTest extends TestCase
         // Родитель раздела с товарами тоже не пустой.
         $this->assertStringContainsString('<loc>'.route('category.show', $tools).'</loc>', $xml);
         $this->assertStringContainsString('<loc>'.route('page.show', 'about_us').'</loc>', $xml);
+        $this->assertStringContainsString('<loc>'.route('page.show', 'dostavka-i-oplata').'</loc>', $xml);
+        $this->assertStringNotContainsString('<loc>'.url('/page/delivery').'</loc>', $xml);
 
         $this->assertStringNotContainsString('arkhivnyy', $xml);
         $this->assertStringNotContainsString($empty->slug, $xml);

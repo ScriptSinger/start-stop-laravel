@@ -177,7 +177,9 @@ class GenerateSitemap extends Command
             ->add(Url::create(route('contact')))
             ->add(Url::create(route('business')));
 
-        $pages = Page::query()->where('status', true)->orderBy('sort_order')->get();
+        $pages = Page::query()->where('status', true)
+            ->where('slug', '!=', Page::LEGACY_DELIVERY_SLUG)
+            ->orderBy('sort_order')->get();
         $pages->each(fn (Page $page) => $sitemap->add(
             Url::create(route('page.show', $page))->setLastModificationDate($page->updated_at),
         ));

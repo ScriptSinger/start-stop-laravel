@@ -71,11 +71,13 @@ class GuideSeoTest extends TestCase
     public function test_page_marker_links_to_active_site_page_only(): void
     {
         Page::query()->create(['title' => 'Услуги', 'slug' => 'uslugi', 'status' => true]);
+        Page::query()->create(['title' => 'Доставка и оплата', 'slug' => 'dostavka-i-oplata', 'status' => true]);
         Page::query()->create(['title' => 'Скрытая', 'slug' => 'skrytaya', 'status' => false]);
-        $this->guide->update(['body' => '<p>[[page:uslugi|наши услуги]] и [[page:skrytaya|скрытая]].</p>']);
+        $this->guide->update(['body' => '<p>[[page:delivery|тарифы]], [[page:uslugi|наши услуги]] и [[page:skrytaya|скрытая]].</p>']);
 
         $this->get(route('guide.show', $this->guide))
             ->assertOk()
+            ->assertSee('<a href="'.route('page.show', 'dostavka-i-oplata').'">тарифы</a>', false)
             ->assertSee('<a href="'.route('page.show', 'uslugi').'">наши услуги</a>', false)
             ->assertSee('и скрытая.', false)
             ->assertDontSee(route('page.show', 'skrytaya'), false);

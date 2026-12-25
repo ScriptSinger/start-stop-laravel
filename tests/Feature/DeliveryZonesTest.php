@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\MenuLocation;
 use App\Models\DeliveryZone;
+use App\Models\MenuItem;
 use App\Models\Page;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use MoonShine\Laravel\Models\MoonshineUser;
@@ -14,6 +16,18 @@ class DeliveryZonesTest extends TestCase
     use RefreshDatabase;
 
     private const RESOURCE = '/admin/resource/delivery-zone-resource';
+
+    public function test_footer_links_directly_to_delivery_rates_with_the_original_label(): void
+    {
+        $column = MenuItem::query()->create(['location' => MenuLocation::Footer, 'title' => 'Информация']);
+        $column->children()->create(['location' => MenuLocation::Footer, 'title' => 'Информация о доставке', 'url' => '/page/delivery']);
+        $column->children()->create(['location' => MenuLocation::Footer, 'title' => 'Партнёр', 'url' => 'https://example.org/page/delivery']);
+
+        $this->get(route('home'))
+            ->assertSee('href="'.route('page.show', 'dostavka-i-oplata').'" title="Информация о доставке"', false)
+            ->assertDontSee('href="'.url('/page/delivery').'"', false)
+            ->assertSee('href="https://example.org/page/delivery"', false);
+    }
 
     public function test_migration_moves_current_zones_from_config_in_the_same_order(): void
     {

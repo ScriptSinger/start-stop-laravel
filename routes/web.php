@@ -42,6 +42,7 @@ Route::get('/category/{category:slug}/{manufacturer:slug}', [CategoryController:
 Route::get('/contact-us', ContactController::class)->name('contact');
 Route::get('/dlya-organizatsiy', BusinessPageController::class)->name('business');
 Route::get('/avtozapchasti', PartsPageController::class)->name('parts');
+Route::get('/page/delivery', [PageController::class, 'redirectDelivery']);
 Route::get('/page/{page:slug}', [PageController::class, 'show'])->name('page.show');
 // «Как выбрать»: гайды, на которые ведут подсказки к характеристикам товара.
 Route::get('/guide/{guide:slug}', [GuideController::class, 'show'])->name('guide.show');

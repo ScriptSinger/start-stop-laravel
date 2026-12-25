@@ -67,7 +67,7 @@ class GuideLinks
 
     private function pageUrl(string $slug): ?string
     {
-        $page = Page::query()->where('status', true)->where('slug', $slug)->first();
+        $page = Page::query()->where('status', true)->where('slug', Page::canonicalSlug($slug))->first();
 
         return $page === null ? null : route('page.show', $page);
     }

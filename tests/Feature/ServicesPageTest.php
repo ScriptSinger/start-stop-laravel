@@ -34,10 +34,10 @@ class ServicesPageTest extends TestCase
 
     public function test_other_information_pages_keep_their_content(): void
     {
-        Page::query()->create(['title' => 'Доставка', 'slug' => 'delivery', 'description' => 'Условия доставки']);
+        Page::query()->create(['title' => 'Гарантия', 'slug' => 'warranty', 'description' => 'Условия гарантии']);
 
-        $this->get(route('page.show', 'delivery'))
+        $this->get(route('page.show', 'warranty'))
             ->assertOk()
-            ->assertSee('Условия доставки');
+            ->assertSee('Условия гарантии');
     }
 }

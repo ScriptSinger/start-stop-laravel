@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Page extends Model
 {
+    public const LEGACY_DELIVERY_SLUG = 'delivery';
+
+    public const DELIVERY_SLUG = 'dostavka-i-oplata';
+
     protected $fillable = [
         'title',
         'heading',
@@ -26,5 +30,10 @@ class Page extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    public static function canonicalSlug(string $slug): string
+    {
+        return $slug === self::LEGACY_DELIVERY_SLUG ? self::DELIVERY_SLUG : $slug;
     }
 }

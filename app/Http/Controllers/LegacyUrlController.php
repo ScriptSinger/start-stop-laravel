@@ -66,7 +66,7 @@ class LegacyUrlController extends Controller
 
         $product = fn (): ?string => ($model = Product::query()->where('products.status', true)->where('slug', $slug)->first()) ? route('product.show', $model) : null;
         $category = fn (): ?string => ($model = Category::query()->where('status', true)->where('slug', $slug)->first()) ? $this->categoryUrl($model, $request) : null;
-        $page = fn (): ?string => ($model = Page::query()->where('status', true)->where('slug', $slug)->first()) ? route('page.show', $model) : null;
+        $page = fn (): ?string => ($model = Page::query()->where('status', true)->where('slug', Page::canonicalSlug($slug))->first()) ? route('page.show', $model) : null;
         $brandInCategory = fn (): ?string => $nested ? $this->brandInCategoryUrl($segments, $request, $brandPages) : null;
 
         $order = $nested ? [$category, $product, $page, $brandInCategory] : [$product, $category, $page];

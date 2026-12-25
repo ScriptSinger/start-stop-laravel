@@ -72,6 +72,6 @@ class RedirectLegacyIndex
     {
         $page = Page::query()->where('status', true)->find($id);
 
-        return $page === null ? null : route('page.show', $page, false);
+        return $page === null ? null : route('page.show', Page::canonicalSlug($page->slug), false);
     }
 }
