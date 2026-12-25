@@ -55,7 +55,7 @@ class SeoMarkupTest extends TestCase
         $this->assertSame([url('/storage/catalog/zubr.jpg'), url('/storage/catalog/zubr-2.jpg')], $data['image']);
         $this->assertStringStartsWith('ZUBR 60 Ah — купить в Уфе за 7 000 ₽.', $data['description']);
         $this->assertSame('https://schema.org/NewCondition', $data['offers']['itemCondition']);
-        $this->assertSame(now()->addMonth()->toDateString(), $data['offers']['priceValidUntil']);
+        $this->assertArrayNotHasKey('priceValidUntil', $data['offers']);
     }
 
     public function test_open_graph_has_locale_site_name_and_default_image(): void
@@ -110,10 +110,28 @@ class SeoMarkupTest extends TestCase
     public function test_product_meta_description_is_generated_only_when_empty(): void
     {
         $this->get(route('product.show', $this->product('ZUBR 60 Ah', slug: 'zubr')))
-            ->assertSee('<meta name="description" content="ZUBR 60 Ah — купить в Уфе за 7 000 ₽. Доставка по городу, гарантия, трейд-ин старого аккумулятора.">', false);
+            ->assertSee('<meta name="description" content="ZUBR 60 Ah — купить в Уфе за 7 000 ₽. Доставка по городу, гарантия.">', false);
 
         $this->get(route('product.show', $this->product('TITAN 60', ['meta_description' => 'Свой текст'], 'titan')))
             ->assertSee('<meta name="description" content="Свой текст">', false);
+    }
+
+    public function test_supplier_offer_uses_the_pickup_price_before_exchange(): void
+    {
+        $product = $this->giveTradeIn($this->product('АКБ', ['quantity' => 0, 'supplier_quantity' => 8, 'supplier_price' => 7600, 'is_pickup_only' => true]), 1000);
+        $data = $this->structuredData(route('product.show', $product))[0];
+        $this->assertSame('7600.00', $data['offers']['price']);
+        $this->assertSame('https://schema.org/BackOrder', $data['offers']['availability']);
+        $this->assertStringContainsString('под заказ в Уфе за 7 600 ₽. Только самовывоз в Уфе, гарантия, трейд-ин', $data['description']);
+
+    }
+
+    public function test_unavailable_offer_does_not_advertise_immediate_purchase_or_trade_in(): void
+    {
+        $product = $this->giveTradeIn($this->product('АКБ', ['quantity' => 0]), 1000);
+        $data = $this->structuredData(route('product.show', $product))[0];
+        $this->assertSame('https://schema.org/OutOfStock', $data['offers']['availability']);
+        $this->assertSame('АКБ. Нет в наличии.', $data['description']);
     }
 
     public function test_category_has_fallback_description_breadcrumbs_and_page_number_in_title(): void

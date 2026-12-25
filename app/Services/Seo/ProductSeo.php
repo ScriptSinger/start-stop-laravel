@@ -46,7 +46,6 @@ class ProductSeo
                     'url' => route('product.show', $product),
                     'price' => number_format($product->displayPrice(), 2, '.', ''),
                     'priceCurrency' => 'RUB',
-                    'priceValidUntil' => now()->addMonth()->toDateString(),
                     'itemCondition' => 'https://schema.org/NewCondition',
                     'availability' => $this->availability($product),
                 ] : null,
@@ -90,11 +89,21 @@ class ProductSeo
             ->map(fn (string $value, string $name): string => "{$name}: {$value}")
             ->implode(', ');
 
-        $intro = $product->isVisibleOnStorefront() ? "{$heading} — купить в Уфе за {$price} ₽." : "{$heading}. Цена временно недоступна.";
+        $intro = match (true) {
+            ! $product->isVisibleOnStorefront() => "{$heading}. Цена временно недоступна.",
+            ! $product->canBeOrdered() => "{$heading}. Нет в наличии.",
+            $product->isAvailableOnOrder() => "{$heading} — под заказ в Уфе за {$price} ₽.",
+            default => "{$heading} — купить в Уфе за {$price} ₽.",
+        };
+
+        if (! $product->canBeOrdered()) {
+            return trim($intro.' '.$specifications);
+        }
 
         $fulfillment = $product->is_pickup_only ? 'Только самовывоз в Уфе' : 'Доставка по городу';
+        $tradeIn = $product->hasTradeIn() ? ', трейд-ин старого аккумулятора' : '';
 
-        return trim($intro.' '.($specifications === '' ? '' : "{$specifications}. ").$fulfillment.', гарантия, трейд-ин старого аккумулятора.');
+        return trim($intro.' '.($specifications === '' ? '' : "{$specifications}. ").$fulfillment.', гарантия'.$tradeIn.'.');
     }
 
     /**
