@@ -146,6 +146,44 @@ class GenerateSitemapTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('#<loc>'.preg_quote(route('contact'), '#').'</loc>\s*<lastmod>#', $xml);
     }
 
+    public function test_local_seo_publication_updates_only_the_two_affected_lastmod_dates_across_rebuilds(): void
+    {
+        $this->travelTo('2026-10-05 16:43:57');
+        $batteries = Category::query()->create(['name' => 'Аккумуляторы', 'slug' => 'akkumulyatori', 'status' => true]);
+        $batteries->products()->attach(Product::query()->create(['name' => 'АКБ', 'slug' => 'akb', 'price' => 1, 'status' => true]));
+        Page::query()->create(['title' => 'Трейд-ин', 'slug' => 'trade-in', 'status' => true]);
+        $delivery = Page::query()->create(['title' => 'Доставка', 'slug' => 'delivery', 'status' => true]);
+        $migration = require database_path('migrations/2026_12_25_201706_backfill_battery_category_and_trade_in_publication_dates.php');
+
+        $this->travelTo('2026-12-26 12:00:00');
+        $migration->up();
+        $this->artisan('sitemap:generate', ['--path' => $this->path])->assertSuccessful();
+        $xml = file_get_contents($this->path);
+
+        $publishedAt = now()->setDate(2026, 12, 25)->setTime(17, 31, 39)->toAtomString();
+        foreach ([route('category.show', $batteries), route('page.show', 'trade-in')] as $location) {
+            $this->assertMatchesRegularExpression('#<loc>'.preg_quote($location, '#').'</loc>\s*<lastmod>'.preg_quote($publishedAt, '#').'</lastmod>#', $xml);
+        }
+        $this->assertSame('2026-10-05 16:43:57', $delivery->refresh()->updated_at->toDateTimeString());
+
+        $this->travel(1)->day();
+        $this->artisan('sitemap:generate', ['--path' => $this->path])->assertSuccessful();
+        $this->assertSame($xml, file_get_contents($this->path));
+    }
+
+    public function test_publication_date_backfill_preserves_later_editor_changes(): void
+    {
+        $this->travelTo('2026-12-26 10:15:00');
+        $category = Category::query()->create(['name' => 'Аккумуляторы', 'slug' => 'akkumulyatori']);
+        $tradeIn = Page::query()->create(['title' => 'Трейд-ин', 'slug' => 'trade-in']);
+        $migration = require database_path('migrations/2026_12_25_201706_backfill_battery_category_and_trade_in_publication_dates.php');
+
+        $migration->up();
+
+        $this->assertSame('2026-12-26 10:15:00', $category->refresh()->updated_at->toDateTimeString());
+        $this->assertSame('2026-12-26 10:15:00', $tradeIn->refresh()->updated_at->toDateTimeString());
+    }
+
     public function test_does_not_overwrite_the_map_when_it_shrinks_sharply(): void
     {
         $category = Category::query()->create(['name' => 'Автотовары', 'slug' => 'avtotovari', 'status' => true]);
