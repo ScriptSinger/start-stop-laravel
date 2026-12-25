@@ -123,7 +123,6 @@ class SeoMarkupTest extends TestCase
         $this->assertSame('7600.00', $data['offers']['price']);
         $this->assertSame('https://schema.org/BackOrder', $data['offers']['availability']);
         $this->assertStringContainsString('под заказ в Уфе за 7 600 ₽. Только самовывоз в Уфе, гарантия, трейд-ин', $data['description']);
-
     }
 
     public function test_unavailable_offer_does_not_advertise_immediate_purchase_or_trade_in(): void
@@ -132,6 +131,15 @@ class SeoMarkupTest extends TestCase
         $data = $this->structuredData(route('product.show', $product))[0];
         $this->assertSame('https://schema.org/OutOfStock', $data['offers']['availability']);
         $this->assertSame('АКБ. Нет в наличии.', $data['description']);
+    }
+
+    public function test_unavailable_battery_description_keeps_one_period_after_polarity(): void
+    {
+        $product = $this->product('AKOM 65 Ah О.П.', ['quantity' => 0]);
+
+        $this->get(route('product.show', $product))
+            ->assertOk()
+            ->assertSee('<meta name="description" content="AKOM 65 Ah О.П. Нет в наличии.">', false);
     }
 
     public function test_category_has_fallback_description_breadcrumbs_and_page_number_in_title(): void

@@ -89,17 +89,15 @@ class ProductSeo
             ->map(fn (string $value, string $name): string => "{$name}: {$value}")
             ->implode(', ');
 
-        $intro = match (true) {
-            ! $product->isVisibleOnStorefront() => "{$heading}. Цена временно недоступна.",
-            ! $product->canBeOrdered() => "{$heading}. Нет в наличии.",
-            $product->isAvailableOnOrder() => "{$heading} — под заказ в Уфе за {$price} ₽.",
-            default => "{$heading} — купить в Уфе за {$price} ₽.",
-        };
-
         if (! $product->canBeOrdered()) {
-            return trim($intro.' '.$specifications);
+            $availability = $product->isVisibleOnStorefront() ? 'Нет в наличии.' : 'Цена временно недоступна.';
+
+            return trim(rtrim($heading, '. ').'. '.$availability.' '.$specifications);
         }
 
+        $intro = $product->isAvailableOnOrder()
+            ? "{$heading} — под заказ в Уфе за {$price} ₽."
+            : "{$heading} — купить в Уфе за {$price} ₽.";
         $fulfillment = $product->is_pickup_only ? 'Только самовывоз в Уфе' : 'Доставка по городу';
         $tradeIn = $product->hasTradeIn() ? ', трейд-ин старого аккумулятора' : '';
 
