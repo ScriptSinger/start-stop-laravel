@@ -349,6 +349,29 @@ class CarLandingCatalog
     }
 
     /**
+     * Сравниваем всю подборку, а не только первую страницу. Если совпадает
+     * и модель, и поколение, сразу указываем основной адрес модели.
+     */
+    public function matchingLandingUrl(CarModel $model, BatteryFitment $fitment): ?string
+    {
+        $ids = Product::query()->visibleOnStorefront()->fitsBattery($fitment)->orderBy('id')->pluck('id')->all();
+
+        if ($ids === []) {
+            return null;
+        }
+
+        if ($ids === $this->productIds($model)) {
+            return $model->url();
+        }
+
+        $generation = $model->generations()->first(
+            fn (CarGeneration $generation): bool => $generation->fitments->contains('id', $fitment->id),
+        );
+
+        return $generation && $ids === $this->productIds($generation) ? $generation->url() : null;
+    }
+
+    /**
      * @return LengthAwarePaginator<int, Product>
      */
     public function products(CarModel|CarGeneration $subject, CatalogSort $sort, int $perPage): LengthAwarePaginator

@@ -377,6 +377,44 @@ class CarLandingTest extends TestCase
             ->assertSee('car-landing__chip car-landing__chip_active">I 1993 - 2019', false);
     }
 
+    public function test_selection_with_the_same_batteries_as_the_model_points_directly_to_the_model(): void
+    {
+        $this->get(route('battery-selection', [
+            'brand' => 'ВАЗ (Lada)', 'model' => 'Vesta', 'gen' => 'ВАЗ (Lada) Vesta I 2015 - 2022',
+        ]))->assertSee('<link rel="canonical" href="'.route('car-landing.model', ['lada', 'vesta']).'">', false)
+            ->assertSee('В наличии от 7 000 ₽ без обмена.">', false);
+    }
+
+    public function test_empty_selection_keeps_its_address_without_advertising_stock_from_other_generations(): void
+    {
+        $this->fitment('Vesta', 'Без совпадений', 'Обратная', '75 Ач', '278x175x190');
+        $url = route('battery-selection', ['brand' => 'ВАЗ (Lada)', 'model' => 'Vesta', 'gen' => 'Без совпадений']);
+
+        $this->get($url)
+            ->assertSee('<link rel="canonical" href="'.e($url).'">', false)
+            ->assertSee('<meta name="description" content="Аккумуляторы для ВАЗ (Lada) Vesta Без совпадений в Уфе.', false)
+            ->assertDontSee('В наличии от');
+    }
+
+    public function test_selection_matching_only_its_generation_points_to_the_generation(): void
+    {
+        $this->get(route('battery-selection', [
+            'brand' => 'ВАЗ (Lada)', 'model' => '2131 (4x4)', 'gen' => 'ВАЗ (Lada) 2131 (4x4) I Рестайлинг 2019 - 2021',
+            'sort' => 'price_asc', 'utm_source' => 'test',
+        ]))->assertSee('<link rel="canonical" href="'.route('car-landing.generation', ['lada', '2131-4x4', 'i-restailing-2019-2021']).'">', false);
+    }
+
+    public function test_engine_with_a_narrower_selection_has_its_own_canonical_and_description(): void
+    {
+        $this->fitment('2131 (4x4)', 'I 1993 - 2019', 'Прямая', '60 Ач', engine: '1.7 бензин');
+        $this->fitment('2131 (4x4)', 'I 1993 - 2019', 'Обратная', '60 Ач', engine: '1.8 бензин');
+        $params = ['brand' => 'ВАЗ (Lada)', 'model' => '2131 (4x4)', 'gen' => 'I 1993 - 2019', 'engine' => '1.7 бензин'];
+
+        $this->get(route('battery-selection', [...$params, 'sort' => 'price_asc', 'utm_source' => 'test']))
+            ->assertSee('<link rel="canonical" href="'.e(route('battery-selection', $params)).'">', false)
+            ->assertSee('<meta name="description" content="Аккумуляторы для ВАЗ (Lada) 2131 (4x4) I 1993 - 2019 1.7 бензин в Уфе.', false);
+    }
+
     public function test_generation_with_same_products_as_model_points_canonical_to_model(): void
     {
         $this->get(route('car-landing.generation', ['lada', 'vesta', 'i-2015-2022']))

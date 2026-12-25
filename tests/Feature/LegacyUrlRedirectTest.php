@@ -87,6 +87,16 @@ class LegacyUrlRedirectTest extends TestCase
         $this->get('/avtotovari?page=1')->assertRedirect(route('category.show', $category));
     }
 
+    public function test_old_category_with_trailing_slash_redirects_directly_with_page_and_tracking_tags(): void
+    {
+        $category = Category::query()->create(['name' => 'Аккумуляторы', 'slug' => 'akkumulyatori']);
+
+        $this->get('/akkumulyatori/?page=3&utm_source=yandex&ocf=obsolete')
+            ->assertMovedPermanently()
+            ->assertRedirect(route('category.show', ['category' => $category, 'utm_source' => 'yandex', 'page' => 3]));
+        $this->get('/akkumulyatori/deleted-brand/')->assertNotFound();
+    }
+
     public function test_unknown_brand_or_brand_outside_a_category_is_not_found(): void
     {
         Category::query()->create(['name' => 'Аккумуляторы', 'slug' => 'akkumulyatori']);

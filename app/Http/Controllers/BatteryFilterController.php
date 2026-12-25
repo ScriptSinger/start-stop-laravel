@@ -91,17 +91,20 @@ class BatteryFilterController extends Controller
 
         abort_unless($fitment?->hasSelectionData(), 404);
 
-        SEOTools::setTitle('Аккумуляторы для '.$fitment->displayName());
-        // Машину задают параметры адреса — они и есть страница. SEOMeta
-        // выводит адрес как есть, поэтому & экранируем сами.
-        SEOMeta::setCanonical(e($this->resultUrl($fitment)));
-
         $landing = $landings->modelFor((string) $fitment->brand, (string) $fitment->model);
+        $canonical = $landing ? $landings->matchingLandingUrl($landing, $fitment) : null;
+        $summary = $selection->summary($fitment);
+
+        $title = 'Аккумуляторы для '.$fitment->displayName();
+        $price = $summary['minimum_price'] === null ? '' : ' В наличии от '.number_format($summary['minimum_price'], 0, '', ' ').' ₽ без обмена.';
+        SEOTools::setTitle($title);
+        SEOTools::setDescription("{$title} в Уфе. Сравните ёмкость, размеры и полярность АКБ.{$price}");
+        SEOMeta::setCanonical(e($canonical ?? $this->resultUrl($fitment)));
 
         return view('battery-selection', [
             'fitment' => $fitment,
             'landing' => $landing,
-            'summary' => $selection->summary($fitment),
+            'summary' => $summary,
             'products' => $selection->products($fitment, $request->sort(), $request->perPage())->withQueryString(),
             'sort' => $request->sort(),
             'perPage' => $request->perPage(),
