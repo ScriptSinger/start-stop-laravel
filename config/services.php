@@ -54,6 +54,10 @@ return [
         'production_bot_username' => 'start_stop_akb_bot',
     ],
 
+    'onec' => [
+        'sync_enabled' => env('ONEC_SYNC_ENABLED', false),
+    ],
+
     'metrika' => [
         'oauth_token' => env('METRIKA_OAUTH_TOKEN'),
     ],

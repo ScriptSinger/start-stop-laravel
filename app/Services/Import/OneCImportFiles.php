@@ -7,16 +7,17 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 /**
- * Загруженные в админке прайсы 1С: файл и рядом пометка (имя, когда загружен,
+ * Ручные и автоматические загрузки 1С: файл и рядом пометка (имя, когда загружен,
  * применён ли). Хранятся на диске local, чтобы отчёт можно было открыть позже.
  */
 class OneCImportFiles
 {
     private const DIRECTORY = 'onec-imports';
 
-    private const ID_PATTERN = '/^\d{8}-\d{6}-[a-f0-9]{6}$/';
+    private const ID_PATTERN = '/^\d{8}-\d{6}-(?:[a-f0-9]{6}|[a-f0-9]{16})$/';
 
     public function store(UploadedFile $file): string
     {
@@ -24,6 +25,24 @@ class OneCImportFiles
 
         Storage::disk('local')->putFileAs(self::DIRECTORY, $file, "{$id}.csv");
         $this->writeMeta($id, ['original_name' => $file->getClientOriginalName(), 'uploaded_at' => now()->toIso8601String()]);
+
+        return $id;
+    }
+
+    /**
+     * Повторная доставка одной версии stock.csv использует тот же ключ в onec_applications.
+     */
+    public function storeStock(string $contents, int $modified): ?string
+    {
+        $id = now()->setTimestamp($modified)->format('Ymd-His').'-'.substr(hash('sha256', $contents), 0, 16);
+        if (isset($this->meta($id)['applied_at'])) {
+            return null;
+        }
+
+        if (! Storage::disk('local')->put($this->file($id), $contents)) {
+            throw new RuntimeException('Не удалось сохранить stock.csv.');
+        }
+        $this->writeMeta($id, ['original_name' => 'stock.csv', 'uploaded_at' => now()->toIso8601String()]);
 
         return $id;
     }
@@ -97,7 +116,9 @@ class OneCImportFiles
      */
     private function writeMeta(string $id, array $meta): void
     {
-        Storage::disk('local')->put($this->metaFile($id), (string) json_encode($meta, JSON_UNESCAPED_UNICODE));
+        if (! Storage::disk('local')->put($this->metaFile($id), json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR))) {
+            throw new RuntimeException('Не удалось сохранить сведения о загрузке 1С.');
+        }
     }
 
     private function file(string $id): string

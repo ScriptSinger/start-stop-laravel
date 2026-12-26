@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\SyncOneCStock;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
@@ -8,6 +9,10 @@ use Illuminate\Support\Facades\Schedule;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Schedule::job(SyncOneCStock::class)
+    ->dailyAt('12:05')->timezone(SyncOneCStock::TIMEZONE)
+    ->when(fn (): bool => config('services.onec.sync_enabled'));
 
 // Ночной пересчёт посадочных «Аккумулятор для …» в кеш — до карты сайта, она их использует.
 Schedule::command('car-landings:refresh')->dailyAt('03:00')->timezone('Asia/Yekaterinburg')->withoutOverlapping()

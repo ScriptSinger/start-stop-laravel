@@ -33,19 +33,23 @@ class OneCModeration
         DB::table('onec_import_lock')->where('id', 1)->lockForUpdate()->first();
     }
 
-    public function apply(string $id, int $admin, string $name): int
+    public function apply(string $id, int|string $admin, string $name): int
     {
         return DB::transaction(function () use ($id, $admin, $name): int {
             $this->lock();
-            $rows = $this->rows($id);
+            $path = $this->files->path($id);
+            if ($path === null) {
+                throw new RuntimeException('Загрузка не найдена.');
+            }
             if (isset($this->files->meta($id)['applied_at'])) {
                 throw new RuntimeException('Этот прайс уже применён. Загрузите новый файл.');
             }
-            if ($rows === []) {
+            $report = $this->importer->preview($path);
+            if ($report->rows === 0) {
                 throw new RuntimeException('В файле нет распознанных позиций.');
             }
             $this->backup->create('before-onec-import');
-            $count = $this->importer->apply($this->importer->preview($this->files->path($id)));
+            $count = $this->importer->apply($report);
             $this->files->markApplied($id, $count, $admin, $name);
 
             return $count;

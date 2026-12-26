@@ -80,6 +80,17 @@ return [
             'throw' => true,
         ],
 
+        'onec' => [
+            'driver' => 's3',
+            'key' => env('ONEC_S3_ACCESS_KEY_ID'),
+            'secret' => env('ONEC_S3_SECRET_ACCESS_KEY'),
+            'region' => env('ONEC_S3_REGION', 'ru-central1'),
+            'bucket' => env('ONEC_S3_BUCKET', '1cproductstorage'),
+            'endpoint' => env('ONEC_S3_ENDPOINT', 'https://storage.yandexcloud.net'),
+            'use_path_style_endpoint' => true,
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
