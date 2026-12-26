@@ -14,6 +14,9 @@
     <script>document.documentElement.classList.toggle('cookie-notice-accepted', document.cookie.split(';').some(cookie => cookie.trim().startsWith('notificationOffTime=')));</script>
     @if (config('shop.metrika_counter_id'))
         <meta name="metrika-counter" content="{{ config('shop.metrika_counter_id') }}" />
+        @if (session('metrika_success'))
+            <meta name="metrika-success" content="{{ session('metrika_success') }}" />
+        @endif
     @endif
     @if (app()->environment('production') && is_string(config('services.google_tag_manager.container_id')) && preg_match('/\AGTM-[A-Z0-9]{4,20}\z/', config('services.google_tag_manager.container_id')) && ! request()->routeIs('account', 'account.*', 'login', 'register', 'password.*', 'verification.*') && ! request()->is('auth/*'))
         <script async src="https://www.googletagmanager.com/gtm.js?id={{ config('services.google_tag_manager.container_id') }}"></script>

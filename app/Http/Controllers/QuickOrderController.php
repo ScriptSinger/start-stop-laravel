@@ -57,6 +57,6 @@ class QuickOrderController extends Controller
 
         return $request->expectsJson()
             ? response()->json(['message' => $message])
-            : redirect()->route('checkout.success');
+            : redirect()->route('checkout.success')->with('metrika_success', 'quick_order');
     }
 }

@@ -80,6 +80,15 @@ function metrikaCounterId() {
     return Number(document.querySelector('meta[name="metrika-counter"]')?.content) || null;
 }
 
+// Ошибка стороннего счётчика не должна превращать успешную заявку в ошибку формы.
+function report(action, send) {
+    try {
+        send();
+    } catch {
+        console.debug('[FIX] Metrika event unavailable', action);
+    }
+}
+
 /**
  * Достижение цели Метрики (тип цели «JavaScript-событие», идентификатор — имя
  * цели). Без счётчика — локально, в тестах — ничего не делает.
@@ -88,7 +97,19 @@ export function reachGoal(goal, params = {}) {
     const counterId = metrikaCounterId();
 
     if (counterId && typeof window.ym === 'function') {
-        window.ym(counterId, 'reachGoal', goal, params);
+        report(goal, () => window.ym(counterId, 'reachGoal', goal, params));
+    }
+}
+
+function ecommerce(action, data) {
+    report(action, () => (window.dataLayer = window.dataLayer || []).push({
+        ecommerce: {currencyCode: 'RUB', [action]: data},
+    }));
+}
+
+export function trackCartAddition(added) {
+    if (added && metrikaCounterId()) {
+        ecommerce('add', {products: [added]});
     }
 }
 
@@ -124,13 +145,12 @@ export function trackPlacedOrder() {
         // sessionStorage недоступен (приватный режим): лучше задвоить, чем потерять заказ.
     }
 
-    reachGoal('order', {order_price: purchase.revenue});
+    const goal = document.querySelector('meta[name="metrika-success"]')?.content === 'quick_order' ? 'quick_order' : 'order';
+    reachGoal(goal, {order_price: purchase.revenue});
 
-    (window.dataLayer = window.dataLayer || []).push({
-        ecommerce: {
-            currencyCode: 'RUB',
-            purchase: {actionField: {id: String(purchase.id), revenue: purchase.revenue}, products: purchase.products},
-        },
+    ecommerce('purchase', {
+        actionField: {id: String(purchase.id), revenue: purchase.revenue},
+        products: purchase.products,
     });
 }
 
@@ -150,7 +170,7 @@ export function initMetrika() {
 
     loadScript(`https://mc.yandex.ru/metrika/tag.js?id=${counterId}`, document.head).catch(() => {});
 
-    window.ym(counterId, 'init', {
+    report('init', () => window.ym(counterId, 'init', {
         ssr: true,
         webvisor: true,
         clickmap: true,
@@ -159,12 +179,22 @@ export function initMetrika() {
         url: location.href,
         accurateTrackBounce: true,
         trackLinks: true,
-    });
+    }));
+
+    const success = document.querySelector('meta[name="metrika-success"]')?.content;
+    if (success === 'callback' || success === 'product_question') {
+        reachGoal(success);
+    }
+
+    const product = document.querySelector('[data-metrika-product]');
+    if (product) {
+        report('detail', () => ecommerce('detail', {products: [JSON.parse(product.dataset.metrikaProduct)]}));
+    }
 
     let clientId = null;
-    window.ym(counterId, 'getClientID', (id) => {
+    report('getClientID', () => window.ym(counterId, 'getClientID', (id) => {
         clientId = /^\d{1,32}$/.test(String(id)) ? String(id) : null;
-    });
+    }));
 
     document.addEventListener('submit', (event) => {
         const form = event.target;

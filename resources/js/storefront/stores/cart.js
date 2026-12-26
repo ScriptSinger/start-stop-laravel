@@ -4,6 +4,7 @@
  * {count, products, html} (CartController::miniCart()).
  */
 import Alpine from 'alpinejs';
+import { trackCartAddition } from '../embeds';
 import { postJson } from '../utils';
 
 export default {
@@ -81,7 +82,9 @@ export default {
         try {
             // Finish the older read before sending the mutation.
             await this.syncRequest;
-            this.update(await postJson(url, body), true);
+            const state = await postJson(url, body);
+            this.update(state, true);
+            trackCartAddition(state.added);
             if (openAfterAdd) this.open();
         } catch (error) {
             this.syncPending = true;

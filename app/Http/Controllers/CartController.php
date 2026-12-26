@@ -71,14 +71,14 @@ class CartController extends Controller
     {
         abort_unless($product->canBeOrdered(), 404);
 
-        $cart->add(
+        $addedQuantity = $cart->add(
             $product,
             $this->quantity($request),
             $request->boolean('trade_in'),
         );
 
         if ($request->expectsJson()) {
-            return $this->cartResponse($cart, $request->boolean('checkout'));
+            return $this->cartResponse($cart, $request->boolean('checkout'), $product->id, $addedQuantity);
         }
 
         return redirect()
@@ -139,7 +139,7 @@ class CartController extends Controller
         ];
     }
 
-    private function cartResponse(Cart $cart, bool $checkout): JsonResponse
+    private function cartResponse(Cart $cart, bool $checkout, ?int $addedProductId = null, int $addedQuantity = 0): JsonResponse
     {
         $lines = $cart->lines();
         $total = $cart->total($lines);
@@ -148,6 +148,15 @@ class CartController extends Controller
             'products' => $lines->map(fn (CartLine $line): int => $line->product->id)->values(),
             'html' => view('partials.mini-cart', ['cartLines' => $lines, 'cartTotal' => $total])->render(),
         ];
+
+        if ($addedQuantity > 0 && ($line = $lines->firstWhere('product.id', $addedProductId))) {
+            $state['added'] = [
+                'id' => (string) $line->product->id,
+                'name' => $line->product->name,
+                'price' => $line->unitPrice(),
+                'quantity' => $addedQuantity,
+            ];
+        }
 
         if ($checkout) {
             $state['checkout'] = [

@@ -48,7 +48,14 @@
 
         <div class="row">
             <div id="content" class="col-sm-12">
-                <div id="product" class="uni-wrapper">
+                <div id="product" class="uni-wrapper"
+                     @if ($hasPrice)
+                         data-metrika-product="{{ json_encode([
+                             'id' => (string) $product->id,
+                             'name' => $product->name,
+                             'price' => $product->displayPrice(),
+                         ], JSON_UNESCAPED_UNICODE) }}"
+                     @endif>
                     <div class="row">
                         <div class="product-page col-sm-12 col-md-12">
                             <div class="row">

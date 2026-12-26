@@ -28,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // на стили и скрипты с http://, и браузер блокирует их на https-странице.
         // Снаружи до nginx можно добраться только через Traefik.
         $middleware->trustProxies(at: '*');
+        $middleware->encryptCookies(except: ['_ym_uid']);
 
         $middleware->web(prepend: [
             RedirectLegacyIndex::class,

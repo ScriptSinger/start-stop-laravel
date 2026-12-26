@@ -20,15 +20,18 @@ class Cart
 
     public function __construct(private readonly Session $session, private readonly CustomerCartStore $customerCarts) {}
 
-    public function add(Product $product, int $quantity = 1, bool $tradeIn = false): void
+    /** Количество фактически добавленных единиц с учётом лимита корзины. */
+    public function add(Product $product, int $quantity = 1, bool $tradeIn = false): int
     {
-        $this->mutate(function (array &$items) use ($product, $quantity, $tradeIn): void {
+        return $this->mutate(function (array &$items) use ($product, $quantity, $tradeIn): int {
             $current = $items[$product->id]['quantity'] ?? 0;
             $items[$product->id] = [
                 'quantity' => $this->clampQuantity($current + $quantity),
                 'trade_in' => $tradeIn && $product->hasTradeIn(),
                 'prices' => $items[$product->id]['prices'] ?? $this->prices($product),
             ];
+
+            return $items[$product->id]['quantity'] - $current;
         });
     }
 

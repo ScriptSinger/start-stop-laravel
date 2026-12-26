@@ -48,6 +48,6 @@ class ProductQuestionController extends Controller
 
         return $request->expectsJson()
             ? response()->json(['message' => $message])
-            : redirect()->route('product.show', $product)->with('status', $message);
+            : redirect()->route('product.show', $product)->with('status', $message)->with('metrika_success', 'product_question');
     }
 }

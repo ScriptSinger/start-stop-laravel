@@ -15,6 +15,31 @@ class MetrikaOrderSyncTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_checkout_and_quick_order_use_an_existing_metrika_cookie_when_the_tag_is_late(): void
+    {
+        config(['shop.metrika_counter_id' => '12345']);
+        $product = Product::query()->create(['name' => 'АКБ', 'slug' => 'akb', 'price' => 5000, 'quantity' => 2, 'status' => true]);
+        $contact = ['name' => 'Тест', 'phone' => '89870000000'];
+        $this->withCredentials()->withUnencryptedCookie('_ym_uid', '1798000123456789012');
+        $this->postJson(route('quick-order.store', $product), $contact)->assertOk();
+        $this->assertSame('1798000123456789012', Order::sole()->metrika_client_id);
+        $this->post(route('cart.store', $product));
+        $this->post(route('checkout.store'), $contact + ['agree' => 1, 'delivery' => 'pickup', 'payment' => 'cash'])
+            ->assertRedirect(route('checkout.success'));
+        $this->assertSame('1798000123456789012', Order::latest('id')->firstOrFail()->metrika_client_id);
+    }
+
+    public function test_explicit_client_id_wins_and_an_invalid_cookie_does_not_prevent_ordering(): void
+    {
+        config(['shop.metrika_counter_id' => '12345']);
+        $product = Product::query()->create(['name' => 'АКБ', 'slug' => 'akb', 'price' => 5000, 'quantity' => 2, 'status' => true]);
+        $contact = ['name' => 'Тест', 'phone' => '89870000000'];
+        $this->withCredentials()->withUnencryptedCookie('_ym_uid', '9999')->postJson(route('quick-order.store', $product), $contact + ['metrika_client_id' => '1234'])->assertOk();
+        $this->assertSame('1234', Order::sole()->metrika_client_id);
+        $this->withUnencryptedCookie('_ym_uid', 'invalid')->postJson(route('quick-order.store', $product), $contact)->assertOk();
+        $this->assertNull(Order::latest('id')->firstOrFail()->metrika_client_id);
+    }
+
     public function test_both_checkout_forms_save_the_visitors_metrika_id(): void
     {
         $product = Product::query()->create(['name' => 'Аккумулятор', 'slug' => 'battery-test', 'price' => 5000, 'quantity' => 5, 'status' => true]);

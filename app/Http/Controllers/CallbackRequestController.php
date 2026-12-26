@@ -41,6 +41,6 @@ class CallbackRequestController extends Controller
 
         return $request->expectsJson()
             ? response()->json(['message' => $message])
-            : redirect()->route('callback.create')->with('status', $message);
+            : redirect()->route('callback.create')->with('status', $message)->with('metrika_success', 'callback');
     }
 }

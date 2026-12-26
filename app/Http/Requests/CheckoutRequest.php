@@ -12,6 +12,8 @@ use Illuminate\Validation\Validator;
 
 class CheckoutRequest extends FormRequest
 {
+    use ResolvesMetrikaClientId;
+
     public function authorize(): bool
     {
         return true;

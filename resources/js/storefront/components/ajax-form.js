@@ -21,6 +21,8 @@ export default ({reload = false, always = false, applied = false} = {}) => ({
         }
 
         event.preventDefault();
+        if (this.sending) return;
+
         this.sending = true;
         this.errors = {};
         this.message = '';

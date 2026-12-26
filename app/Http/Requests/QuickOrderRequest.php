@@ -8,6 +8,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class QuickOrderRequest extends FormRequest
 {
+    use ResolvesMetrikaClientId;
+
     public function authorize(): bool
     {
         return true;
