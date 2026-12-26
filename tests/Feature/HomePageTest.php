@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Manufacturer;
 use App\Models\Product;
 use App\Models\TradeInType;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -16,6 +17,20 @@ use Tests\TestCase;
 class HomePageTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_sticky_header_uses_a_native_phone_link_for_call_tracking(): void
+    {
+        config(['shop.phone' => '+7 (900) 123-45-67']);
+
+        $html = $this->get(route('home'))->assertOk()->getContent();
+        $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+        $link = $document->querySelector('#fly-menu a.fly-menu__phone');
+
+        $this->assertNotNull($link);
+        $this->assertSame('+7 (900) 123-45-67', trim($link->textContent));
+        $this->assertSame('tel:+79001234567', $link->getAttribute('href'));
+        $this->assertFalse($link->hasAttribute('data-href'));
+    }
 
     public function test_shows_only_active_banners_with_links(): void
     {

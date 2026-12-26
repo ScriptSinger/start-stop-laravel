@@ -153,6 +153,8 @@ header .menu1 .menu__header, .fly-menu__menu .header-menu__btn {background: var(
 .btn.header-pick {display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; width: 184px; height: 42px; padding: 0 8px; border-radius: 7px; background: var(--store-red); color: #fff; font-weight: 700; white-space: nowrap; line-height: 1.3 !important}
 .btn.header-pick:is(:hover, :focus-visible) {background: var(--store-red-hover); color: #fff}
 .fly-menu__pick {margin-right: 10px; white-space: nowrap}
+.fly-menu__phone:is(:hover, :focus) {color: var(--fly-menu-icon-c)}
+.fly-menu__phone:focus-visible {outline: var(--store-focus-ring) !important; outline-offset: 3px}
 @media (max-width: 991px) {
     :root {--mobile-nav-height: 56px}
     :where(main) :where(:target, :focus-visible) {scroll-margin-top: var(--mobile-nav-height)}
