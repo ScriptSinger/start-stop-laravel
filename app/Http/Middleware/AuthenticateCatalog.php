@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+final class AuthenticateCatalog
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $digest = config('services.chat_crm.token_hash');
+        $token = $request->bearerToken();
+        abort_unless(is_string($digest) && filled($token) && hash_equals($digest, hash('sha256', $token)), 401);
+
+        $response = $next($request);
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
+    }
+}
