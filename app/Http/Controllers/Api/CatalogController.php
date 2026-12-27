@@ -23,12 +23,7 @@ final class CatalogController extends Controller
                 $query->where('sku', $search)->orWhere('code', $search)
                     ->orWhere(function (Builder $terms) use ($search): void {
                         foreach (explode(' ', $search) as $word) {
-                            $pattern = '%'.addcslashes($word, '\\%_').'%';
-                            $terms->where(fn (Builder $matches) => $matches
-                                ->whereLike('products.name', $pattern)
-                                ->orWhereLike('products.code', $pattern)
-                                ->orWhereLike('products.sku', $pattern)
-                                ->orWhereHas('manufacturer', fn (Builder $brand) => $brand->whereLike('name', $pattern)));
+                            $terms->where(fn (Builder $matches) => $this->matchTerm($matches, $word));
                         }
                     });
             })
@@ -36,7 +31,27 @@ final class CatalogController extends Controller
             ->sortedBy(CatalogSort::Default)
             ->withCardData()->with(['manufacturer', 'supplier'])->limit(20)->get();
 
+        logger()->debug('[FIX:catalog-search] Search completed', [
+            'words' => count(explode(' ', $search)),
+            'results' => $products->count(),
+        ]);
+
         return CatalogProductResource::collection($products);
+    }
+
+    private function matchTerm(Builder $matches, string $word): void
+    {
+        $variants = match (mb_strtolower($word)) {
+            'аком', 'akom' => ['АКОМ', 'AKOM'],
+            default => [$word],
+        };
+        foreach ($variants as $variant) {
+            $pattern = '%'.addcslashes($variant, '\\%_').'%';
+            $matches->orWhereLike('products.name', $pattern)
+                ->orWhereLike('products.code', $pattern)
+                ->orWhereLike('products.sku', $pattern)
+                ->orWhereHas('manufacturer', fn (Builder $brand) => $brand->whereLike('name', $pattern));
+        }
     }
 
     public function show(string $id): CatalogProductResource

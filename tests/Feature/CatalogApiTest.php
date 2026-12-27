@@ -63,6 +63,19 @@ final class CatalogApiTest extends TestCase
         $this->getJson('/api/v1/products?query=%25%25')->assertUnprocessable();
     }
 
+    public function test_search_finds_both_spellings_of_akom_and_keeps_capacity_filter(): void
+    {
+        $latin = $this->product(['name' => 'AKOM 60 Ah низкий О.П.']);
+        $cyrillic = $this->product(['name' => 'АКОМ 60 Ah О.П.']);
+        $this->product(['name' => 'АКОМ 100 Ah П.П.']);
+        $this->product(['name' => 'SARMA 60 Ah О.П.']);
+
+        foreach (['Аком 60', 'АКОМ 60', 'AKOM 60', 'akom 60'] as $term) {
+            $this->getJson('/api/v1/products?query='.urlencode($term))->assertOk()->assertJsonCount(2, 'data')
+                ->assertJsonFragment(['id' => $latin->id])->assertJsonFragment(['id' => $cyrillic->id]);
+        }
+    }
+
     public function test_storefront_prices_and_availability_with_and_without_exchange(): void
     {
         $type = TradeInType::factory()->create(['amount' => 1500]);
