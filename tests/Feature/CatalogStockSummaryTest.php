@@ -39,31 +39,31 @@ class CatalogStockSummaryTest extends TestCase
         $this->product('Неактивный', quantity: 50, status: false, manufacturer: $this->zubr);
     }
 
-    public function test_catalogue_uses_the_lowest_in_stock_price_before_trade_in(): void
+    public function test_catalogue_keeps_battery_links_without_stock_summary(): void
     {
-        $special = Product::query()->where('name', 'В наличии')->firstOrFail();
-        $special->update(['special_price' => 4500]);
-        $this->giveTradeIn($special, 500);
-
         $this->get(route('category.show', $this->batteries))
-            ->assertSeeText('В наличии от 4 500 ₽ без обмена')
-            ->assertDontSeeText('В наличии — 2')
-            ->assertSee('Под заказ — 1');
+            ->assertOk()
+            ->assertSeeTextInOrder(['Подобрать по автомобилю', 'Скидка при обмене', 'Доставка по Уфе'])
+            ->assertDontSeeText('В наличии от')
+            ->assertDontSeeText('Под заказ —');
     }
 
-    public function test_brand_stock_excludes_other_brands_and_supplier_prices(): void
+    public function test_brand_page_has_no_stock_summary_or_category_links(): void
     {
         $this->get(route('category.manufacturer', [$this->batteries, $this->zubr]))
-            ->assertSeeText('В наличии от 7 000 ₽ без обмена')
-            ->assertDontSeeText('В наличии — 1')
-            ->assertSee('Под заказ — 1');
+            ->assertOk()
+            ->assertDontSeeText('В наличии от')
+            ->assertDontSeeText('Под заказ —')
+            ->assertDontSee('>Подобрать по автомобилю</a>', false);
     }
 
-    public function test_order_only_selection_has_no_local_price(): void
+    public function test_order_only_selection_keeps_product_status_without_stock_summary(): void
     {
         $this->get(route('category.show', [$this->batteries, 'price_to' => 2000, 'available' => 1]))
-            ->assertSee('Под заказ — 1')
-            ->assertDontSee('₽ без обмена');
+            ->assertOk()
+            ->assertSeeText('Под заказ · предоплата')
+            ->assertDontSeeText('Сейчас на складе нет подходящих моделей')
+            ->assertDontSeeText('Под заказ —');
     }
 
     public function test_empty_selection_has_no_stock_summary(): void

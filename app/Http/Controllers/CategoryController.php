@@ -13,7 +13,6 @@ use App\Services\Catalog\CatalogFacets;
 use App\Services\Catalog\CatalogFilter;
 use App\Services\Catalog\CategoryMenu;
 use App\Services\Catalog\GuideLocator;
-use App\Services\Catalog\StockSummary;
 use App\Services\Seo\BreadcrumbsSeo;
 use App\Services\Seo\TrackingParams;
 use Artesaos\SEOTools\Facades\SEOMeta;
@@ -30,8 +29,6 @@ class CategoryController extends Controller
     private const SEE_ALSO_MAX_PRODUCTS = 8;
 
     private const SEE_ALSO_LIMIT = 12;
-
-    public function __construct(private readonly StockSummary $stockSummary) {}
 
     public function show(CatalogFilterRequest $request, Category $category, BrandPages $brandPages, CategoryMenu $categoryMenu, BreadcrumbsSeo $breadcrumbs, GuideLocator $guides, ?SeoCollection $seoCollection = null): View|RedirectResponse
     {
@@ -84,13 +81,10 @@ class CategoryController extends Controller
         $filter = $manufacturer === null ? $request->toFilter() : $request->toFilter()->withManufacturers([$manufacturer->id]);
         $priceBounds = $facets->priceBounds($category);
 
-        $listing = $this->filteredProducts($category, $filter, $conditions);
-        $stock = $category->slug === 'akkumulyatori' ? $this->stockSummary->listing($listing->toBase()) : null;
-
-        $products = $listing
+        $products = $this->filteredProducts($category, $filter, $conditions)
             ->withCardData()
             ->sortedBy($request->sort(), $request->hasChosenSort())
-            ->paginate($request->perPage(), total: $stock['total'] ?? null)
+            ->paginate($request->perPage())
             ->withQueryString();
 
         abort_if(! $request->toFilter()->isActive() && $products->currentPage() > $products->lastPage(), 404);
@@ -109,13 +103,12 @@ class CategoryController extends Controller
             'filterUrl' => $seoCollection ? route('category.collection', [$category, $seoCollection]) : route('category.show', $category),
             'countUrl' => $seoCollection ? route('category.collection.count', [$category, $seoCollection]) : route('category.count', $category),
             'popularCollections' => $manufacturer || $seoCollection ? [] : $categoryMenu->collectionLinks($category),
-            'isCategoryStart' => $isCategoryStart,
+            'showBatteryLinks' => $isCategoryStart && $category->slug === 'akkumulyatori' && $products->isNotEmpty(),
             'featuredBrands' => $isCategoryStart ? $brandPages->featuredLinks($category, $manufacturerFacet) : [],
             'categoryLinks' => $categoryMenu->subcategoryLinks($category),
             'seeAlso' => $this->seeAlso($category, $manufacturer, $products, $brandPages),
             'guide' => $guides->forCategory($category),
             'products' => $products,
-            'stock' => $stock,
             'filter' => $filter,
             'sort' => $request->sort(),
             'perPage' => $request->perPage(),
