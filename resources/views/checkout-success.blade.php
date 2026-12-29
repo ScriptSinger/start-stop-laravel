@@ -10,7 +10,7 @@
         </ul>
         <div class="row">
             {{-- Данные для Метрики: цель «order» и покупка (см. trackPlacedOrder в embeds.js). --}}
-            <div id="content" class="col-sm-12" data-metrika-purchase="{{ json_encode([
+            <div id="content" class="col-sm-12" @unless($serverTracked) data-metrika-purchase="{{ json_encode([
                 'id' => $order->id,
                 'revenue' => (float) $order->total,
                 'products' => $order->items->map(fn ($item): array => [
@@ -19,7 +19,7 @@
                     'price' => (float) $item->price,
                     'quantity' => (int) $item->quantity,
                 ])->all(),
-            ], JSON_UNESCAPED_UNICODE) }}">
+            ], JSON_UNESCAPED_UNICODE) }}" @endunless>
                 <div class="order-success__head">
                     <i class="fa fa-check order-success__icon" aria-hidden="true"></i>
                     <div class="order-success__intro">

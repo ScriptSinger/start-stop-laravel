@@ -7,6 +7,7 @@ use App\Http\Requests\ProductQuestionRequest;
 use App\Jobs\SendCustomerRequestToTelegram;
 use App\Models\CustomerRequest;
 use App\Models\Product;
+use App\Services\MetrikaLead;
 use Artesaos\SEOTools\Facades\SEOTools;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -46,8 +47,10 @@ class ProductQuestionController extends Controller
 
         $message = 'Спасибо за вопрос! Мы перезвоним и ответим.';
 
+        $serverTracked = MetrikaLead::record($customerRequest, $request);
+
         return $request->expectsJson()
-            ? response()->json(['message' => $message])
-            : redirect()->route('product.show', $product)->with('status', $message)->with('metrika_success', 'product_question');
+            ? response()->json(['message' => $message, 'metrika_server' => $serverTracked])
+            : redirect()->route('product.show', $product)->with('status', $message)->with('metrika_success', $serverTracked ? null : 'product_question');
     }
 }

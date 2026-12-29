@@ -6,6 +6,7 @@ use App\Enums\CustomerRequestType;
 use App\Http\Requests\CallbackRequestRequest;
 use App\Jobs\SendCustomerRequestToTelegram;
 use App\Models\CustomerRequest;
+use App\Services\MetrikaLead;
 use Artesaos\SEOTools\Facades\SEOTools;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -39,8 +40,10 @@ class CallbackRequestController extends Controller
 
         $message = 'Спасибо! Мы перезвоним вам в рабочее время.';
 
+        $serverTracked = MetrikaLead::record($customerRequest, $request);
+
         return $request->expectsJson()
-            ? response()->json(['message' => $message])
-            : redirect()->route('callback.create')->with('status', $message)->with('metrika_success', 'callback');
+            ? response()->json(['message' => $message, 'metrika_server' => $serverTracked])
+            : redirect()->route('callback.create')->with('status', $message)->with('metrika_success', $serverTracked ? null : 'callback');
     }
 }

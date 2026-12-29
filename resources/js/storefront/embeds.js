@@ -101,6 +101,12 @@ export function reachGoal(goal, params = {}) {
     }
 }
 
+export function trackFormGoal(goal, response) {
+    if (goal && !response.metrika_server) {
+        reachGoal(goal);
+    }
+}
+
 function ecommerce(action, data) {
     report(action, () => (window.dataLayer = window.dataLayer || []).push({
         ecommerce: {currencyCode: 'RUB', [action]: data},

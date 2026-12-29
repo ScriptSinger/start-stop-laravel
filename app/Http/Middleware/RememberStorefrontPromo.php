@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\PromoCode;
+use App\Services\MetrikaLead;
 use App\Services\Seo\TrackingParams;
 use Closure;
 use Illuminate\Http\Request;
@@ -24,7 +25,9 @@ class RememberStorefrontPromo
         $session = $request->session();
         $tracking = array_filter(TrackingParams::from($request), fn ($value) => is_string($value) && strlen($value) <= 500);
         unset($tracking['promo']);
-        if ($request->isMethod('GET') && $tracking !== []) {
+        $newCampaign = $request->isMethod('GET') && $tracking !== [];
+        MetrikaLead::remember($request, $newCampaign);
+        if ($newCampaign) {
             $session->put('acquisition_context', $tracking);
         } elseif (! $session->has('acquisition_context') && $session->has('storefront_promo_tracking')) {
             $session->put('acquisition_context', $session->get('storefront_promo_tracking'));

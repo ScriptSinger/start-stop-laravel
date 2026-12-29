@@ -10,6 +10,8 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+Schedule::command('metrika:send-leads')->everyMinute()->withoutOverlapping(10)->runInBackground();
+
 Schedule::job(SyncOneCStock::class)
     ->dailyAt('12:05')->timezone(SyncOneCStock::TIMEZONE)
     ->when(fn (): bool => config('services.onec.sync_enabled'));

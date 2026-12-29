@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Support\Facades\Log;
+use App\Services\MetrikaLead;
 
 trait ResolvesMetrikaClientId
 {
@@ -12,16 +12,9 @@ trait ResolvesMetrikaClientId
             return;
         }
 
-        $cookie = $this->cookie('_ym_uid');
-        $valid = is_string($cookie) && preg_match('/^[0-9]{1,32}$/D', $cookie) === 1;
-        if ($valid) {
-            $this->merge(['metrika_client_id' => $cookie]);
+        $client = MetrikaLead::clientId($this);
+        if ($client !== null) {
+            $this->merge(['metrika_client_id' => $client]);
         }
-
-        Log::debug('[FIX] Metrika ClientID fallback', [
-            'route' => $this->route()?->getName(),
-            'cookie_present' => $cookie !== null,
-            'resolved' => $valid,
-        ]);
     }
 }

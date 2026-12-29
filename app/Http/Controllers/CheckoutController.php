@@ -8,6 +8,7 @@ use App\Http\Requests\CheckoutRequest;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Services\Cart\Cart;
+use App\Services\MetrikaLead;
 use Artesaos\SEOTools\Facades\SEOTools;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -67,6 +68,7 @@ class CheckoutController extends Controller
             // Не флеш: страница «Спасибо» должна пережить обновление.
             session([
                 'placed_order_id' => $order->id,
+                'placed_order_server_tracked' => MetrikaLead::record($order, $request),
                 'placed_order_prepayment_ids' => $cart->prepaymentProductIds($lines),
             ]);
 
@@ -90,6 +92,7 @@ class CheckoutController extends Controller
 
         return view('checkout-success', [
             'order' => $order,
+            'serverTracked' => session('placed_order_server_tracked', false),
             'prepaymentProductIds' => session('placed_order_prepayment_ids', []),
         ]);
     }

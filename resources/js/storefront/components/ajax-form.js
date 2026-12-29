@@ -5,7 +5,7 @@
  * Формы с целью Метрики также отправляются без перезагрузки на отдельных
  * страницах; остальные формы сохраняют обычную отправку вне окна.
  */
-import { reachGoal } from '../embeds';
+import { trackFormGoal } from '../embeds';
 import { postJson } from '../utils';
 import Alpine from 'alpinejs';
 
@@ -43,9 +43,7 @@ export default ({reload = false, always = false, applied = false} = {}) => ({
             }
 
             // Цель Метрики: data-metrika-goal на форме (callback, quick_order, product_question).
-            if (this.$el.dataset.metrikaGoal) {
-                reachGoal(this.$el.dataset.metrikaGoal);
-            }
+            trackFormGoal(this.$el.dataset.metrikaGoal, json);
         } catch (error) {
             this.errors = error.data?.errors
                 ?? {_form: [error.data?.message || 'Не получилось отправить. Попробуйте ещё раз или позвоните нам.']};

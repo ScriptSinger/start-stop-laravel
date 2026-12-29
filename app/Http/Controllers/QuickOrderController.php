@@ -7,6 +7,7 @@ use App\Http\Requests\QuickOrderRequest;
 use App\Models\Product;
 use App\Services\Cart\CartLine;
 use App\Services\Cart\PromoEligibility;
+use App\Services\MetrikaLead;
 use Artesaos\SEOTools\Facades\SEOTools;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -52,8 +53,10 @@ class QuickOrderController extends Controller
         );
 
         $requiresPrepayment = $product->isAvailableOnOrder();
+        $serverTracked = MetrikaLead::record($order, $request);
         session([
             'placed_order_id' => $order->id,
+            'placed_order_server_tracked' => $serverTracked,
             'placed_order_prepayment_ids' => $requiresPrepayment ? [$product->id] : [],
         ]);
 
@@ -62,7 +65,7 @@ class QuickOrderController extends Controller
             : "Спасибо! Заказ №{$order->id} принят — менеджер перезвонит, чтобы его подтвердить.";
 
         return $request->expectsJson()
-            ? response()->json(['message' => $message])
-            : redirect()->route('checkout.success')->with('metrika_success', 'quick_order');
+            ? response()->json(['message' => $message, 'metrika_server' => $serverTracked])
+            : redirect()->route('checkout.success')->with('metrika_success', $serverTracked ? null : 'quick_order');
     }
 }

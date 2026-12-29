@@ -1,6 +1,25 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initMetrika, trackCartAddition, trackPlacedOrder, reachGoal} from '../../resources/js/storefront/embeds.js';
+import {initMetrika, trackCartAddition, trackFormGoal, trackPlacedOrder, reachGoal} from '../../resources/js/storefront/embeds.js';
+
+test('AJAX goals are only sent by the browser when the server does not own them', (context) => {
+    const calls = [];
+    globalThis.document = {querySelector: () => ({content: '12345'})};
+    globalThis.window = {ym: (...args) => calls.push(args)};
+    context.after(() => {
+        delete globalThis.window;
+        delete globalThis.document;
+    });
+
+    trackFormGoal('quick_order', {metrika_server: true});
+    trackFormGoal('callback', {metrika_server: true});
+    trackFormGoal('product_question', {metrika_server: false});
+    trackFormGoal('callback', {});
+    assert.deepEqual(calls, [
+        [12345, 'reachGoal', 'product_question', {}],
+        [12345, 'reachGoal', 'callback', {}],
+    ]);
+});
 
 test('a product view and a confirmed addition each send one ecommerce action', (context) => {
     const product = {id: '23', name: 'АКБ', price: 6000};
