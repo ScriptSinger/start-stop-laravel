@@ -33,7 +33,7 @@
                     @if ($stock && $stock['total'] > 0)
                         <p class="category-stock">
                             @if ($stock['in_stock'] > 0)
-                                <strong>В наличии — {{ $stock['in_stock'] }}</strong> · от {{ App\Support\Price::format($stock['minimum_price']) }} без обмена
+                                <strong>В наличии</strong> от {{ App\Support\Price::format($stock['minimum_price']) }} без обмена
                             @else
                                 Сейчас на складе нет подходящих моделей
                             @endif

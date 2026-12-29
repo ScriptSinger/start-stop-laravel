@@ -76,8 +76,20 @@ class ProductPageTest extends TestCase
         $this->get(route('product.show', $product))->assertDontSee('name="trade_in"', false);
 
         $this->giveTradeIn($product, 1500);
-        $this->get(route('product.show', $product))
-            ->assertSeeInOrder(['id="product-cart-form"', 'name="trade_in" value="0" checked', 'Без обмена', 'name="trade_in" value="1"', 'С обменом'], false);
+        foreach ([route('product.show', $product), route('category.show', $this->batteries)] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSeeInOrder(['5 500 ₽', '7 000 ₽', 'name="trade_in" value="0"', 'Без обмена', 'name="trade_in" value="1" checked', 'С обменом'], false)
+                ->assertDontSee('name="trade_in" value="0" checked', false);
+        }
+
+        $product->update(['quantity' => 0, 'supplier_quantity' => 5, 'supplier_price' => 7500]);
+        $this->get(route('product.show', $product))->assertOk()
+            ->assertSeeInOrder(['6 000 ₽', '7 500 ₽', 'name="trade_in" value="1" checked'], false);
+
+        $product->update(['supplier_quantity' => 0]);
+        $this->get(route('product.show', $product))->assertOk()
+            ->assertSee('7 000 ₽')->assertDontSee('5 500 ₽')
+            ->assertDontSee('name="trade_in"', false);
     }
 
     public function test_main_photo_is_preloaded_with_high_priority(): void

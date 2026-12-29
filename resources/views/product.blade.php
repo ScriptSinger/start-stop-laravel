@@ -22,6 +22,7 @@
 @php($image = App\Services\Catalog\ProductMedia::url($product->image ?: 'no_image.png'))
 @php($heading = $product->heading ?: $product->name)
 @php($onOrder = $product->isAvailableOnOrder())
+@php($tradeInPrice = $product->canBeOrdered() && $product->hasTradeIn() ? $product->priceFor(true) : null)
 @php([$availabilityText, $availabilityClass] = match (true) {
     $product->quantity > 0 => ['В наличии', 't-5'],
     $onOrder => [($onOrderDate = $product->onOrderDate()) ? 'Под заказ, ожидаем '.\App\Services\Supplier\SupplierDelivery::format($onOrderDate) : 'Под заказ', 't-2'],
@@ -101,7 +102,7 @@
                                     @endif
                                 </div>
 
-                                <div class="product-block col-sm-6" x-data="livePrice({price: {{ $product->hasSpecial() ? (float) $product->price : $product->displayPrice() }}, special: {{ $product->hasSpecial() ? $product->displayPrice() : 'null' }}, tradeInDiscount: {{ $product->tradeInDiscount() }}})">
+                                <div class="product-block col-sm-6" x-data="livePrice({price: {{ $product->displayPrice() }}, tradeInPrice: @js($tradeInPrice)})">
                                     <div class="product-data product-meta">
                                         @if ($product->code)
                                             <div class="product-data__item"><div class="product-data__item-div">Код товара:</div> {{ $product->code }}</div>
@@ -116,7 +117,7 @@
                                             <div class="qty-indicator__text {{ $availabilityClass }}"> {{ $availabilityText }} </div>
                                         </div>
                                         @if ($hasPrice)
-                                            <x-product-price :product="$product" class="product-page__price" />
+                                            <x-product-price :product="$product" :trade-in-price="$tradeInPrice" class="product-page__price" />
                                         @endif
                                     </div>
 
@@ -127,7 +128,7 @@
                                                 @if ($onOrder)
                                                     <x-prepayment-notice compact />
                                                 @endif
-                                                @if ($product->hasTradeIn())
+                                                @if ($tradeInPrice !== null)
                                                     <x-trade-in-switch :product="$product" />
                                                     <a class="product-page__trade-terms" href="{{ route('page.show', config('shop.trade_in.page_slug')) }}">Условия обмена и размеры скидок</a>
                                                 @endif
@@ -227,7 +228,7 @@
                                                         @endunless
                                                     </ol>
                                                     <div class="product-delivery__actions">
-                                                        @if ($product->canBeOrdered() && $product->hasTradeIn())
+                                                        @if ($tradeInPrice !== null)
                                                             <p class="product-delivery__trade"><i class="fas fa-recycle" aria-hidden="true"></i><span>Сдаёте старый АКБ? Передайте его курьеру.</span></p>
                                                         @endif
                                                         <a href="{{ route('page.show', ['page' => 'dostavka-i-oplata']) }}">Подробнее о доставке и оплате</a>

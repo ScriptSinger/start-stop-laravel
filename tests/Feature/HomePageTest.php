@@ -139,12 +139,11 @@ class HomePageTest extends TestCase
             ->assertSee('Ваша скидка: 500 ₽')
             ->assertSee('Трейд-ин 500 ₽')
             ->assertSee('Только самовывоз')
-            ->assertSee('5 400 ₽')
-            ->assertSee('4 900 ₽')
             ->assertSeeInOrder([
+                '4 400 ₽', '4 900 ₽',
                 'action="'.route('cart.store', $promo).'"',
-                'name="trade_in" value="0" checked', 'Без обмена',
-                'name="trade_in" value="1"', 'С обменом', 'В корзину',
+                'name="trade_in" value="0"', 'Без обмена',
+                'name="trade_in" value="1" checked', 'С обменом', 'В корзину',
             ], false);
 
         $this->assertEquals(4400, $promo->priceFor(true));

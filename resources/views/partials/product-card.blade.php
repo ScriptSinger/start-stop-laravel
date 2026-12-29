@@ -6,8 +6,8 @@
     default => ['Нет в наличии', 't-1'],
 })
 
-{{-- livePrice: отметили трейд-ин — цена пересчитывается с анимацией, как в теме. --}}
-<div class="product-thumb uni-item" x-data="livePrice({price: {{ $product->hasSpecial() ? (float) $product->price : $product->displayPrice() }}, special: {{ $product->hasSpecial() ? $product->displayPrice() : 'null' }}, tradeInDiscount: {{ $product->tradeInDiscount() }}})">
+@php($tradeInPrice = $product->canBeOrdered() && $product->hasTradeIn() ? $product->priceFor(true) : null)
+<div class="product-thumb uni-item" x-data="livePrice({price: {{ $product->displayPrice() }}, tradeInPrice: @js($tradeInPrice)})">
     <div class="product-thumb__image">
         @if ($product->hasSpecial() || $product->is_pickup_only)
             <div class="sticker">
@@ -45,11 +45,11 @@
             <div class="qty-indicator__text {{ $availabilityClass }}"> {{ $availabilityText }} </div>
         </div>
 
-        <x-product-price :product="$product" class="product-thumb__price" />
+        <x-product-price :product="$product" :trade-in-price="$tradeInPrice" class="product-thumb__price" />
 
         <form method="post" action="{{ route('cart.store', $product) }}" class="product-thumb__purchase" @submit.prevent="$store.cart.add($el)">
             @csrf
-            @if ($product->canBeOrdered() && $product->hasTradeIn())
+            @if ($tradeInPrice !== null)
                 <x-trade-in-switch :product="$product" />
             @endif
             <div class="product-thumb__cart cart">

@@ -46,16 +46,16 @@ class CatalogStockSummaryTest extends TestCase
         $this->giveTradeIn($special, 500);
 
         $this->get(route('category.show', $this->batteries))
-            ->assertSee('В наличии — 2')
-            ->assertSee('от 4 500 ₽ без обмена')
+            ->assertSeeText('В наличии от 4 500 ₽ без обмена')
+            ->assertDontSeeText('В наличии — 2')
             ->assertSee('Под заказ — 1');
     }
 
     public function test_brand_stock_excludes_other_brands_and_supplier_prices(): void
     {
         $this->get(route('category.manufacturer', [$this->batteries, $this->zubr]))
-            ->assertSee('В наличии — 1')
-            ->assertSee('от 7 000 ₽ без обмена')
+            ->assertSeeText('В наличии от 7 000 ₽ без обмена')
+            ->assertDontSeeText('В наличии — 1')
             ->assertSee('Под заказ — 1');
     }
 

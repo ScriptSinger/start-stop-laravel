@@ -122,8 +122,8 @@ class SeoMetaTest extends TestCase
 
         $this->get(route('category.show', [$category, 'page' => 2, 'limit' => 24, 'sort' => 'price_asc']))
             ->assertOk()
-            ->assertSee('В наличии — 49')
-            ->assertSee('от 1 000 ₽ без обмена')
+            ->assertSeeText('В наличии от 1 000 ₽ без обмена')
+            ->assertDontSeeText('В наличии — 49')
             ->assertDontSee('>Подобрать по автомобилю</a>', false)
             ->assertSee('<link rel="canonical" href="'.route('category.show', [$category, 'page' => 2]).'">', false)
             ->assertSee('<link rel="prev" href="'.route('category.show', $category).'">', false)
