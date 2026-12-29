@@ -14,7 +14,7 @@
                     <div class="checkout-cart__name">
                         <a href="{{ $productUrl }}">{{ $line->product->name }}</a>
                         @if ($line->availability() !== 'in_stock')
-                            <div class="checkout-cart__option">{{ $line->availability() === 'on_order' ? 'Под заказ' : 'Нет в наличии — уточним срок по телефону' }}</div>
+                            <div class="checkout-cart__option">{{ $line->availability() === 'on_order' ? 'Под заказ · предоплата' : 'Нет в наличии — уточним срок по телефону' }}</div>
                         @endif
                         @if ($line->product->is_pickup_only)
                             <div class="checkout-cart__option">Только самовывоз</div>

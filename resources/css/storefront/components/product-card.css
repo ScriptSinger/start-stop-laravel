@@ -17,7 +17,7 @@
 }
 .product-thumb__attribute-value:not(:last-child):after {content: none}
 .product-thumb__attribute, .product-thumb .price-old {color: #666}
-.product-thumb .qty-indicator__text.t-2 {color: #994300}
+.product-thumb .qty-indicator__text.t-2 {color: #994300; white-space: normal; line-height: 1.35}
 .product-thumb .qty-indicator__text.t-5 {color: #276b2b}
 .product-thumb .sticker__item.special {opacity: 1; color: #fff; background: #b42318}
 .product-thumb .product-thumb__image {flex-grow: 0}

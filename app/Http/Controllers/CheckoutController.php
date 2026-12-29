@@ -65,7 +65,10 @@ class CheckoutController extends Controller
 
             $cart->clear();
             // Не флеш: страница «Спасибо» должна пережить обновление.
-            session(['placed_order_id' => $order->id]);
+            session([
+                'placed_order_id' => $order->id,
+                'placed_order_prepayment_ids' => $cart->prepaymentProductIds($lines),
+            ]);
 
             return redirect()->route('checkout.success');
         }, attempts: 3);
@@ -85,6 +88,9 @@ class CheckoutController extends Controller
 
         SEOTools::setTitle("Ваш заказ #{$order->id} сформирован!");
 
-        return view('checkout-success', ['order' => $order]);
+        return view('checkout-success', [
+            'order' => $order,
+            'prepaymentProductIds' => session('placed_order_prepayment_ids', []),
+        ]);
     }
 }

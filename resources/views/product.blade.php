@@ -21,9 +21,10 @@
 @php($category = $product->categories->first())
 @php($image = App\Services\Catalog\ProductMedia::url($product->image ?: 'no_image.png'))
 @php($heading = $product->heading ?: $product->name)
+@php($onOrder = $product->isAvailableOnOrder())
 @php([$availabilityText, $availabilityClass] = match (true) {
     $product->quantity > 0 => ['В наличии', 't-5'],
-    $product->isAvailableOnOrder() => [($onOrderDate = $product->onOrderDate()) ? 'Под заказ, ожидаем '.\App\Services\Supplier\SupplierDelivery::format($onOrderDate) : 'Под заказ', 't-2'],
+    $onOrder => [($onOrderDate = $product->onOrderDate()) ? 'Под заказ, ожидаем '.\App\Services\Supplier\SupplierDelivery::format($onOrderDate) : 'Под заказ', 't-2'],
     default => ['Нет в наличии', 't-1'],
 })
 
@@ -110,25 +111,31 @@
                                         @endif
                                     </div>
 
-                                    <div class="qty-indicator" data-text="Наличие:">
-                                        <div class="qty-indicator__text {{ $availabilityClass }}"> {{ $availabilityText }} </div>
+                                    <div @class(['product-offer', 'product-offer--on-order' => $onOrder])>
+                                        <div class="qty-indicator" data-text="Наличие:">
+                                            <div class="qty-indicator__text {{ $availabilityClass }}"> {{ $availabilityText }} </div>
+                                        </div>
+                                        @if ($hasPrice)
+                                            <x-product-price :product="$product" class="product-page__price" />
+                                        @endif
                                     </div>
 
                                     @if ($hasPrice)
-                                        <x-product-price :product="$product" class="product-page__price" />
-
                                         <form method="post" action="{{ route('cart.store', $product) }}" id="product-cart-form" @submit.prevent="$store.cart.add($el)">
                                             @csrf
                                             @if ($product->canBeOrdered())
+                                                @if ($onOrder)
+                                                    <x-prepayment-notice compact />
+                                                @endif
                                                 @if ($product->hasTradeIn())
                                                     <x-trade-in-switch :product="$product" />
-                                                    <a href="{{ route('page.show', config('shop.trade_in.page_slug')) }}">Условия обмена и размеры скидок</a>
+                                                    <a class="product-page__trade-terms" href="{{ route('page.show', config('shop.trade_in.page_slug')) }}">Условия обмена и размеры скидок</a>
                                                 @endif
 
                                                 <div class="product-page__cart">
                                                     <input type="hidden" name="quantity" value="1" />
                                                     <button type="submit" class="product-page__add-to-cart add_to_cart btn btn-xl" :class="{in_cart: $store.cart.has({{ $product->id }})}">
-                                                        @if ($product->isAvailableOnOrder())
+                                                        @if ($onOrder)
                                                             <x-cart-button-label :product="$product" icon="fa-truck" text="Заказать" />
                                                         @else
                                                             <x-cart-button-label :product="$product" />
@@ -210,9 +217,14 @@
                                             <section class="product-delivery__details" aria-labelledby="product-delivery-title">
                                                 <h2 id="product-delivery-title">Доставка по Уфе</h2>
                                                     <ol class="product-delivery__steps">
+                                                        @if ($onOrder)
+                                                            <li><span class="product-delivery__step-icon"><i class="fas fa-wallet" aria-hidden="true"></i></span><div><strong>По предоплате</strong><p>Менеджер согласует с вами условия. После предоплаты закажем товар у поставщика.</p></div></li>
+                                                        @endif
                                                         <li><span class="product-delivery__step-icon"><i class="far fa-clock" aria-hidden="true"></i></span><div><strong>Согласуем время</strong><p>Менеджер свяжется с вами при подтверждении заказа.</p></div></li>
                                                         <li><span class="product-delivery__step-icon"><i class="fas fa-shipping-fast" aria-hidden="true"></i></span><div><strong>Привезём по адресу</strong><p>Бесплатно в большинстве районов Уфы; стоимость зависит от адреса.</p></div></li>
-                                                        <li><span class="product-delivery__step-icon"><i class="fas fa-wallet" aria-hidden="true"></i></span><div><strong>Оплата при получении</strong><p>Наличными или по QR-коду курьеру.</p></div></li>
+                                                        @unless ($onOrder)
+                                                            <li><span class="product-delivery__step-icon"><i class="fas fa-wallet" aria-hidden="true"></i></span><div><strong>Оплата при получении</strong><p>Наличными или по QR-коду курьеру.</p></div></li>
+                                                        @endunless
                                                     </ol>
                                                     <div class="product-delivery__actions">
                                                         @if ($product->canBeOrdered() && $product->hasTradeIn())

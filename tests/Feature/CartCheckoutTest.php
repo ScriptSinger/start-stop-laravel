@@ -387,6 +387,69 @@ class CartCheckoutTest extends TestCase
         $this->post(route('cart.store', $product))->assertRedirect(route('cart.index'));
     }
 
+    public function test_prepayment_is_announced_only_for_supplier_products_and_removed_with_the_last_one(): void
+    {
+        $this->battery->update(['quantity' => 0, 'supplier_quantity' => 10]);
+        $this->terminal->update(['supplier_quantity' => 10]);
+
+        $this->get(route('product.show', $this->battery))->assertOk()
+            ->assertSeeTextInOrder(['Заказ по предоплате', 'Менеджер позвонит и согласует с вами условия.', 'Заказать'])
+            ->assertDontSeeText('Для товаров «Под заказ» нужна предоплата')
+            ->assertDontSeeText('Оплата при получении');
+        $this->get(route('product.show', $this->terminal))->assertOk()
+            ->assertDontSeeText('Заказ по предоплате')->assertSeeText('Оплата при получении');
+
+        $this->postJson(route('cart.store', $this->terminal))
+            ->assertJsonPath('html', fn (string $html): bool => ! str_contains($html, 'предоплата'));
+        $this->postJson(route('cart.store', [$this->battery, 'checkout' => 1]))
+            ->assertJsonPath('checkout.requiresPrepayment', true)
+            ->assertJsonPath('html', fn (string $html): bool => substr_count($html, 'Под заказ · предоплата') === 1)
+            ->assertJsonPath('checkout.rows', fn (string $rows): bool => substr_count($rows, 'Под заказ · предоплата') === 1);
+        $this->get(route('cart.index'))->assertOk()
+            ->assertViewHas('requiresPrepayment', true)
+            ->assertSeeTextInOrder(['нужна предоплата', 'Оформить заказ']);
+
+        $this->deleteJson(route('cart.destroy', [$this->battery, 'checkout' => 1]))
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('checkout.requiresPrepayment', false)
+            ->assertJsonPath('checkout.rows', fn (string $rows): bool => ! str_contains($rows, 'предоплата'));
+        $this->get(route('cart.index'))->assertViewHas('requiresPrepayment', false);
+    }
+
+    public function test_confirmation_keeps_the_original_supplier_items_when_stock_changes(): void
+    {
+        $this->battery->update(['quantity' => 0, 'supplier_quantity' => 10]);
+        $this->post(route('cart.store', $this->battery));
+        $this->post(route('cart.store', $this->terminal));
+        $this->checkout(['delivery' => 'pickup', 'payment' => 'cash'])->assertRedirect(route('checkout.success'));
+
+        $this->battery->update(['quantity' => 1]);
+        $this->terminal->update(['quantity' => 0, 'supplier_quantity' => 10]);
+        $this->get(route('checkout.success'))->assertOk()
+            ->assertSeeText('согласовать сумму и способ предоплаты')
+            ->assertSeeTextInOrder([$this->battery->name, 'Под заказ · предоплата', $this->terminal->name]);
+
+        $this->post(route('cart.store', $this->battery));
+        $this->checkout(['delivery' => 'pickup', 'payment' => 'cash'])->assertRedirect(route('checkout.success'));
+        $this->get(route('checkout.success'))->assertOk()->assertDontSeeText('предоплат');
+    }
+
+    public function test_quick_order_announces_prepayment_before_submit_and_in_confirmation_only_for_supplier_stock(): void
+    {
+        $this->battery->update(['quantity' => 0, 'supplier_quantity' => 10]);
+        $contact = ['name' => 'Иван', 'phone' => '+79171234567'];
+        $this->get(route('quick-order.create', $this->battery), ['X-Requested-With' => 'XMLHttpRequest'])
+            ->assertOk()->assertSeeTextInOrder(['нужна предоплата', 'Отправить заказ']);
+        $this->postJson(route('quick-order.store', $this->battery), $contact)->assertOk()
+            ->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'сумму и способ предоплаты'));
+        $this->get(route('checkout.success'))->assertOk()->assertSeeText('Под заказ · предоплата');
+
+        $this->get(route('quick-order.create', $this->terminal))->assertOk()->assertDontSeeText('предоплат');
+        $this->postJson(route('quick-order.store', $this->terminal), $contact)->assertOk()
+            ->assertJsonPath('message', fn (string $message): bool => ! str_contains($message, 'предоплат'));
+        $this->get(route('checkout.success'))->assertOk()->assertDontSeeText('предоплат');
+    }
+
     public function test_zero_display_price_blocks_checkout_and_quick_order_even_for_a_saved_cart_item(): void
     {
         $this->post(route('cart.store', $this->battery));

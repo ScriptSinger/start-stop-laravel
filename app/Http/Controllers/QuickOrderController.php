@@ -51,9 +51,15 @@ class QuickOrderController extends Controller
             acquisitionContext: $request->attributes->get('acquisition_context'),
         );
 
-        session(['placed_order_id' => $order->id]);
+        $requiresPrepayment = $product->isAvailableOnOrder();
+        session([
+            'placed_order_id' => $order->id,
+            'placed_order_prepayment_ids' => $requiresPrepayment ? [$product->id] : [],
+        ]);
 
-        $message = "Спасибо! Заказ №{$order->id} принят — менеджер перезвонит, чтобы его подтвердить.";
+        $message = $requiresPrepayment
+            ? "Спасибо! Заказ №{$order->id} принят. Менеджер позвонит и согласует с вами сумму и способ предоплаты. После предоплаты закажем товар у поставщика."
+            : "Спасибо! Заказ №{$order->id} принят — менеджер перезвонит, чтобы его подтвердить.";
 
         return $request->expectsJson()
             ? response()->json(['message' => $message])

@@ -15,6 +15,7 @@
 .product-page__fits {margin-bottom: 30px}
 #product-cart-form {max-width: 320px}
 #product-cart-form .trade-switch {margin-bottom: 12px}
+.product-page__trade-terms {display: block; width: fit-content; margin-bottom: 16px; text-decoration: underline; text-underline-offset: 3px}
 .product-block .product-meta {max-width: 320px; margin-bottom: 12px}
 .product-block .product-meta .product-data__item {justify-content: space-between; gap: 6px; font-weight: 700}
 .product-block .product-meta .product-data__item-div {min-width: 0; width: auto; font-weight: 400; color: #666}
@@ -23,6 +24,10 @@
 .product-block .qty-indicator::before {display: none}
 .product-block .qty-indicator {line-height: 1.4; white-space: normal; margin-bottom: 10px}
 .product-block .product-page__price {margin: 0 0 12px}
+.product-offer--on-order {display: flex; flex-direction: column-reverse; gap: 5px; margin-bottom: 10px}
+.product-offer--on-order .product-page__price, .product-offer--on-order .qty-indicator {margin: 0}
+.product-offer--on-order .qty-indicator__text.t-2 {color: #994300; font-size: 13px}
+.product-offer--on-order .qty-indicator__text::before {display: inline-block; content: ""; width: 6px; height: 6px; margin: 0 6px 2px 0; background: #e67517; border-radius: 50%}
 .product-page .product-page__cart {display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 20px}
 .product-page .product-page__add-to-cart {width: 100%; margin: 0}
 .product-page .product-page__add-to-cart.in_cart,

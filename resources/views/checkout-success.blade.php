@@ -24,8 +24,13 @@
                     <i class="fa fa-check order-success__icon" aria-hidden="true"></i>
                     <div class="order-success__intro">
                         <h1 class="order-success__heading">Ваш заказ #{{ $order->id }} сформирован!</h1>
-                        <p class="order-success__lead">Менеджер перезвонит на номер <strong class="order-success__phone">{{ $order->customer_phone }}</strong>, чтобы подтвердить заказ.
-                            Пожалуйста, задавайте <a href="{{ route('contact') }}">нам</a> любые вопросы, которые у вас возникают.</p>
+                        <p class="order-success__lead">Менеджер перезвонит на номер <strong class="order-success__phone">{{ $order->customer_phone }}</strong>,
+                            @if ($prepaymentProductIds)
+                                чтобы согласовать сумму и способ предоплаты. Товары с пометкой «Под заказ» закажем у поставщика после предоплаты.
+                            @else
+                                чтобы подтвердить заказ. Пожалуйста, задавайте <a href="{{ route('contact') }}">нам</a> любые вопросы, которые у вас возникают.
+                            @endif
+                        </p>
                     </div>
                     <div class="order-success__sum">
                         <span class="order-success__sum-label">Сумма заказа</span>
@@ -35,7 +40,7 @@
 
                 <ol class="order-success__steps">
                     <li class="order-success__step is-done"><span class="order-success__step-mark"><i class="fa fa-check" aria-hidden="true"></i></span>Заказ принят</li>
-                    <li class="order-success__step"><span class="order-success__step-mark">2</span>Звонок менеджера</li>
+                    <li class="order-success__step"><span class="order-success__step-mark">2</span>{{ $prepaymentProductIds ? 'Звонок менеджера и предоплата' : 'Звонок менеджера' }}</li>
                     <li class="order-success__step"><span class="order-success__step-mark">3</span>Получение заказа</li>
                 </ol>
 
@@ -59,6 +64,9 @@
                                                             {{ $item->name }}
                                                         @endif
                                                         × {{ $item->quantity }}
+                                                        @if (in_array($item->product_id, $prepaymentProductIds, true))
+                                                            <div class="prepayment-label">Под заказ · предоплата</div>
+                                                        @endif
                                                         @if ($item->trade_in_discount)
                                                             <div><span class="order-summary__badge">Трейд-ин: со сдачей старого АКБ</span></div>
                                                         @endif

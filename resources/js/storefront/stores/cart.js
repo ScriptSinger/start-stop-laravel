@@ -173,6 +173,7 @@ export default {
         document.querySelector('[data-checkout-count]').textContent = count;
         document.querySelectorAll('[data-checkout-total]').forEach((element) => { element.textContent = checkout.total; });
         document.querySelector('[data-promo-snapshot]').value = checkout.promoSnapshot;
+        document.querySelector('[data-checkout-prepayment]').hidden = !checkout.requiresPrepayment;
         const savingsRow = document.querySelector('[data-checkout-savings-row]');
         savingsRow.hidden = !checkout.hasSavings;
         savingsRow.querySelector('[data-checkout-savings]').textContent = `− ${checkout.savings}`;

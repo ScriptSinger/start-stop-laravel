@@ -213,6 +213,9 @@
                                     </form>
                                 </details>
                                 <div class="unicheckout-sticky__confirm">
+                                    <div data-checkout-prepayment aria-live="polite" @if (! $requiresPrepayment) hidden @endif>
+                                        <x-prepayment-notice />
+                                    </div>
                                     <div class="unicheckout-sticky__confirm-agree">
                                         <label class="input @error('agree') text-danger @enderror"><input type="checkbox" name="agree" value="1" form="unicheckout__form" @checked(old('agree')) class="unicheckout-sticky__confirm-input" />Я прочитал(-а) <a href="{{ route('page.show', $agreementPage) }}" target="_blank"><b>Политика безопасности</b></a> и согласен(-на) с условиями</label>
                                     </div>

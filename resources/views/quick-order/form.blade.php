@@ -28,7 +28,12 @@
         <x-form-group name="comment" label="Комментарий" for="quick-order-comment">
             <textarea name="comment" id="quick-order-comment" rows="3" class="form-control">{{ old('comment') }}</textarea>
         </x-form-group>
+        @if ($product->isAvailableOnOrder())
+            <x-prepayment-notice />
+        @endif
         <button type="submit" class="btn btn-lg btn-primary" :disabled="sending">Отправить заказ</button>
-        <p class="help-block">Менеджер перезвонит, чтобы подтвердить заказ, способ получения и оплату.</p>
+        @unless ($product->isAvailableOnOrder())
+            <p class="help-block">Менеджер перезвонит, чтобы подтвердить заказ, способ получения и оплату.</p>
+        @endunless
     </div>
 </form>

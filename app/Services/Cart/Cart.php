@@ -231,6 +231,16 @@ class Cart
     }
 
     /**
+     * @param  Collection<int, CartLine>  $lines
+     * @return list<int>
+     */
+    public function prepaymentProductIds(Collection $lines): array
+    {
+        return $lines->filter(fn (CartLine $line): bool => $line->product->isAvailableOnOrder())
+            ->pluck('product.id')->all();
+    }
+
+    /**
      * @return array<int, array{quantity: int, trade_in: bool, prices?: array{regular: string, trade_in: string}}>
      */
     private function rawItems(): array

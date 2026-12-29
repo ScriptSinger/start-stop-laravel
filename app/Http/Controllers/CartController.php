@@ -120,7 +120,7 @@ class CartController extends Controller
 
     /**
      * @param  Collection<int, CartLine>  $lines
-     * @return array{unavailableCount: int, priceChanged: bool}
+     * @return array{unavailableCount: int, priceChanged: bool, requiresPrepayment: bool}
      */
     private function checkoutWarnings(Cart $cart, Collection $lines, bool $initial = false): array
     {
@@ -136,6 +136,7 @@ class CartController extends Controller
         return [
             'unavailableCount' => $unavailableCount,
             'priceChanged' => $priceChanged,
+            'requiresPrepayment' => $cart->prepaymentProductIds($lines) !== [],
         ];
     }
 

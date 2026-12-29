@@ -19,6 +19,9 @@
                     @endif
                     <div class="header-cart__name">
                         <a href="{{ $productUrl }}">{{ $line->product->name }}</a>
+                        @if ($line->availability() === 'on_order')
+                            <div class="header-cart__option-item">Под заказ · предоплата</div>
+                        @endif
                         @if ($line->tradeIn)
                             <div class="header-cart__option-item">Трейд-ин: сдаю старый АКБ</div>
                         @endif

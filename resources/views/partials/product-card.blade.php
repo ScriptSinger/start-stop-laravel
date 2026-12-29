@@ -2,7 +2,7 @@
 @php($originalImage = App\Services\Catalog\ProductMedia::url($product->image))
 @php([$availabilityText, $availabilityClass] = match (true) {
     $product->quantity > 0 => ['В наличии', 't-5'],
-    $product->isAvailableOnOrder() => ['Под заказ', 't-2'],
+    $product->isAvailableOnOrder() => ['Под заказ · предоплата', 't-2'],
     default => ['Нет в наличии', 't-1'],
 })
 
