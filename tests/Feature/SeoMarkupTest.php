@@ -27,7 +27,12 @@ class SeoMarkupTest extends TestCase
             $this->assertSame('бульвар Тухвата Янаби, 36', $shop['address']['streetAddress']);
             $this->assertSame(config('shop.map_coordinates')[0], $shop['geo']['latitude']);
             $this->assertSame(['Mo-Fr 09:00-18:00'], $shop['openingHours']);
-            $this->assertSame(['https://vk.com/startstop102'], $shop['sameAs']);
+            $this->assertSame([
+                'https://vk.com/startstop102',
+                'https://www.google.com/maps?cid=197645121038283176',
+                'https://yandex.ru/maps/org/start_stop/164124425812/',
+                'https://2gis.ru/ufa/firm/70000001081035270',
+            ], $shop['sameAs']);
         }
     }
 

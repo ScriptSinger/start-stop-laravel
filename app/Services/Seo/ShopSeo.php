@@ -15,6 +15,7 @@ class ShopSeo
     public function apply(string $description): void
     {
         [$latitude, $longitude] = config('shop.map_coordinates');
+        $profiles = array_filter(config('shop.socials'), fn (array $social): bool => ! $social['messenger']);
 
         JsonLdMulti::setType('AutoPartsStore')
             ->setTitle(config('shop.name'))
@@ -40,7 +41,7 @@ class ShopSeo
                     fn (array $hours): string => "{$hours['schema_days']} {$hours['from']}-{$hours['to']}",
                     config('shop.opening_hours'),
                 ) ?: null,
-                'sameAs' => array_column(array_filter(config('shop.socials'), fn (array $social): bool => ! $social['messenger']), 'url') ?: null,
+                'sameAs' => [...array_column($profiles, 'url'), ...config('shop.map_profiles')],
             ]));
     }
 

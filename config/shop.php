@@ -49,6 +49,11 @@ return [
         'name' => 'g1162765',
     ],
     'map_coordinates' => [54.785366, 56.123191],
+    'map_profiles' => [
+        'https://www.google.com/maps?cid=197645121038283176',
+        'https://yandex.ru/maps/org/start_stop/164124425812/',
+        'https://2gis.ru/ufa/firm/70000001081035270',
+    ],
 
     'home_meta' => [
         'title' => 'Магазин аккумуляторов в Уфе | Старт-Стоп',
