@@ -109,7 +109,7 @@ header .header-action__icon > [class$="__total-items"] {top: -5px; right: -7px; 
 .uni-alert .uni-alert__close:hover {background: #f2f2f2; color: #222}
 .uni-alert .uni-alert__close:focus-visible {outline: 2px solid #333 !important; outline-offset: 2px}
 @media (max-width: 991px) {
-    .snackbar-stack {position: fixed; z-index: 1030; top: auto; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 12px; width: auto; max-width: 420px; margin: 0 auto; padding: 0; border: 0; background: transparent; overflow: visible}
+    .snackbar-stack {position: fixed; z-index: 1030; top: auto; right: 12px; bottom: calc(12px + var(--store-bottom-inset)); left: 12px; width: auto; max-width: 420px; margin: 0 auto; padding: 0; border: 0; background: transparent; overflow: visible}
     .uni-alert.uni-alert--snackbar {position: static; width: 100%; max-width: none; margin: 0; padding: 10px 12px 10px 16px; align-items: center; gap: 8px; border: 0; border-radius: 8px; background: #333; color: #fff; font-size: 13px; line-height: 1.4; animation: snackbar-enter 200ms ease-out}
     .uni-alert--snackbar .uni-alert__action {flex: 0 0 auto; padding: 6px 8px; border-radius: 4px; color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap}
     .uni-alert--snackbar .uni-alert__action:hover {background: #505050; color: #fff; text-decoration: none}
@@ -124,24 +124,57 @@ header .header-action__icon > [class$="__total-items"] {top: -5px; right: -7px; 
 
 /* Карта API требует собственной высоты контейнера. */
 [data-yandex-map] {height: 400px; background: #eee; border-radius: 15px; overflow: hidden}
-/* Заданное в head состояние cookie исключает сдвиг до запуска Alpine. */
-.cookie-notice-accepted #uni-notification {display: none}
 
-@media (min-width: 992px) {
-    html:not(.cookie-notice-accepted) body:has(#uni-notification:not(.hidden)) {--chat-offset-bottom: 96px}
+:root {
+    --store-bottom-inset: max(var(--cookie-notice-height, 0px), env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: var(--store-bottom-inset);
 }
+html:not(.cookie-notice-accepted) {--chat-offset-bottom: calc(var(--store-bottom-inset) + 12px)}
+.cookie-notice {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 0 env(safe-area-inset-bottom, 0px) 15px;
+    border-top: 1px solid #e5e7eb;
+    background: #fff;
+    color: #62666c;
+    font-size: 12px;
+    line-height: 1.4;
+}
+@supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+    @media not (prefers-reduced-transparency: reduce) {
+        .cookie-notice {
+            background-color: rgb(255 255 255 / 92%);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+        }
+    }
+}
+.cookie-notice-accepted .cookie-notice {display: none}
+.cookie-notice__text {margin: 0; padding-block: 4px; text-wrap: balance; overflow-wrap: anywhere}
+.cookie-notice__text a {color: inherit; text-decoration: underline; text-underline-offset: 2px}
+.cookie-notice__text a:hover {text-decoration: none}
+.cookie-notice__button {
+    flex: none;
+    min-height: var(--store-control-height);
+    padding: 0 15px;
+    border: 0;
+    background: transparent;
+    color: #444;
+    font-weight: 600;
+    cursor: pointer;
+}
+.cookie-notice__button:hover {color: #222; text-decoration: underline}
+.cookie-notice :focus-visible {outline: var(--store-focus-ring) !important; outline-offset: var(--store-focus-offset)}
+.cookie-notice__button:focus-visible {outline-offset: -3px}
 @media (max-width: 991px) {
-    body:has(.snackbar-stack) {--chat-offset-bottom: calc(84px + env(safe-area-inset-bottom, 0px))}
+    body:has(.snackbar-stack) {--chat-offset-bottom: calc(84px + var(--store-bottom-inset))}
     body.scroll-disabled > [data-layout][data-position][data-variant] {display: none}
-}
-
-/* На телефоне уведомление участвует в потоке и не закрывает товары. */
-@media (max-width: 991px) {
-    #uni-notification.notification.fixed {position: relative; z-index: auto; bottom: auto; background: #f7f7f7; border-bottom: 1px solid #ddd}
-    #uni-notification.notification.fixed:before {display: none}
-    #uni-notification .notification__wrapper {padding: 12px 0}
-    #uni-notification .notification__text {color: #444; font-size: 12px; line-height: 1.5; margin-bottom: 8px}
-    #uni-notification .notification__button {min-height: 44px; padding: 10px 16px}
 }
 
 /* Шапка и основная навигация */

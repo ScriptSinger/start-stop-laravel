@@ -18,6 +18,18 @@ class HomePageTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_cookie_notice_links_to_the_store_privacy_policy(): void
+    {
+        config(['shop.checkout_agreement_page' => 'store-privacy']);
+
+        $html = $this->get(route('home'))->assertOk()->getContent();
+        $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+        $link = $document->querySelector('#uni-notification a');
+
+        $this->assertNotNull($link);
+        $this->assertSame(route('page.show', 'store-privacy'), $link->getAttribute('href'));
+    }
+
     public function test_sticky_header_uses_a_native_phone_link_for_call_tracking(): void
     {
         config(['shop.phone' => '+7 (900) 123-45-67']);

@@ -28,11 +28,9 @@ return [
         ['name' => 'WhatsApp', 'icon' => 'fab fa-whatsapp', 'url' => 'https://wa.me/79872500026', 'messenger' => true],
         ['name' => 'MAX', 'icon' => null, 'url' => 'https://max.ru/u/f9LHodD0cOKP9721_HERSKx57Pxp1rZkWfXNDKj4VqKr48PWxfmzU7G76cE', 'messenger' => true],
     ],
-    // Плашка про cookie (модуль uni_notification старого сайта): согласие
-    // помнится столько часов, сколько было в его настройках.
     'cookie_notice' => [
-        'text' => 'Для правильной работы, сайт использует технологию "cookie". Если Вы не хотите, чтобы данные обрабатывались, пожалуйста, покиньте сайт.',
-        'button' => 'Продолжить',
+        'text' => 'Cookie нужны для работы сайта и аналитики.',
+        'button' => 'Понятно',
         'remember_hours' => 24,
     ],
     // Плашки преимуществ на странице товара (настройки темы product.text_banner):

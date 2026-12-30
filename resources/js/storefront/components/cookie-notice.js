@@ -1,12 +1,18 @@
-/*
- * Плашка про cookie (uni_notification темы): согласие помним в cookie
- * notificationOffTime, как старый сайт.
- */
 export default ({rememberHours}) => ({
-    visible: !document.cookie.split(';').some((cookie) => cookie.trim().startsWith('notificationOffTime=')),
+    init() {
+        const root = document.documentElement;
+        if (root.classList.contains('cookie-notice-accepted')) return;
+
+        this.observer = new ResizeObserver(([entry]) => {
+            root.style.setProperty('--cookie-notice-height', `${entry.target.offsetHeight}px`);
+        });
+        this.observer.observe(this.$el, {box: 'border-box'});
+    },
 
     accept() {
         document.cookie = `notificationOffTime=1; path=/; max-age=${rememberHours * 3600}; SameSite=Lax`;
-        this.visible = false;
+        document.documentElement.classList.add('cookie-notice-accepted');
+        this.observer?.disconnect();
+        document.documentElement.style.removeProperty('--cookie-notice-height');
     },
 });
