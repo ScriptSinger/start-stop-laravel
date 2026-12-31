@@ -286,6 +286,60 @@ class CarLandingTest extends TestCase
             ->assertDontSee('XRAY');
     }
 
+    public function test_suzuki_wagon_r_and_wagon_r_plus_keep_separate_products_after_refresh(): void
+    {
+        $this->suzukiFitments();
+        app(CarLandingCatalog::class)->refresh();
+
+        $wagon = route('car-landing.model', ['suzuki', 'wagon-r']);
+        $plus = route('car-landing.model', ['suzuki', 'wagon-r-plus']);
+        $this->get(route('car-landing.brand', 'suzuki'))->assertOk()
+            ->assertSee('href="'.$wagon.'"', false)
+            ->assertSee('href="'.$plus.'"', false);
+        $this->get($wagon)->assertOk()
+            ->assertSee('<link rel="canonical" href="'.$wagon.'">', false)
+            ->assertSee('TITAN 60Ah П.П.')
+            ->assertDontSee('ZUBR 62Ah О.П.');
+        $this->get($plus)->assertOk()
+            ->assertSee('<h1>Аккумулятор для Suzuki Wagon R+</h1>', false)
+            ->assertSee('<link rel="canonical" href="'.$plus.'">', false)
+            ->assertSee('ZUBR 62Ah О.П.')
+            ->assertSee($plus.'/i-1997-2000')
+            ->assertSee($plus.'/ii-2000-2008');
+    }
+
+    public function test_only_old_suzuki_wagon_r_plus_generations_redirect_to_their_canonical_pages(): void
+    {
+        $this->suzukiFitments();
+        $old = route('car-landing.model', ['suzuki', 'wagon-r']);
+        $plus = route('car-landing.model', ['suzuki', 'wagon-r-plus']);
+
+        foreach (['i-1997-2000', 'ii-2000-2008'] as $generation) {
+            $target = $plus.'/'.$generation;
+            $this->get($old.'/'.$generation.'?yclid=123&limit=24&unknown=1')
+                ->assertStatus(301)
+                ->assertRedirect($target.'?limit=24&yclid=123');
+            $this->get($target)->assertOk()->assertSee('<link rel="canonical" href="'.$target.'">', false);
+        }
+
+        $this->get($old.'/iii-2008-2012')->assertNotFound();
+    }
+
+    public function test_legacy_suzuki_link_does_not_redirect_to_a_missing_generation(): void
+    {
+        $this->fitment('Wagon R', null, 'Прямая', '60 Ач', brand: 'Suzuki');
+        $this->get('/akkumulyator-dlya/suzuki/wagon-r/i-1997-2000')->assertNotFound();
+    }
+
+    public function test_other_models_with_a_plus_keep_their_existing_urls(): void
+    {
+        $this->fitment('Prius v (+)', null, 'Обратная', '60 Ач', brand: 'Toyota');
+        $this->fitment('Qashqai+2', null, 'Обратная', '60 Ач', brand: 'Nissan');
+
+        $this->get('/akkumulyator-dlya/toyota/prius-v')->assertOk()->assertSee('Toyota Prius v (+)');
+        $this->get('/akkumulyator-dlya/nissan/qashqai2')->assertOk()->assertSee('Nissan Qashqai+2');
+    }
+
     public function test_model_page_merges_spellings_and_shows_fitting_products(): void
     {
         $this->get(route('car-landing.model', ['lada', 'vesta']))
@@ -492,6 +546,7 @@ class CarLandingTest extends TestCase
 
     public function test_sitemap_includes_landing_pages(): void
     {
+        $this->suzukiFitments();
         $directory = storage_path('framework/testing/sitemap-car');
         @mkdir($directory, 0777, true);
 
@@ -507,6 +562,18 @@ class CarLandingTest extends TestCase
         // Поколение с тем же набором, что у модели, — копия её страницы.
         $this->assertStringNotContainsString('vesta/i-2015-2022', $xml);
         $this->assertStringNotContainsString('largus', $xml);
+        $this->assertStringContainsString('<loc>'.route('car-landing.model', ['suzuki', 'wagon-r']).'</loc>', $xml);
+        $this->assertStringContainsString('<loc>'.route('car-landing.model', ['suzuki', 'wagon-r-plus']).'</loc>', $xml);
+        $this->assertStringContainsString('/suzuki/wagon-r-plus/i-1997-2000</loc>', $xml);
+        $this->assertStringContainsString('/suzuki/wagon-r-plus/ii-2000-2008</loc>', $xml);
+        $this->assertStringNotContainsString('/suzuki/wagon-r/', $xml);
+    }
+
+    private function suzukiFitments(): void
+    {
+        $this->fitment('Wagon R', null, 'Прямая', '60 Ач', brand: 'Suzuki');
+        $this->fitment('Wagon R+', 'I 1997 - 2000', 'Прямая', '60 Ач', brand: 'Suzuki');
+        $this->fitment('Suzuki Wagon R+', 'II 2000 - 2008', 'Обратная', '62 Ач', brand: 'Suzuki');
     }
 
     /**
@@ -518,10 +585,10 @@ class CarLandingTest extends TestCase
         $attribute->values()->createMany(array_map(fn (string $value) => ['value' => $value], $values));
     }
 
-    private function fitment(string $model, ?string $generation, string $polarity, string $capacity, string $dims = '242x175x190', ?string $engine = null): void
+    private function fitment(string $model, ?string $generation, string $polarity, string $capacity, string $dims = '242x175x190', ?string $engine = null, string $brand = 'ВАЗ (Lada)'): void
     {
         BatteryFitment::query()->create([
-            'brand' => 'ВАЗ (Lada)',
+            'brand' => $brand,
             'model' => $model,
             'generation' => $generation,
             'engine' => $engine,

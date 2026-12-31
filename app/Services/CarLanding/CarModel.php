@@ -14,15 +14,22 @@ final readonly class CarModel
 {
     use DescribesFitments;
 
+    public const WAGON_R_PLUS_SLUG = 'wagon-r-plus';
+
+    public string $slug;
+
     /**
      * @param  Collection<int, BatteryFitment>  $fitments
      */
     public function __construct(
         public CarBrand $brand,
-        public string $slug,
+        string $slug,
         public string $name,
         public Collection $fitments,
-    ) {}
+    ) {
+        // Str::slug теряет «+». Разделяем модели и при чтении старых записей кеша.
+        $this->slug = $brand->slug === 'suzuki' && $name === 'Wagon R+' ? self::WAGON_R_PLUS_SLUG : $slug;
+    }
 
     /**
      * «Lada Granta».

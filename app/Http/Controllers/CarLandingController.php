@@ -13,10 +13,13 @@ use App\Services\CarLanding\CarLandingCatalog;
 use App\Services\CarLanding\CarModel;
 use App\Services\Catalog\StockSummary;
 use App\Services\Seo\BreadcrumbsSeo;
+use App\Services\Seo\TrackingParams;
 use Artesaos\SEOTools\Facades\SEOMeta;
 use Artesaos\SEOTools\Facades\SEOTools;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 /**
@@ -78,11 +81,22 @@ class CarLandingController extends Controller
         return $this->show($request, $catalog, $carModel);
     }
 
-    public function generation(CatalogFilterRequest $request, string $brand, string $model, string $generation, CarLandingCatalog $catalog): View
+    public function generation(CatalogFilterRequest $request, string $brand, string $model, string $generation, CarLandingCatalog $catalog): View|RedirectResponse
     {
         $carBrand = $catalog->brand($brand) ?? abort(404);
-        $carModel = $catalog->model($carBrand, $model) ?? abort(404);
+        $legacyWagonR = $brand === 'suzuki' && $model === 'wagon-r'
+            && in_array($generation, ['i-1997-2000', 'ii-2000-2008'], true);
+        $carModel = $catalog->model($carBrand, $legacyWagonR ? CarModel::WAGON_R_PLUS_SLUG : $model) ?? abort(404);
         $carGeneration = $catalog->generation($carModel, $generation) ?? abort(404);
+
+        if ($legacyWagonR) {
+            Log::debug('[FIX] Redirecting legacy Suzuki Wagon R+ generation', ['generation' => $generation, 'target' => $carGeneration->url()]);
+
+            return redirect()->to(url()->query($carGeneration->url(), [
+                ...$request->only(['sort', 'limit', 'page']),
+                ...TrackingParams::from($request),
+            ]), 301);
+        }
 
         return $this->show($request, $catalog, $carModel, $carGeneration);
     }
