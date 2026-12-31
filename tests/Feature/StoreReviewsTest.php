@@ -38,9 +38,31 @@ class StoreReviewsTest extends TestCase
         StoreReview::factory()->create(['source' => 'yandex', 'author' => 'Старый отзыв', 'reviewed_at' => '2025-01-01']);
 
         $this->get(route('home'))->assertOk()
-            ->assertSee('Все (31)')->assertSee('Яндекс Карты (30)')->assertSee('2ГИС (1)')
+            ->assertSee('class="reviews-widget__count">31</span>', false)
+            ->assertSee('Оставить отзыв')->assertSee('Выберите площадку')
+            ->assertSee('Яндекс Карты · рейтинг')->assertSee('2ГИС · рейтинг')
+            ->assertSee('4,9')->assertSee('П2')
             ->assertSee('Покупатель 2ГИС')->assertSee('https://2gis.ru/ufa/firm/70000001081035270/tab/reviews')
-            ->assertDontSee('Старый отзыв')->assertDontSee('Авито (');
+            ->assertSeeInOrder(['aria-label="Источник: 2ГИС"', 'src="'.asset('2gis-map-icon.png').'"', '<span>2ГИС</span>'], false)
+            ->assertDontSee('Старый отзыв')->assertDontSee('Авито · рейтинг');
+    }
+
+    public function test_reviews_with_equal_priority_start_with_a_photo_and_different_platforms(): void
+    {
+        StoreReview::factory()->create(['author' => 'Фотоотзыв', 'photo_paths' => ['reviews/image.jpg']]);
+        StoreReview::factory()->create(['author' => 'Дмитрий Сергеев', 'source' => 'avito']);
+        StoreReview::factory()->create(['author' => 'Второй отзыв Яндекса']);
+
+        $this->get(route('home'))->assertSeeInOrder(['Фотоотзыв', 'Дмитрий Сергеев', 'Второй отзыв Яндекса'])
+            ->assertSee('5,0')->assertSee('yandex-maps-icon.png')->assertSee('ДС');
+    }
+
+    public function test_site_reviews_do_not_offer_an_external_platform_or_rating(): void
+    {
+        StoreReview::factory()->create(['source' => 'site', 'author' => '  анна   иванова  ']);
+
+        $this->get(route('home'))->assertSee('АИ')->assertSee('Источник: Сайт')
+            ->assertDontSee('Оставить отзыв')->assertDontSee('Выберите площадку');
     }
 
     public function test_empty_reviews_are_not_replaced_with_testimonials(): void

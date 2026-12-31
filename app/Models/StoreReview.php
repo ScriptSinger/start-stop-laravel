@@ -22,6 +22,13 @@ class StoreReview extends Model
         return ['source' => StoreReviewSource::class, 'rating' => 'integer', 'reviewed_at' => 'date', 'sort_order' => 'integer', 'is_active' => 'boolean', 'photo_urls' => 'array', 'photo_paths' => 'array', 'photo_preview_paths' => 'array'];
     }
 
+    public function initials(): string
+    {
+        return str($this->author)->squish()->explode(' ')->take(2)
+            ->map(fn (string $word): string => mb_strtoupper(mb_substr($word, 0, 1)))
+            ->implode('');
+    }
+
     public function avatarDisplayUrl(): ?string
     {
         return $this->avatar_path ? Storage::disk('media')->url($this->avatar_path) : $this->avatar_url;

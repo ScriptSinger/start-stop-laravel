@@ -1,21 +1,38 @@
 @if ($storeReviews->isNotEmpty())
 <section class="reviews-widget scroll-carousel" aria-labelledby="reviews-widget-title"
-    x-data="{ ...scrollCarousel({items: {0: 1, 600: 2, 1000: 3}}), source: '' }"
-    x-effect="source; $nextTick(() => { $refs.track.scrollLeft = 0; update() })">
-    <div class="reviews-widget__heading">
-        <div>
-            <h2 id="reviews-widget-title">Отзывы о магазине</h2>
-        </div>
-        <div class="reviews-widget__controls" x-cloak>
-            <button type="button" class="reviews-widget__arrow" aria-label="Предыдущие отзывы" @click="prev()" :disabled="!canPrev"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
-            <button type="button" class="reviews-widget__arrow" aria-label="Следующие отзывы" @click="next()" :disabled="!canNext"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
-        </div>
-    </div>
+    x-data="reviewCarousel">
+    <h2 id="reviews-widget-title">Отзывы о магазине <span class="reviews-widget__count">{{ $storeReviews->count() }}</span></h2>
+    @if ($reviewPlatforms)
+        <button type="button" class="reviews-widget__write" x-cloak aria-haspopup="dialog" @click="$refs.platformDialog.showModal()">
+            <i class="fas fa-pen" aria-hidden="true"></i> Оставить отзыв
+        </button>
+        <dialog x-ref="platformDialog" class="store-dialog reviews-widget__platforms" aria-label="Выберите площадку" @click.self="$el.close()">
+            <div class="store-dialog__header">
+                <h3 class="store-dialog__title">Выберите площадку</h3>
+                <form method="dialog"><button class="store-dialog__close" aria-label="Закрыть"><i class="fas fa-times" aria-hidden="true"></i></button></form>
+            </div>
+            <div class="store-dialog__body">
+                @foreach ($reviewPlatforms as $source)
+                    <a href="{{ $source->reviewsUrl() }}" target="_blank" rel="noopener noreferrer">
+                        @include('home.review-icon', ['source' => $source])
+                        {{ $source->toString() }} <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                @endforeach
+            </div>
+        </dialog>
+    @endif
     @if (count($reviewSources) > 1)
         <div class="reviews-widget__filters" role="group" aria-label="Площадка отзывов" x-cloak>
-            <button type="button" :aria-pressed="source === ''" @click="source = ''">Все ({{ $storeReviews->count() }})</button>
+            <button type="button" :aria-pressed="source === ''" @click="selectSource('')">Все</button>
             @foreach ($reviewSources as $source)
-                <button type="button" :aria-pressed="source === '{{ $source->value }}'" @click="source = '{{ $source->value }}'">{{ $source->toString() }} ({{ $reviewCounts[$source->value] }})</button>
+                <button type="button" :aria-pressed="source === '{{ $source->value }}'" @click="selectSource('{{ $source->value }}')"
+                    @if ($source->platformRating()) title="{{ $source->toString() }} · рейтинг на 31.12.2026" @endif>
+                    @include('home.review-icon', ['source' => $source])
+                    <span @class(['reviews-widget__platform-name' => $source->reviewsUrl()])>{{ $source->toString() }}</span>
+                    @if ($source->platformRating())
+                        <span class="reviews-widget__rating"><span aria-hidden="true">★</span>{{ $source->platformRating() }}</span>
+                    @endif
+                </button>
             @endforeach
         </div>
     @endif
@@ -23,23 +40,19 @@
         @foreach ($storeReviews as $review)
             @php($reviewPhotos = $review->photoDisplayUrls())
             @php($reviewPreviews = $review->photoPreviewUrls())
-            <article class="reviews-widget__card" x-show="!source || source === '{{ $review->source->value }}'">
+            <article class="reviews-widget__card" data-source="{{ $review->source->value }}" x-show="!source || source === '{{ $review->source->value }}'">
                 <div class="reviews-widget__card-top">
                     <span class="reviews-widget__avatar" aria-hidden="true">
                         @if ($review->avatarDisplayUrl())
                             <img src="{{ $review->avatarDisplayUrl() }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-                            <i class="far fa-user" hidden></i>
+                            <span hidden>{{ $review->initials() }}</span>
                         @else
-                            <i class="far fa-user"></i>
+                            <span>{{ $review->initials() }}</span>
                         @endif
                     </span>
                     <div><strong>{{ $review->author }}</strong>@if ($review->reviewed_at)<span class="reviews-widget__demo">{{ $review->reviewed_at->format('d.m.Y') }}</span>@endif</div>
                     <span class="reviews-widget__source" aria-label="Источник: {{ $review->source->toString() }}">
-                        @if ($review->source === \App\Enums\StoreReviewSource::Avito)
-                            <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="10.595" cy="5.225" fill="#965eeb" r="3.325"/><circle cx="22.245" cy="7.235" fill="#00aaff" r="7.235"/><circle cx="8.9" cy="18.6" fill="#04e061" r="8.9"/><circle cx="24.325" cy="21.005" fill="#ff4053" r="5.375"/></svg>
-                        @elseif ($review->source === \App\Enums\StoreReviewSource::Yandex)
-                            <span class="reviews-widget__yandex-icon" aria-hidden="true">Я</span>
-                        @endif
+                        @include('home.review-icon', ['source' => $review->source])
                         <span>{{ $review->source->toString() }}</span>
                     </span>
                 </div>
@@ -85,10 +98,12 @@
             </article>
         @endforeach
     </div>
-    @foreach ($reviewSources as $source)
-        @if ($source->reviewsUrl())
-            <a class="reviews-widget__link" x-show="!source || source === '{{ $source->value }}'" href="{{ $source->reviewsUrl() }}" target="_blank" rel="noopener noreferrer">{{ $source->toString() }} <span aria-hidden="true">↗</span></a>
-        @endif
-    @endforeach
+    <div class="reviews-widget__controls" x-cloak>
+        <span aria-live="polite" x-text="range"></span>
+        <div class="reviews-widget__arrows">
+            <button type="button" class="reviews-widget__arrow" aria-label="Предыдущие отзывы" @click="prev()" :disabled="!canPrev"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" class="reviews-widget__arrow" aria-label="Следующие отзывы" @click="next()" :disabled="!canNext"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+        </div>
+    </div>
 </section>
 @endif

@@ -31,42 +31,52 @@
 /* «Обратный звонок»: баннер без серой подложки модуля — рамка вокруг него лишняя. */
 .blocktxt {background: rgb(0, 0, 0, 0.7); padding: 20px; border-radius: 25px; color: #fff !important}
 
-/* Демо карусели отзывов. */
-.reviews-widget {margin: 44px 0 60px}
-.reviews-widget__heading {display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 20px}
-.reviews-widget__heading h2 {margin: 0 0 6px; font-size: 24px; font-weight: 700}
-.reviews-widget__notice {margin: 0; color: #666; line-height: 1.5}
-.reviews-widget__controls {display: flex; align-items: center; gap: 8px; flex-shrink: 0}
-.reviews-widget__filters {display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px}
-.reviews-widget__filters button {padding: 8px 14px; min-height: 40px; border-radius: 20px; border: 1px solid #ddd; background: #fff; color: #333; font-size: 14px; cursor: pointer}
-.reviews-widget__filters button:hover {border-color: #bd2b00}
-.reviews-widget__filters button[aria-pressed=true] {border-color: #bd2b00; background: #bd2b00; color: white}
-.reviews-widget__filters button:focus-visible {outline: var(--store-focus-ring); outline-offset: 3px}
-.reviews-widget__link {margin-right: 20px}
+/* Отзывы о магазине */
+.reviews-widget {margin: 44px 0 60px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px 12px}
+.reviews-widget h2 {display: flex; align-items: center; gap: 12px; margin: 0; font-size: 29px; font-weight: 700; letter-spacing: -.025em}
+.reviews-widget__count {font-size: 16px; font-weight: 400; color: #606570; background: #f2f3f5; border-radius: 20px; padding: 4px 11px}
+.reviews-widget__write {display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 10px; padding: 13px 20px; background: #d51920; color: white; font-size: 14px; font-weight: 700; cursor: pointer}
+.reviews-widget__write:hover {background: #b00f15}
+.reviews-widget__platforms {--dialog-width: 410px; border-radius: 16px}
+.reviews-widget__platforms a {display: flex; align-items: center; gap: 12px; border: 1px solid #e1e3e7; border-radius: 12px; padding: 12px; font-weight: 700; color: #222}
+.reviews-widget__platforms a + a {margin-top: 10px}
+.reviews-widget__platforms a i {margin-left: auto}
+.reviews-widget__controls, .reviews-widget__filters, .reviews-widget__track {grid-column: 1 / -1}
+.reviews-widget__controls {display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #626973}
+.reviews-widget__arrows {display: flex; gap: 12px}
+.reviews-widget__filters {display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none}
+.reviews-widget__filters button {display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; min-height: 46px; border-radius: 12px; border: 1px solid #e1e3e7; background: #fff; color: #222; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer}
+.reviews-widget__filters button:hover, .reviews-widget__platforms a:hover {border-color: #d51920}
+.reviews-widget__filters button[aria-pressed=true] {border-color: #d51920; background: #fff4f4; color: #bf1119}
+.reviews-widget__rating {display: flex; align-items: center; gap: 4px; padding-left: 9px; border-left: 1px solid #ddd; color: #25282e}
+.reviews-widget__rating span {color: #ffa600; font-size: 18px; line-height: 1}
+.reviews-widget__filters button:focus-visible {outline: var(--store-focus-ring); outline-offset: -3px}
 .reviews-widget__card-top > div {min-width: 0; overflow-wrap: anywhere}
 .reviews-widget__arrow {display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #ddd; border-radius: 50%; background: #fff; color: #333; cursor: pointer}
 .reviews-widget__arrow:hover:not(:disabled) {border-color: #bd2b00; color: #bd2b00}
 .reviews-widget__arrow:disabled {opacity: .4; cursor: default}
-.reviews-widget__arrow:focus-visible, .reviews-widget__track:focus-visible, .reviews-widget__link:focus-visible, .reviews-widget__expand:focus-visible {outline: 2px solid #bd2b00; outline-offset: 3px}
-.reviews-widget__track {align-items: flex-start}
-.reviews-widget__card {display: flex; flex-direction: column; min-height: 310px; padding: 22px; border: 1px solid #e8e8e8; border-radius: 8px; background: #fff; font-size: 14px}
+.reviews-widget__arrow:focus-visible, .reviews-widget__track:focus-visible, .reviews-widget__write:focus-visible, .reviews-widget__expand:focus-visible {outline: 2px solid #bd2b00; outline-offset: 3px}
+.reviews-widget__track {align-items: stretch}
+.reviews-widget__card {display: flex; flex-direction: column; padding: 22px; border: 1px solid #e1e3e6; border-radius: 16px; background: #fff; font-size: 15px}
 .reviews-widget__card-top {display: flex; align-items: center; gap: 12px}
-.reviews-widget__avatar {display: flex; align-items: center; justify-content: center; flex: 0 0 40px; width: 40px; height: 40px; overflow: hidden; border: 1px solid #dedede; border-radius: 50%; background: #f4f4f4; color: #555}
+.reviews-widget__avatar {display: flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; overflow: hidden; border-radius: 50%; background: #fff1dc; color: #844c10; font-weight: 700}
+[data-source="2gis"] .reviews-widget__avatar {background: #e6f4ea; color: #247450}
+[data-source="avito"] .reviews-widget__avatar {background: #e8effe; color: #3159a4}
 .reviews-widget__avatar img {width: 100%; height: 100%; object-fit: cover; border-radius: 50%}
 .reviews-widget__avatar [hidden] {display: none !important}
 .reviews-widget__demo {display: block; color: #666; font-size: 13px}
 .reviews-widget__source {display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: #555; font-size: 13px; white-space: nowrap}
-.reviews-widget__source svg, .reviews-widget__yandex-icon {width: 24px; height: 24px; flex: 0 0 24px}
-.reviews-widget__yandex-icon {display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; background: #ed1f24; color: #fff; font-size: 16px; font-weight: 700; line-height: 1}
-.reviews-widget__stars {margin: 16px 0 10px; color: #d89a00; font-size: 19px; letter-spacing: 2px}
-.reviews-widget__card p {margin: 0; line-height: 1.6}
+.reviews-widget__source svg, .reviews-widget__source img {width: 23px; height: 23px; flex: none}
+.reviews-widget__stars {margin: 12px 0 8px; color: #ffa600; font-size: 20px; letter-spacing: 1px}
+.reviews-widget__card p {margin: 0; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line}
 .reviews-widget__content {display: flex; flex: 1; flex-direction: column; align-items: flex-start}
-.reviews-widget__card .reviews-widget__preview {display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden}
-.reviews-widget__expand {margin-top: auto; padding: 8px 0 0; border: 0; background: none; color: #bd2b00; font-weight: 600; cursor: pointer}
+.reviews-widget__card .reviews-widget__preview {display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden}
+.reviews-widget__content:has(.reviews-widget__photos) .reviews-widget__preview {-webkit-line-clamp: 3}
+.reviews-widget__expand {margin-top: auto; font-size: 13px; padding: 10px 0 0; border: 0; background: none; color: #bd2b00; font-weight: 600; cursor: pointer}
 .reviews-widget__expand:hover {text-decoration: underline}
 .reviews-widget__photos {display: flex; gap: 8px; margin-top: 12px}
 .reviews-widget__photo-button {padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: #f4f4f4; cursor: pointer}
-.reviews-widget__photo-button img {display: block; width: 64px; height: 64px; object-fit: cover}
+.reviews-widget__photo-button img {display: block; width: 52px; height: 48px; object-fit: cover}
 .reviews-widget__photo-button:focus-visible, .reviews-widget__gallery-controls button:focus-visible {outline: 2px solid #bd2b00; outline-offset: 3px}
 .reviews-widget__gallery {margin-top: 16px; padding: 12px; border-radius: 8px; background: #f6f6f6}
 .reviews-widget__gallery > img {display: block; max-width: 100%; max-height: 55vh; margin: auto; object-fit: contain}
@@ -77,16 +87,22 @@
 .reviews-widget__dialog .store-dialog__body {padding: 24px; line-height: 1.6; overflow-wrap: anywhere}
 .reviews-widget__dialog-source {margin: 4px 0 0; color: #777; font-size: 13px}
 .reviews-widget__dialog .reviews-widget__stars {margin: 12px 0}
-.reviews-widget__link {display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; color: #bd2b00; font-weight: 600}
-.reviews-widget__link:hover {color: #9c2300; text-decoration: underline}
-@media (max-width: 575px) {
-    .reviews-widget {margin: 36px 0 48px}
-    .reviews-widget__heading h2 {font-size: 21px}
-    .reviews-widget__filters {display: grid; grid-template-columns: repeat(2, 1fr)}
-    .reviews-widget__filters button {padding-inline: 5px}
-    .reviews-widget__card {min-height: 290px; padding: 18px}
-    .reviews-widget__track > * {flex-basis: 86%}
+@media (max-width: 1049px) {
     .reviews-widget__source {font-size: 12px}
+    .reviews-widget__card {padding: 17px; font-size: 14px}
+}
+@media (max-width: 740px) {
+    .reviews-widget {margin: 36px 0 48px; row-gap: 16px}
+    .reviews-widget h2 {grid-column: 1 / -1; gap: 8px; font-size: 22px}
+    .reviews-widget__count {font-size: 14px; padding: 3px 8px}
+    .reviews-widget__filters {gap: 7px}
+    .reviews-widget__filters button {flex: 1 0 auto; padding: 7px; min-height: 42px; gap: 4px; font-size: 13px}
+    .reviews-widget__filters :is(svg,img) {width: 22px; height: 22px}
+    .reviews-widget__filters .reviews-widget__platform-name {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+    .reviews-widget__rating {gap: 2px; padding: 0; border: 0}
+    .reviews-widget__write {grid-column: 1 / -1; order: 1}
+    .reviews-widget__avatar {flex-basis: 40px; width: 40px; height: 40px}
+    .reviews-widget__source {font-size: 11px}
     .reviews-widget__dialog {width: calc(100% - 24px); max-height: calc(100dvh - 24px)}
     .reviews-widget__dialog .store-dialog__body {padding: 20px}
 }

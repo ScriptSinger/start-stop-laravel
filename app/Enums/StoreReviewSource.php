@@ -21,6 +21,16 @@ enum StoreReviewSource: string
         };
     }
 
+    /** Рейтинг из виджета MyReviews магазина, без пересчёта по опубликованным карточкам. */
+    public function platformRating(): ?string
+    {
+        return match ($this) {
+            self::Yandex, self::TwoGis => '4,9',
+            self::Avito => '5,0',
+            default => null,
+        };
+    }
+
     public function reviewsUrl(): ?string
     {
         return match ($this) {

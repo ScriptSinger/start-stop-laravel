@@ -12,12 +12,18 @@ class StoreReviewComposer
     {
         $published = StoreReview::query()->active()->ordered()->groupLimit(30, 'source');
         $reviews = StoreReview::query()->fromSub($published, 'store_reviews')->ordered()->get();
-        $counts = $reviews->countBy(fn (StoreReview $review) => $review->source->value);
+        $bySource = $reviews->groupBy(fn (StoreReview $review) => $review->source->value);
+        $sources = array_filter(StoreReviewSource::cases(), fn (StoreReviewSource $source): bool => $bySource->has($source->value));
+
+        // При одинаковом приоритете начинаем с разных площадок и отзыва с фото.
+        $first = $reviews->where('sort_order', $reviews->first()?->sort_order);
+        $featured = $first->sortByDesc(fn (StoreReview $review): bool => $review->photoDisplayUrls() !== [])
+            ->unique(fn (StoreReview $review) => $review->source->value);
 
         $view->with([
-            'storeReviews' => $reviews,
-            'reviewCounts' => $counts,
-            'reviewSources' => array_filter(StoreReviewSource::cases(), fn ($source) => $counts->has($source->value)),
+            'storeReviews' => $featured->concat($reviews->except($featured->modelKeys())),
+            'reviewSources' => $sources,
+            'reviewPlatforms' => array_filter($sources, fn (StoreReviewSource $source): bool => $source->reviewsUrl() !== null),
         ]);
     }
 }
