@@ -49,6 +49,7 @@ class StoreReviewsTest extends TestCase
 
     public function test_reviews_with_equal_priority_start_with_a_photo_and_different_platforms(): void
     {
+        Storage::fake('media');
         StoreReview::factory()->create(['author' => 'Фотоотзыв', 'photo_paths' => ['reviews/image.jpg']]);
         StoreReview::factory()->create(['author' => 'Дмитрий Сергеев', 'source' => 'avito']);
         StoreReview::factory()->create(['author' => 'Второй отзыв Яндекса']);

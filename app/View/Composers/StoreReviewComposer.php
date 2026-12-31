@@ -17,7 +17,7 @@ class StoreReviewComposer
 
         // При одинаковом приоритете начинаем с разных площадок и отзыва с фото.
         $first = $reviews->where('sort_order', $reviews->first()?->sort_order);
-        $featured = $first->sortByDesc(fn (StoreReview $review): bool => $review->photoDisplayUrls() !== [])
+        $featured = $first->sortByDesc(fn (StoreReview $review): bool => ! empty($review->photo_paths) || ! empty($review->photo_urls))
             ->unique(fn (StoreReview $review) => $review->source->value);
 
         $view->with([
