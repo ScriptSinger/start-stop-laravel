@@ -37,7 +37,13 @@
 .reviews-widget__heading h2 {margin: 0 0 6px; font-size: 24px; font-weight: 700}
 .reviews-widget__notice {margin: 0; color: #666; line-height: 1.5}
 .reviews-widget__controls {display: flex; align-items: center; gap: 8px; flex-shrink: 0}
-.reviews-widget__position {min-width: 44px; color: #555; font-size: 14px; text-align: center; white-space: nowrap}
+.reviews-widget__filters {display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px}
+.reviews-widget__filters button {padding: 8px 14px; min-height: 40px; border-radius: 20px; border: 1px solid #ddd; background: #fff; color: #333; font-size: 14px; cursor: pointer}
+.reviews-widget__filters button:hover {border-color: #bd2b00}
+.reviews-widget__filters button[aria-pressed=true] {border-color: #bd2b00; background: #bd2b00; color: white}
+.reviews-widget__filters button:focus-visible {outline: var(--store-focus-ring); outline-offset: 3px}
+.reviews-widget__link {margin-right: 20px}
+.reviews-widget__card-top > div {min-width: 0; overflow-wrap: anywhere}
 .reviews-widget__arrow {display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #ddd; border-radius: 50%; background: #fff; color: #333; cursor: pointer}
 .reviews-widget__arrow:hover:not(:disabled) {border-color: #bd2b00; color: #bd2b00}
 .reviews-widget__arrow:disabled {opacity: .4; cursor: default}
@@ -76,6 +82,8 @@
 @media (max-width: 575px) {
     .reviews-widget {margin: 36px 0 48px}
     .reviews-widget__heading h2 {font-size: 21px}
+    .reviews-widget__filters {display: grid; grid-template-columns: repeat(2, 1fr)}
+    .reviews-widget__filters button {padding-inline: 5px}
     .reviews-widget__card {min-height: 290px; padding: 18px}
     .reviews-widget__track > * {flex-basis: 86%}
     .reviews-widget__source {font-size: 12px}

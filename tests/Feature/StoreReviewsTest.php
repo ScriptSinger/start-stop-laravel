@@ -30,6 +30,19 @@ class StoreReviewsTest extends TestCase
         }
     }
 
+    public function test_each_platform_keeps_its_own_thirty_published_reviews(): void
+    {
+        StoreReview::factory()->create(['source' => '2gis', 'author' => 'Покупатель 2ГИС']);
+        StoreReview::factory()->create(['source' => 'avito', 'is_active' => false]);
+        StoreReview::factory()->count(30)->create(['source' => 'yandex', 'reviewed_at' => '2025-01-02']);
+        StoreReview::factory()->create(['source' => 'yandex', 'author' => 'Старый отзыв', 'reviewed_at' => '2025-01-01']);
+
+        $this->get(route('home'))->assertOk()
+            ->assertSee('Все (31)')->assertSee('Яндекс Карты (30)')->assertSee('2ГИС (1)')
+            ->assertSee('Покупатель 2ГИС')->assertSee('https://2gis.ru/ufa/firm/70000001081035270/tab/reviews')
+            ->assertDontSee('Старый отзыв')->assertDontSee('Авито (');
+    }
+
     public function test_empty_reviews_are_not_replaced_with_testimonials(): void
     {
         $this->get(route('home'))->assertDontSee('Отзывы о магазине')->assertDontSee('Имя автора 1');
@@ -66,8 +79,9 @@ class StoreReviewsTest extends TestCase
         $this->actingAsAdmin();
         $this->get(self::RESOURCE.'/store-review-index-page')->assertOk();
         $this->get(self::RESOURCE.'/store-review-form-page')->assertOk()->assertSee('Текст отзыва')->assertSee('Яндекс Карты');
-        $this->post(self::RESOURCE.'/crud', $this->payload())->assertRedirect()->assertSessionHasNoErrors();
+        $this->post(self::RESOURCE.'/crud', $this->payload(['source' => '2gis']))->assertRedirect()->assertSessionHasNoErrors();
         $review = StoreReview::query()->sole();
+        $this->assertSame('2gis', $review->source->value);
         $this->get(route('home'))->assertSee('Отзыв покупателя');
         $this->put(self::RESOURCE.'/crud/'.$review->id, $this->payload(['body' => 'Изменённый текст', 'is_active' => 0]))
             ->assertRedirect()->assertSessionHasNoErrors();

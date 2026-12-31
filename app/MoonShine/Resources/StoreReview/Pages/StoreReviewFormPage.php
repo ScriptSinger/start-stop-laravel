@@ -32,7 +32,7 @@ class StoreReviewFormPage extends FormPage
             ReviewPhoto::make('Фотографии к отзыву', 'photo_paths')->multiple()->nullable(),
             Date::make('Дата отзыва', 'reviewed_at')->nullable(),
             Number::make('Порядок', 'sort_order')->min(0)->default(0)->required()
-                ->hint('Сначала выводятся отзывы с меньшим числом. На сайте показываются первые 30 опубликованных отзывов.'),
+                ->hint('На сайте показываются первые 30 опубликованных отзывов с каждой площадки. Сначала идут отзывы с меньшим порядком, затем более свежие.'),
             Switcher::make('Показывать на сайте', 'is_active')->default(false),
         ])];
     }

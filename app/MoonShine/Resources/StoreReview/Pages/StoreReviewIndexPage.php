@@ -15,6 +15,13 @@ use MoonShine\UI\Fields\Text;
 /** @extends IndexPage<StoreReviewResource> */
 class StoreReviewIndexPage extends IndexPage
 {
+    protected function filters(): iterable
+    {
+        return [
+            Enum::make('Источник', 'source')->attach(StoreReviewSource::class)->nullable(),
+        ];
+    }
+
     protected function fields(): iterable
     {
         return [

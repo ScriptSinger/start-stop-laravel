@@ -55,6 +55,6 @@ class StoreReview extends Model
     #[Scope]
     protected function ordered(Builder $query): void
     {
-        $query->orderBy('sort_order')->orderByDesc('id');
+        $query->orderBy('sort_order')->orderByDesc('reviewed_at')->orderByDesc('id');
     }
 }

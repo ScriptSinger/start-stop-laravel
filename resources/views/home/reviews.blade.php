@@ -1,20 +1,29 @@
 @if ($storeReviews->isNotEmpty())
-<section class="reviews-widget scroll-carousel" aria-labelledby="reviews-widget-title" x-data="scrollCarousel({items: {0: 1, 600: 2, 1000: 3}})">
+<section class="reviews-widget scroll-carousel" aria-labelledby="reviews-widget-title"
+    x-data="{ ...scrollCarousel({items: {0: 1, 600: 2, 1000: 3}}), source: '' }"
+    x-effect="source; $nextTick(() => { $refs.track.scrollLeft = 0; update() })">
     <div class="reviews-widget__heading">
         <div>
             <h2 id="reviews-widget-title">Отзывы о магазине</h2>
         </div>
         <div class="reviews-widget__controls" x-cloak>
-            <span class="reviews-widget__position">Показано: {{ $storeReviews->count() }}</span>
             <button type="button" class="reviews-widget__arrow" aria-label="Предыдущие отзывы" @click="prev()" :disabled="!canPrev"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
             <button type="button" class="reviews-widget__arrow" aria-label="Следующие отзывы" @click="next()" :disabled="!canNext"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
         </div>
     </div>
+    @if (count($reviewSources) > 1)
+        <div class="reviews-widget__filters" role="group" aria-label="Площадка отзывов" x-cloak>
+            <button type="button" :aria-pressed="source === ''" @click="source = ''">Все ({{ $storeReviews->count() }})</button>
+            @foreach ($reviewSources as $source)
+                <button type="button" :aria-pressed="source === '{{ $source->value }}'" @click="source = '{{ $source->value }}'">{{ $source->toString() }} ({{ $reviewCounts[$source->value] }})</button>
+            @endforeach
+        </div>
+    @endif
     <div class="scroll-carousel__track reviews-widget__track" x-ref="track" tabindex="0" aria-label="Отзывы покупателей, прокручиваемый список">
         @foreach ($storeReviews as $review)
             @php($reviewPhotos = $review->photoDisplayUrls())
             @php($reviewPreviews = $review->photoPreviewUrls())
-            <article class="reviews-widget__card">
+            <article class="reviews-widget__card" x-show="!source || source === '{{ $review->source->value }}'">
                 <div class="reviews-widget__card-top">
                     <span class="reviews-widget__avatar" aria-hidden="true">
                         @if ($review->avatarDisplayUrl())
@@ -76,6 +85,10 @@
             </article>
         @endforeach
     </div>
-    <a class="reviews-widget__link" href="https://yandex.ru/maps/org/start_stop/164124425812/reviews/" target="_blank" rel="noopener noreferrer">Читать отзывы на Яндекс Картах <span aria-hidden="true">→</span></a>
+    @foreach ($reviewSources as $source)
+        @if ($source->reviewsUrl())
+            <a class="reviews-widget__link" x-show="!source || source === '{{ $source->value }}'" href="{{ $source->reviewsUrl() }}" target="_blank" rel="noopener noreferrer">{{ $source->toString() }} <span aria-hidden="true">↗</span></a>
+        @endif
+    @endforeach
 </section>
 @endif
