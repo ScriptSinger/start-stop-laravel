@@ -15,6 +15,80 @@ function loadScript(src, parent = document.body) {
         parent.appendChild(script);
     });
 }
+
+/** На странице регистрации проверяем посетителя только при отправке формы. */
+export function initRegistrationCaptcha() {
+    const container = document.querySelector('[data-registration-captcha]');
+    if (!container) return;
+
+    const form = document.querySelector('.account-register__form');
+    const button = form.querySelector('button[type="submit"]');
+    const error = form.querySelector('[data-captcha-error]');
+    const tokenField = form.elements['smart-token'];
+    let widget;
+    let timer;
+
+    const unlock = () => {
+        clearTimeout(timer);
+        button.disabled = false;
+    };
+
+    const fail = () => {
+        unlock();
+        error.hidden = false;
+        error.textContent = 'Не удалось выполнить проверку. Обновите страницу и попробуйте ещё раз.';
+    };
+
+    window.onRegistrationCaptchaReady = () => {
+        const captcha = window.smartCaptcha;
+        widget = captcha.render(container, {
+            sitekey: container.dataset.registrationCaptcha,
+            invisible: true,
+            hl: 'ru',
+            callback(token) {
+                if (tokenField.value) return;
+                clearTimeout(timer);
+                if (!token) return fail();
+                if (!form.reportValidity()) {
+                    unlock();
+                    captcha.reset(widget);
+                    return;
+                }
+                button.disabled = true;
+                tokenField.value = token;
+                form.submit();
+            },
+        });
+        captcha.subscribe(widget, 'challenge-visible', () => clearTimeout(timer));
+        captcha.subscribe(widget, 'challenge-hidden', () => {
+            if (!tokenField.value) unlock();
+        });
+        captcha.subscribe(widget, 'network-error', fail);
+        captcha.subscribe(widget, 'javascript-error', fail);
+        if (button.disabled) captcha.execute(widget);
+    };
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (button.disabled || tokenField.value) return;
+
+        error.hidden = true;
+        button.disabled = true;
+        timer = setTimeout(fail, 15000);
+        if (widget !== undefined) window.smartCaptcha.execute(widget);
+    });
+
+    window.addEventListener('pageshow', (event) => {
+        if (!event.persisted) return;
+        tokenField.value = '';
+        unlock();
+        if (widget !== undefined) window.smartCaptcha.reset(widget);
+    });
+
+    loadScript('https://smartcaptcha.cloud.yandex.ru/captcha.js?render=onload&onload=onRegistrationCaptchaReady')
+        .catch(fail);
+}
+
 /** Отзывы MyReviews: <iframe data-reviews-widget data-script data-uuid data-name>. */
 export function initReviewsWidget() {
     const frame = document.querySelector('[data-reviews-widget]');

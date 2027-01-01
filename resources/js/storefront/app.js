@@ -10,7 +10,7 @@ import { initUniModules } from './theme/modules';
 import { initUniHref, scrollBreadcrumbs } from './theme/links';
 import { touchSupport } from './theme/settings';
 import { initShare } from './share';
-import { initMetrika, initReviewsWidget, initYandexMaps, reachGoal, trackPlacedOrder } from './embeds';
+import { initMetrika, initRegistrationCaptcha, initReviewsWidget, initYandexMaps, reachGoal, trackPlacedOrder } from './embeds';
 import initStoreHours from './components/store-hours';
 
 import alerts from './stores/alerts';
@@ -148,6 +148,7 @@ initUniModules();
 initUniHref();
 initShare();
 initReviewsWidget();
+initRegistrationCaptcha();
 initYandexMaps();
 initMetrika();
 trackPlacedOrder();

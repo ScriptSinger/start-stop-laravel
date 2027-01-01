@@ -47,10 +47,18 @@
                             </div>
                             <div class="form-group">
                                 <div class="col-sm-9 col-sm-offset-3">
+                                    @if (filled(config('services.smartcaptcha.site_key')))
+                                        <input type="hidden" name="smart-token" />
+                                        <noscript>Для проверки при регистрации включите JavaScript.</noscript>
+                                    @endif
+                                    <div class="help-block text-danger" role="alert" data-captcha-error @if (! $errors->has('smart-token')) hidden @endif>{{ $errors->first('smart-token') }}</div>
                                     <button type="submit" class="btn btn-lg btn-primary">Продолжить</button>
                                 </div>
                             </div>
                         </form>
+                        @if (filled(config('services.smartcaptcha.site_key')))
+                            <div data-registration-captcha="{{ config('services.smartcaptcha.site_key') }}"></div>
+                        @endif
                         @include('auth.partials.social-login', ['registration' => true])
                     </div>
                 </div>

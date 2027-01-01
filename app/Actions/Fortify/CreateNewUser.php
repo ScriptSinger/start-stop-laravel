@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Models\Customer;
 use App\Rules\PhoneNumber;
+use App\Services\RegistrationCaptcha;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -15,6 +16,8 @@ use Laravel\Fortify\Contracts\CreatesNewUsers;
 class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules;
+
+    public function __construct(private readonly RegistrationCaptcha $captcha) {}
 
     /**
      * @param  array<string, string>  $input
@@ -39,6 +42,8 @@ class CreateNewUser implements CreatesNewUsers
             'agree.accepted' => 'Подтвердите согласие с политикой безопасности.',
             ...$this->passwordMessages(),
         ])->validate();
+
+        $this->captcha->verify($input['smart-token'] ?? null);
 
         return Customer::create([
             'name' => $input['name'],

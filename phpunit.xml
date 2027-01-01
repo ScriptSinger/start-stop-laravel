@@ -18,6 +18,8 @@
         </include>
     </source>
     <php>
+        <env name="YANDEX_SMARTCAPTCHA_SITE_KEY" value="" force="true"/>
+        <env name="YANDEX_SMARTCAPTCHA_SECRET_KEY" value="" force="true"/>
         <env name="APP_ENV" value="testing"/>
         <!-- Только для тестов: CI собирается без .env с ключом. -->
         <env name="APP_KEY" value="base64:YNj/h7UNY+apD1TRU+IBZfHrS0doWMf4D6KBuocs5n8="/>

@@ -27,6 +27,11 @@ return [
         'key' => env('YANDEX_MAPS_API_KEY'),
     ],
 
+    'smartcaptcha' => [
+        'site_key' => env('YANDEX_SMARTCAPTCHA_SITE_KEY'),
+        'secret_key' => env('YANDEX_SMARTCAPTCHA_SECRET_KEY'),
+    ],
+
     // Подсказки адреса при оформлении заказа (см. AddressSuggestions). Без ключа поле
     // адреса остаётся обычным. Подсказки только по Уфе (kladr_id города): доставка у нас по городу.
     'dadata' => [
