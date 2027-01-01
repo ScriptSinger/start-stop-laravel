@@ -14,8 +14,6 @@ return [
     'opening_hours' => [
         ['days' => 'Ежедневно', 'schema_days' => 'Mo-Su', 'from' => '10:00', 'to' => '20:00'],
     ],
-    // Исключения по датам Уфы: 'YYYY-MM-DD' => null (закрыто) или ['from' => '10:00', 'to' => '18:00'].
-    'opening_hours_exceptions' => [],
     'email' => 'mail@start-stop.su',
     'mobile_category_labels' => [
         'avtokhimiya-i-tekhnicheskie-zhidkosti' => 'Автохимия и жидкости',

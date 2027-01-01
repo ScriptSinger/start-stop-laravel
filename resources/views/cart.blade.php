@@ -103,7 +103,7 @@
                                                 </li>
                                                 <li class="pickup-facts__item">
                                                     <i class="far fa-clock fa-fw pickup-facts__icon" aria-hidden="true"></i>
-                                                    <div><div class="pickup-facts__title">Время работы</div>@foreach (config('shop.opening_hours') as $hours){{ $hours['days'] }}, {{ $hours['from'] }}–{{ $hours['to'] }}@if (! $loop->last)<br>@endif @endforeach</div>
+                                                    <div><div class="pickup-facts__title">Время работы</div>@include('partials.store-hours', ['exceptionsOnly' => true])</div>
                                                 </li>
                                                 <li class="pickup-facts__item">
                                                     <i class="fas fa-box-open fa-fw pickup-facts__icon" aria-hidden="true"></i>

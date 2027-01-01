@@ -213,3 +213,89 @@
     color: #eab308;
     flex-shrink: 0;
 }
+
+.store-calendar {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+    gap: 24px;
+}
+
+.store-calendar__heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.store-calendar__heading strong {
+    flex: 1;
+    text-align: center;
+    text-transform: capitalize;
+}
+
+.store-calendar__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    text-align: center;
+}
+
+.store-calendar__grid button {
+    display: grid;
+    align-content: center;
+    min-height: 60px;
+    border: 1px solid #9487b44d;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.store-calendar__grid button[aria-current] {
+    font-weight: 800;
+    text-decoration: underline;
+}
+
+.store-calendar__grid .is-closed {
+    background: #e443431a;
+    border-color: #e4434380;
+}
+
+.store-calendar__grid .is-custom {
+    background: #22b58524;
+    border-color: #22b58580;
+}
+
+.store-calendar__grid button:hover,
+.store-calendar__grid button[aria-pressed=true] {
+    outline: 2px solid #8556fa;
+    outline-offset: -2px;
+}
+
+.store-calendar__grid small {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.store-calendar__editor,
+.store-calendar__editor label {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.store-calendar__pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+@media (max-width: 1200px) {
+    .store-calendar {grid-template-columns: minmax(0, 1fr)}
+}
+
+@media (max-width: 640px) {
+    .store-calendar__grid small {font-size: 0}
+    .store-calendar__grid small::before {content: '•'; font-size: 14px}
+    .store-calendar__heading {flex-wrap: wrap}
+    .store-calendar__pair {grid-template-columns: 1fr}
+}

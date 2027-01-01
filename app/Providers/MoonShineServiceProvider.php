@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\MoonShine\Pages\CarBrandVisibility;
 use App\MoonShine\Pages\OneCImport;
+use App\MoonShine\Pages\StoreCalendar;
 use App\MoonShine\Pages\SupplierImport;
 use App\MoonShine\Resources\AccessLog\AccessLogResource;
 use App\MoonShine\Resources\Attribute\AttributeResource;
@@ -83,6 +84,7 @@ class MoonShineServiceProvider extends ServiceProvider
                 ...$core->getConfig()->getPages(),
                 OneCImport::class,
                 CarBrandVisibility::class,
+                StoreCalendar::class,
                 SupplierImport::class,
             ]);
     }

@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\MoonShine\Pages\CarBrandVisibility;
 use App\MoonShine\Pages\Dashboard;
 use App\MoonShine\Pages\OneCImport;
+use App\MoonShine\Pages\StoreCalendar;
 use App\MoonShine\Pages\SupplierImport;
 use App\MoonShine\Resources\AccessLog\AccessLogResource;
 use App\MoonShine\Resources\Attribute\AttributeResource;
@@ -110,6 +111,7 @@ final class MoonShineLayout extends AppLayout
                 MenuItem::make(BannerResource::class, 'Баннеры')->icon('photo'),
                 MenuItem::make(DeliveryZoneResource::class, 'Зоны доставки')->icon('truck'),
                 MenuItem::make(ServiceOfferResource::class, 'Услуги')->icon('wrench-screwdriver'),
+                MenuItem::make(StoreCalendar::class, 'Календарь работы')->icon('clock'),
                 MenuItem::make(StoreReviewResource::class, 'Отзывы о магазине')->icon('star'),
                 MenuItem::make(ServicePriceResource::class, 'Цены на обслуживание')->icon('banknotes'),
             ])->icon('globe-alt'),

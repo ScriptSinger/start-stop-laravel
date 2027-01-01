@@ -9,6 +9,7 @@ use App\Http\Resources\CatalogProductResource;
 use App\Models\DeliveryZone;
 use App\Models\Product;
 use App\Models\ServiceOffer;
+use App\Services\StoreHours;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -60,14 +61,14 @@ final class CatalogController extends Controller
             ->withCardData()->with(['manufacturer', 'supplier'])->findOrFail($id));
     }
 
-    public function services(): JsonResponse
+    public function services(StoreHours $hours): JsonResponse
     {
         $installation = ServiceOffer::query()->active()->where('slug', 'installation')->first();
 
         return response()->json(['data' => [
             'address' => config('shop.address'),
             'hours' => config('shop.opening_hours'),
-            'exceptions' => config('shop.opening_hours_exceptions'),
+            'exceptions' => $hours->upcoming(),
             'delivery_zones' => DeliveryZone::query()->active()->ordered()->get(['name', 'price']),
             'currency' => 'RUB',
             'installation' => $installation ? [

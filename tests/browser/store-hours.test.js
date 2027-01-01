@@ -42,8 +42,9 @@ test('dated closure and shorter hours override regular hours', (context) => {
     const originalWindow = globalThis.window;
     let instant = '2026-12-04T07:00:00Z';
     const element = {
-        dataset: {open: '10:00', close: '20:00', exceptions: JSON.stringify({
+        dataset: {open: '10:00', close: '20:00', hideClosed: 'true', exceptions: JSON.stringify({
             '2026-12-04': null,
+            '2027-01-01': null, '2027-01-02': null, '2027-01-03': null,
             '2026-12-05': {from: '12:00', to: '16:00'},
         })},
         hidden: true,
@@ -62,11 +63,18 @@ test('dated closure and shorter hours override regular hours', (context) => {
     });
 
     initStoreHours();
-    assert.equal(element.textContent, 'Сегодня закрыто');
+    assert.equal(element.textContent, 'Сегодня закрыто. Откроемся 5 декабря в 12:00');
     instant = '2026-12-05T07:00:00Z';
     update();
     assert.equal(element.textContent, 'Открыто сейчас · сегодня 12:00–16:00');
     instant = '2026-12-05T11:00:00Z';
     update();
     assert.equal(element.textContent, 'Закрыто сейчас · сегодня 12:00–16:00');
+    instant = '2027-01-01T07:00:00Z';
+    update();
+    assert.equal(element.textContent, 'Сегодня закрыто. Откроемся 4 января в 10:00');
+    assert.equal(element.hidden, false);
+    instant = '2027-01-04T05:00:00Z';
+    update();
+    assert.equal(element.textContent, 'Открыто сейчас');
 });

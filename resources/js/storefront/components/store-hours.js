@@ -28,11 +28,24 @@ export default function initStoreHours() {
                 return;
             }
 
+            const regular = element.previousElementSibling;
+            if (regular?.hasAttribute('data-regular-hours')) regular.hidden = isException;
             const isOpen = hours !== null && time >= hours.from && time < hours.to;
-            element.textContent = hours === null ? 'Сегодня закрыто' : (isOpen ? 'Открыто сейчас' : 'Закрыто сейчас');
-            if (isException && hours !== null) element.textContent += ` · сегодня ${hours.from}–${hours.to}`;
+            if (hours === null) {
+                const next = new Date(date + 'T00:00:00Z');
+                let key;
+                do {
+                    next.setUTCDate(next.getUTCDate() + 1);
+                    key = next.toISOString().slice(0, 10);
+                } while (exceptions[key] === null);
+                const label = next.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', timeZone: 'UTC'});
+                element.textContent = `Сегодня закрыто. Откроемся ${label} в ${exceptions[key]?.from ?? element.dataset.open}`;
+            } else {
+                element.textContent = isOpen ? 'Открыто сейчас' : 'Закрыто сейчас';
+                if (isException) element.textContent += ` · сегодня ${hours.from}–${hours.to}`;
+            }
             element.classList.toggle('is-open', isOpen);
-            element.hidden = !isOpen && element.dataset.hideClosed === 'true';
+            element.hidden = !isException && (element.dataset.exceptionsOnly === 'true' || (!isOpen && element.dataset.hideClosed === 'true'));
         };
 
         update();

@@ -2,6 +2,7 @@
 
 namespace App\Services\Seo;
 
+use App\Services\StoreHours;
 use Artesaos\SEOTools\Facades\JsonLdMulti;
 use Illuminate\Support\Facades\Storage;
 
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class ShopSeo
 {
+    public function __construct(private readonly StoreHours $hours) {}
+
     public function apply(string $description): void
     {
         [$latitude, $longitude] = config('shop.map_coordinates');
@@ -41,6 +44,14 @@ class ShopSeo
                     fn (array $hours): string => "{$hours['schema_days']} {$hours['from']}-{$hours['to']}",
                     config('shop.opening_hours'),
                 ) ?: null,
+                'specialOpeningHoursSpecification' => collect($this->hours->upcoming())
+                    ->map(fn (?array $hours, string $day): array => [
+                        '@type' => 'OpeningHoursSpecification',
+                        'validFrom' => $day,
+                        'validThrough' => $day,
+                        'opens' => $hours['from'] ?? '00:00',
+                        'closes' => $hours['to'] ?? '00:00',
+                    ])->values()->all(),
                 'sameAs' => [...array_column($profiles, 'url'), ...config('shop.map_profiles')],
             ]));
     }
